@@ -1,0 +1,60 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+A18000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalRecipes.swift; sourceTree = "<group>"; };
+A18000000000000000000002 = {isa = PBXBuildFile; fileRef = A18000000000000000000001; };
+A18000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeUI.swift; sourceTree = "<group>"; };
+A18000000000000000000004 = {isa = PBXBuildFile; fileRef = A18000000000000000000003; };
+A17000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkoutAttributes.swift; sourceTree = "<group>"; };
+A17000000000000000000006 = {isa = PBXBuildFile; fileRef = A17000000000000000000005; };
+A17000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wearables.swift; sourceTree = "<group>"; };
+A17000000000000000000008 = {isa = PBXBuildFile; fileRef = A17000000000000000000007; };
+
+A17000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseLogic.swift; sourceTree = "<group>"; };
+A17000000000000000000002 = {isa = PBXBuildFile; fileRef = A17000000000000000000001; };
+A17000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseUI.swift; sourceTree = "<group>"; };
+A17000000000000000000004 = {isa = PBXBuildFile; fileRef = A17000000000000000000003; };
+
+A16000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Experience.swift; sourceTree = "<group>"; };
+A16000000000000000000002 = {isa = PBXBuildFile; fileRef = A16000000000000000000001; };
+A16000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperienceUI.swift; sourceTree = "<group>"; };
+A16000000000000000000004 = {isa = PBXBuildFile; fileRef = A16000000000000000000003; };
+
+A15000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Evidence.swift; sourceTree = "<group>"; };
+A15000000000000000000002 = {isa = PBXBuildFile; fileRef = A15000000000000000000001; };
+A15000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchCoach.swift; sourceTree = "<group>"; };
+A15000000000000000000004 = {isa = PBXBuildFile; fileRef = A15000000000000000000003; };
+
+7650967B161A4E1DA972A7CC = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachBuilder.swift; sourceTree = "<group>"; };
+5C6FAF082E59430093E20F3B = {isa = PBXBuildFile; fileRef = 7650967B161A4E1DA972A7CC; };
+83FD5F6ABCBD4D2490468A7D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Personalization.swift; sourceTree = "<group>"; };
+3AAE820451564509AA044A96 = {isa = PBXBuildFile; fileRef = 83FD5F6ABCBD4D2490468A7D; };
+8099C2D4DCD34447B353122A = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+C5C94CF5812B4DA1AF4086D2 = {isa = PBXBuildFile; fileRef = 8099C2D4DCD34447B353122A; };
+45967B660B0E4594B6ADBFD9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
+DF818EA123544EBDA017D767 = {isa = PBXBuildFile; fileRef = 45967B660B0E4594B6ADBFD9; };
+2DDF6F81CCD5429CA1960D73 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+950C2D734D5D41E4AE6A2CAA = {isa = PBXBuildFile; fileRef = 2DDF6F81CCD5429CA1960D73; };
+2006FF0A7CD44978B865993B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nutrition.swift; sourceTree = "<group>"; };
+16284E19CA524407BDD05395 = {isa = PBXBuildFile; fileRef = 2006FF0A7CD44978B865993B; };
+C23C7D03C01F4A4E987B9C17 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OlympusApp.swift; sourceTree = "<group>"; };
+0925C617268F4139918FAFD1 = {isa = PBXBuildFile; fileRef = C23C7D03C01F4A4E987B9C17; };
+F14DA8EB67BC4BD198BD1969 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plan.swift; sourceTree = "<group>"; };
+DC57A23B896B44A4A2EB4995 = {isa = PBXBuildFile; fileRef = F14DA8EB67BC4BD198BD1969; };
+3F6BE9A051EC4F559C014ACD = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+8D56DE8CD2A84AEF8A88C48D = {isa = PBXBuildFile; fileRef = 3F6BE9A051EC4F559C014ACD; };
+9E8DE0F9394B4AC4982ADD38 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Olympus.app; sourceTree = BUILT_PRODUCTS_DIR; };
+2DCC879C8CC44DAA8E0DF46F = {isa = PBXGroup; children = (9FB773595C7A41318DFB6813,2D2DC0635F0C4DC7B8DA94AB,); sourceTree = "<group>"; };
+9FB773595C7A41318DFB6813 = {isa = PBXGroup; children = (A18000000000000000000001,A18000000000000000000003,A17000000000000000000005,A17000000000000000000007,A17000000000000000000001,A17000000000000000000003,A16000000000000000000001,A16000000000000000000003,A15000000000000000000001,A15000000000000000000003,7650967B161A4E1DA972A7CC,83FD5F6ABCBD4D2490468A7D,45967B660B0E4594B6ADBFD9,2DDF6F81CCD5429CA1960D73,2006FF0A7CD44978B865993B,C23C7D03C01F4A4E987B9C17,F14DA8EB67BC4BD198BD1969,3F6BE9A051EC4F559C014ACD,8099C2D4DCD34447B353122A,); path = Olympus; sourceTree = "<group>"; };
+2D2DC0635F0C4DC7B8DA94AB = {isa = PBXGroup; children = (9E8DE0F9394B4AC4982ADD38,); name = Products; sourceTree = "<group>"; };
+56DA9E0856884A1489CEE363 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A18000000000000000000002,A18000000000000000000004,A17000000000000000000006,A17000000000000000000008,A17000000000000000000002,A17000000000000000000004,A16000000000000000000002,A16000000000000000000004,A15000000000000000000002,A15000000000000000000004,5C6FAF082E59430093E20F3B,3AAE820451564509AA044A96,DF818EA123544EBDA017D767,950C2D734D5D41E4AE6A2CAA,16284E19CA524407BDD05395,0925C617268F4139918FAFD1,DC57A23B896B44A4A2EB4995,8D56DE8CD2A84AEF8A88C48D,); runOnlyForDeploymentPostprocessing = 0; };
+3978704D31B6468C8341516B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+6B0C653A2A654A0185DA16B4 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C5C94CF5812B4DA1AF4086D2,); runOnlyForDeploymentPostprocessing = 0; };
+2DE09D7D688A46FA9005BFB6 = {isa = PBXNativeTarget; buildConfigurationList = 7C69B57F212F4CE587CBF4AA; buildPhases = (56DA9E0856884A1489CEE363,3978704D31B6468C8341516B,6B0C653A2A654A0185DA16B4,); buildRules = (); dependencies = (); name = Olympus; productName = Olympus; productReference = 9E8DE0F9394B4AC4982ADD38; productType = "com.apple.product-type.application"; };
+D55361BAAB954189A77468E3 = {isa = PBXProject; attributes = { LastSwiftUpdateCheck = 2600; LastUpgradeCheck = 2600; TargetAttributes = { 2DE09D7D688A46FA9005BFB6 = { CreatedOnToolsVersion = 26.0; SystemCapabilities = { com.apple.HealthKit = { enabled = 1; }; }; }; }; }; buildConfigurationList = 948D33F868EE421F9DE0B241; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en,Base,); mainGroup = 2DCC879C8CC44DAA8E0DF46F; productRefGroup = 2D2DC0635F0C4DC7B8DA94AB; projectDirPath = ""; projectRoot = ""; targets = (2DE09D7D688A46FA9005BFB6,); };
+948D33F868EE421F9DE0B241 = {isa = XCConfigurationList; buildConfigurations = (61031C8036844BAA92960773,0BB2D08684824E8F9BBDECF5,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+7C69B57F212F4CE587CBF4AA = {isa = XCConfigurationList; buildConfigurations = (CC18EFCCCAE64D8C87B91DC5,6B082374D3CB48E7B9CC5165,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+61031C8036844BAA92960773 = {isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 26.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; }; name = Debug; };
+0BB2D08684824E8F9BBDECF5 = {isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 26.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; }; name = Release; };
+CC18EFCCCAE64D8C87B91DC5 = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = Olympus/Olympus.entitlements; INFOPLIST_FILE = Olympus/Info.plist; GENERATE_INFOPLIST_FILE = NO; PRODUCT_BUNDLE_IDENTIFIER = com.example.olympusfitness; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 26.0; }; name = Debug; };
+6B082374D3CB48E7B9CC5165 = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = Olympus/Olympus.entitlements; INFOPLIST_FILE = Olympus/Info.plist; GENERATE_INFOPLIST_FILE = NO; PRODUCT_BUNDLE_IDENTIFIER = com.example.olympusfitness; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 26.0; }; name = Release; };
+}; rootObject = D55361BAAB954189A77468E3; }

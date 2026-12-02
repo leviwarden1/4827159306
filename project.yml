@@ -1,0 +1,54 @@
+name: Olympus
+options:
+  deploymentTarget:
+    iOS: '26.0'
+    watchOS: '26.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '2.0'
+    CURRENT_PROJECT_VERSION: '10'
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Olympus:
+    type: application
+    platform: iOS
+    sources:
+      - path: Olympus
+        excludes: [Info.plist, Olympus.entitlements]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.olympusfitness
+        INFOPLIST_FILE: Olympus/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Olympus/Olympus.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: '1'
+    dependencies:
+      - target: OlympusWatch
+        embed: true
+      - target: OlympusLive
+        embed: true
+  OlympusWatch:
+    type: application
+    platform: watchOS
+    sources: [CompanionWatch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.olympusfitness.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.example.olympusfitness
+        SKIP_INSTALL: YES
+  OlympusLive:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LiveWorkout
+        excludes: [Info.plist]
+      - path: Olympus/LiveWorkoutAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.olympusfitness.live
+        INFOPLIST_FILE: LiveWorkout/Info.plist
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES

@@ -1,0 +1,17 @@
+10 core checks passed
+18 additional personalization checks passed
+13 goal hierarchy and scheduling checks passed
+14 mixed-cardio checks passed (including exhaustive frequency combinations)
+16 manual routine and sport checks passed
+25 profile, progression, discovery and track checks passed
+9 evidence checks passed
+15 experience checks passed
+1 additional resume regression check passed
+24 release logic checks passed
+14 personal recipe checks passed
+16 recipe nutrition and tailoring checks passed
+17 handoff hardening checks passed
+Olympus.xcodeproj/project.pbxproj: OK
+Olympus/Info.plist: OK
+Olympus/Olympus.entitlements: OK
+LiveWorkout/Info.plist: OK
