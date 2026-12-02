@@ -28,7 +28,14 @@ enum StorageState: Equatable {
     private let speaker = AVSpeechSynthesizer()
     #endif
 
-    init(local: LocalFile = .standard) { self.local = local; open() }
+    init(local: LocalFile = .standard) {
+        self.local = local
+        #if DEBUG
+        // UI tests pass this launch argument to start from an empty install. Compiled out of release builds.
+        if ProcessInfo.processInfo.arguments.contains("-olympus-reset") { try? FileManager.default.removeItem(at: local.folder) }
+        #endif
+        open()
+    }
 
     /// Load saved records. Safe to call again after `waitingForUnlock`.
     private func open() {
