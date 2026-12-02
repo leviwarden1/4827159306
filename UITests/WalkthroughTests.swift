@@ -170,7 +170,7 @@ final class WalkthroughTests: XCTestCase {
     /// The same data in dark appearance with an accessibility text size, for visual review of every tab.
     func test2DarkModeLargeText() {
         XCUIDevice.shared.appearance = .dark
-        launch("2-dark-large", fresh: false, extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        launch("2-dark-large", fresh: false, extra: ["-olympus-dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
         if app.navigationBars["Personalize"].exists { note("onboarding shown (no saved program from test1)"); tap("Close") }
         var reached = 0
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) {
@@ -192,10 +192,10 @@ final class WalkthroughTests: XCTestCase {
         tap("Continue"); sleep(1)          // step 2 → 3
         for (control, taps) in [("Increase Strength workouts", 4), ("Increase Gym visits", 3), ("Increase Cardio sessions", 6)] {
             let plus = app.buttons[control].firstMatch
-            guard plus.waitForExistence(timeout: 3), reveal(plus) else { note("missing control: \(control)"); continue }
+            guard plus.waitForExistence(timeout: 3), reveal(plus) else { note("missing control: \(control)"); XCTFail("\(control) could not be reached"); continue }
             for _ in 0..<taps where plus.isEnabled { plus.tap() }
         }
-        tap("With lifting")
+        XCTAssertTrue(tap("With lifting"), "cardio could not be placed on lifting days")
         snap("schedule", tree: true)
         tap("Continue"); sleep(1)          // step 3 → 4
         for gear in ["Dumbbells", "Bench"] {
@@ -207,6 +207,18 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(passed.contains("onboarding"), "a six-plus-six program could not be built and saved")
         if openTab("Train") {
             snap("train")
+            // The saved week must hold everything that was asked for: six lifting days, cardio on six days.
+            let days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+            let rows = days.compactMap { day -> String? in
+                let row = button(startingWith: day + ",")
+                return row.waitForExistence(timeout: 2) ? row.label : nil
+            }
+            rows.forEach { note("week: \($0)") }
+            let training = rows.filter { !$0.contains("Recovery") }
+            let cardio = rows.filter { $0.localizedCaseInsensitiveContains("cardio") }
+            XCTAssertEqual(rows.count, 7, "the Train tab should list all seven days")
+            XCTAssertEqual(training.count, 6, "six strength sessions were requested")
+            XCTAssertEqual(cardio.count, 6, "six cardio sessions were requested, sharing lifting days")
             app.swipeUp(); snap("train-week", tree: true)
             app.swipeUp(); snap("train-week-end", tree: true)
         }
