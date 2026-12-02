@@ -31,7 +31,7 @@ final class WalkthroughTests: XCTestCase {
     }
 
     /// Screenshot plus, optionally, the accessibility tree of the current screen.
-    private func snap(_ name: String, tree: Bool = true) {
+    private func snap(_ name: String, tree: Bool = false) {
         index += 1
         let label = String(format: "%@-%02d-%@", prefix, index, name)
         note("screen: \(label)")
@@ -89,7 +89,7 @@ final class WalkthroughTests: XCTestCase {
             next.tap(); sleep(1)
         }
         snap("onboarding-build")
-        if tap("Build without AI") { sleep(2); snap("onboarding-preview") }
+        if tap("Build without AI") { sleep(2); snap("onboarding-preview", tree: true) }
         if save, tap("Use this program") { sleep(2); note("program saved from onboarding"); passed.insert("onboarding") }
     }
 
@@ -109,7 +109,7 @@ final class WalkthroughTests: XCTestCase {
 
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) {
             snap("tab-\(name.lowercased())")
-            app.swipeUp(); snap("tab-\(name.lowercased())-scrolled", tree: false)
+            app.swipeUp(); snap("tab-\(name.lowercased())-scrolled")
         }
 
         // Log the first planned meal in one tap.
@@ -136,7 +136,7 @@ final class WalkthroughTests: XCTestCase {
                 sleep(2); note("workout started"); snap("workout-player")
                 for set in 1...2 {
                     guard tap("Complete set") else { break }
-                    sleep(1); note("completed set \(set)"); snap("workout-set-\(set)-done", tree: set == 1)
+                    sleep(1); note("completed set \(set)"); snap("workout-set-\(set)-done")
                     let skip = app.buttons["Skip rest"].firstMatch
                     if skip.waitForExistence(timeout: 2), skip.isHittable { skip.tap(); sleep(1) }
                 }
@@ -176,7 +176,7 @@ final class WalkthroughTests: XCTestCase {
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) {
             reached += 1
             snap("tab-\(name.lowercased())")
-            app.swipeUp(); snap("tab-\(name.lowercased())-scrolled", tree: false)
+            app.swipeUp(); snap("tab-\(name.lowercased())-scrolled")
         }
         XCTAssertEqual(reached, 5, "all five tabs must stay reachable in dark mode with large text")
     }
@@ -188,7 +188,7 @@ final class WalkthroughTests: XCTestCase {
         let goal = button(startingWith: "Hybrid athlete")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() } else { note("goal option not found") }
         tap("Continue"); sleep(1)          // step 1 → 2
-        snap("about-you")
+        snap("about-you", tree: true)
         tap("Continue"); sleep(1)          // step 2 → 3
         for (control, taps) in [("Increase Strength workouts", 4), ("Increase Gym visits", 3), ("Increase Cardio sessions", 6)] {
             let plus = app.buttons[control].firstMatch
@@ -196,13 +196,13 @@ final class WalkthroughTests: XCTestCase {
             for _ in 0..<taps where plus.isEnabled { plus.tap() }
         }
         tap("With lifting")
-        snap("schedule")
+        snap("schedule", tree: true)
         tap("Continue"); sleep(1)          // step 3 → 4
         for gear in ["Dumbbells", "Bench"] {
             let toggle = app.switches[gear].firstMatch
             if toggle.waitForExistence(timeout: 3), reveal(toggle) { toggle.tap() } else { note("missing equipment switch: \(gear)") }
         }
-        snap("equipment")
+        snap("equipment", tree: true)
         finishOnboarding(save: true)
         XCTAssertTrue(passed.contains("onboarding"), "a six-plus-six program could not be built and saved")
         if openTab("Train") {
@@ -224,7 +224,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(text(containing: "What do you want to achieve?"), "Back did not return to the first step")
         snap("back-to-step-1")
 
-        if tap("I already have a routine") { sleep(1); snap("manual-builder"); note("manual routine builder opened") }
+        if tap("I already have a routine") { sleep(1); snap("manual-builder", tree: true); note("manual routine builder opened") }
         else { XCTFail("the manual routine entry was not reachable from onboarding") }
 
         // Leaving setup must always be possible and must leave a usable app.
@@ -233,7 +233,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(tap("Close"), "onboarding could not be closed")
         sleep(1)
         XCTAssertTrue(openTab("Today"), "the app was not usable after closing onboarding")
-        snap("today-without-program")
+        snap("today-without-program", tree: true)
         XCTAssertTrue(app.buttons["Build my program"].firstMatch.exists, "Today should offer to build a program when none is saved")
     }
 }

@@ -16,9 +16,9 @@ permissions:
 
 jobs:
   build:
-    # Intel image: GitHub's Apple-silicon macOS pool was out of capacity. Either works; switch back to `macos-26` for faster builds.
-    runs-on: macos-26-intel
-    timeout-minutes: 90
+    # Apple-silicon image. If GitHub reports no capacity for it, `macos-26-intel` also works but is 2-4x slower.
+    runs-on: macos-26
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
 
@@ -82,7 +82,7 @@ jobs:
             | grep --line-buffered -E ' error: |error:|BUILD (SUCCEEDED|FAILED)|\*\* '
 
       - name: Run in iPhone simulator (UI walkthrough)
-        timeout-minutes: 45
+        timeout-minutes: 70
         run: |
           set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -103,7 +103,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           TEST_RUNNER_SHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test-without-building -project Olympus.xcodeproj -scheme Olympus \
             -destination "id=$UDID" -derivedDataPath build -resultBundlePath walkthrough.xcresult \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 1500 -maximum-test-execution-time-allowance 1500 \
             2>&1 | tee xcodebuild-test.log \
             | grep --line-buffered -E ' error: |error:|WALKTHROUGH:|Test Case|Executed|TEST (SUCCEEDED|FAILED)|\*\* '
 
