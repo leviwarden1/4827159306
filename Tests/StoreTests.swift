@@ -309,6 +309,27 @@ func runPersistenceTests() throws {
         check(Store(local: store.local).data.extraFoods?[key]?.count == Limits.maxFoodsPerDay && !store.unsaved, "the full day is on disk")
     }
 
+    section("recipe ingredient amounts") {
+        func grams(_ line: String) -> Double? { RecipeIngredientMatch.parse(line).grams }
+        func query(_ line: String) -> String { RecipeIngredientMatch.parse(line).query }
+        func near(_ value: Double?, _ expected: Double) -> Bool { value.map { abs($0 - expected) < 0.01 } ?? false }
+        check(near(grams("1 lb 4 oz ground beef"), 453.59 + 113.40) && query("1 lb 4 oz ground beef") == "ground beef", "pounds and ounces are added together")
+        check(near(grams("1 kg 200 g potatoes"), 1200) && query("1 kg 200 g potatoes") == "potatoes", "kilograms and grams are added together")
+        check(near(grams("2 lb 3 large onions"), 907.18) && query("2 lb 3 large onions") == "3 large onions", "a count after a weight is not mistaken for more weight")
+        check(near(grams("4 oz 2 lb beef"), 113.40), "a larger second weight is not added")
+        check(query("1 lb. ground beef") == "ground beef" && query("8 oz. cream cheese") == "cream cheese" && query("200 g of flour") == "flour" && query("2 lbs, chicken thighs") == "chicken thighs", "punctuation after the unit is not searched for")
+        check(near(grams("½ lb butter"), 226.80) && near(grams("1½ lb rice"), 680.39) && near(grams("100g oats"), 100) && near(grams("500 mg salt"), 0.5), "fractions, joined units and milligrams")
+        check(grams("2 cups rice") == nil && grams("1 tbsp oil") == nil && grams("3 garlic cloves") == nil && grams("12 fl oz milk") == nil && grams("2-3 lb chicken") == nil && grams("1,5 kg flour") == nil, "volumes, counts, ranges and unclear amounts are left for the person to weigh")
+        check(query("3 garlic cloves") == "garlic cloves" && query("salt") == "salt", "the search text is the ingredient")
+
+        func note(_ description: String) -> String? {
+            var row = RecipeIngredientMatch.parse("200 g rice"); row.selected = USDAFood(fdcId: 1, description: description, dataType: nil, foodNutrients: []); return row.weightNote
+        }
+        check(note("Rice, white, long-grain, regular, cooked")?.contains("after cooking") == true, "a cooked entry asks for the cooked weight")
+        check(note("Rice, white, long-grain, regular, raw, unenriched")?.contains("before cooking") == true && note("Lentils, dry")?.contains("before cooking") == true, "a raw or dry entry asks for the raw weight")
+        check(note("Peanuts, all types, dry-roasted, with salt") == nil && note("Olive oil") == nil && note("Strawberries") == nil && RecipeIngredientMatch.parse("200 g rice").weightNote == nil, "no note when the entry does not say, says both, or nothing is chosen")
+    }
+
     section("watch confirmation through the store") {
         let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let store = Store(local: LocalFile(url: folder.appendingPathComponent("Olympus/local.json")))

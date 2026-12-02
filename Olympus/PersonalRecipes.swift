@@ -112,10 +112,37 @@ struct RecipeIngredientMatch: Codable, Hashable, Identifiable {
         if let regex=try? NSRegularExpression(pattern:pattern,options:.caseInsensitive),let m=regex.firstMatch(in:cleaned,range:NSRange(cleaned.startIndex...,in:cleaned)),let a=Range(m.range(at:1),in:cleaned),let u=Range(m.range(at:2),in:cleaned),let q=Range(m.range(at:3),in:cleaned) {
             let amount=cleaned[a].split(separator:" ").compactMap{part->Double? in let f=part.split(separator:"/");if f.count==2,let x=Double(f[0]),let y=Double(f[1]),y>0{return x/y};return Double(part)}.reduce(0,+)
             let unit=cleaned[u].lowercased();let multiplier:Double? = unit.hasPrefix("kg") || unit.hasPrefix("kilo") ? 1000 : unit.hasPrefix("mg") || unit.hasPrefix("milli") ? 0.001 : unit=="g" || unit.hasPrefix("gram") ? 1 : unit=="oz" || unit.hasPrefix("ounce") ? 28.349523125 : unit.hasPrefix("lb") || unit.hasPrefix("pound") ? 453.59237 : nil
-            return Self(line:line,query:String(cleaned[q]),grams:multiplier.map{amount*$0})
+            guard let first=multiplier.map({amount*$0}) else{return Self(line:line,query:Self.tidy(String(cleaned[q])),grams:nil)}
+            // A second, smaller weight directly after the first is part of the same amount: "1 lb 4 oz", "1 kg 200 g".
+            let rest=Self.tidy(String(cleaned[q]))
+            if rest.first?.isNumber == true {
+                let more=parse(rest)
+                if let extra=more.grams,extra<first,more.query != rest {return Self(line:line,query:more.query,grams:first+extra)}
+                // A number follows that is not a weight ("2 lb 3 large onions"): too ambiguous to prefill.
+            }
+            return Self(line:line,query:rest,grams:first)
         }
         let query=cleaned.replacingOccurrences(of:#"^\s*\d+(?:\.\d+)?\s+"#,with:"",options:.regularExpression)
-        return Self(line:line,query:query,grams:nil)
+        return Self(line:line,query:tidy(query),grams:nil)
+    }
+    /// Search text without the punctuation an amount leaves behind ("lb. beef" → "beef").
+    static func tidy(_ text:String)->String {
+        var t=Substring(text)
+        while let c=t.first,c == "." || c == "," || c == ";" || c == ":" || c == "-" || c.isWhitespace {t=t.dropFirst()}
+        if t.lowercased().hasPrefix("of ") {t=t.dropFirst(3)}
+        return t.trimmingCharacters(in:.whitespacesAndNewlines)
+    }
+    /// Says which weight the chosen database entry expects. A recipe usually lists raw weights, and a cooked
+    /// entry used with a raw weight (or the reverse) can be wrong by a factor of two or three for grains,
+    /// pasta, legumes and meat. Nil when the entry does not say, or says both ("dry roasted").
+    var weightNote:String? {
+        guard let name=selected?.description.lowercased() else{return nil}
+        let words=Set(name.split(whereSeparator:{!$0.isLetter}).map(String.init))
+        let cooked = !words.isDisjoint(with:["cooked","boiled","roasted","baked","grilled","fried","braised","steamed","broiled","stewed","simmered","microwaved","prepared"])
+        let raw = !words.isDisjoint(with:["raw","uncooked","dry","dried","unprepared"])
+        if cooked && !raw {return "This entry is for the food after cooking. Enter its cooked weight, or choose a raw entry if you weighed it raw."}
+        if raw && !cooked {return "This entry is for the raw or dry food. Enter its weight before cooking."}
+        return nil
     }
 }
 struct RecipeAnalysis: Codable, Hashable {
