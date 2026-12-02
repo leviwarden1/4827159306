@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Intel image: GitHub's Apple-silicon macOS pool was out of capacity. Either works; switch back to `macos-26` for faster builds.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
