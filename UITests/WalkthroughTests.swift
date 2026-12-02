@@ -48,16 +48,27 @@ final class WalkthroughTests: XCTestCase {
         // Onboarding: no account, no payment, no AI required.
         if app.navigationBars["Personalize"].waitForExistence(timeout: 5) {
             note("onboarding shown on first launch")
+            let goal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Aesthetic physique")).firstMatch
+            if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap(); note("chose a primary goal") } else { note("goal option not found") }
             for step in 1...8 {
                 let next = app.buttons["Continue"].firstMatch
-                guard next.exists else { break }
+                guard next.waitForExistence(timeout: 2) else { break }
                 snap("onboarding-step-\(step)")
-                guard reveal(next), next.isEnabled else { note("Continue not tappable at step \(step)"); break }
+                if !next.isEnabled {
+                    // Steps that need a choice offer a one-tap default.
+                    for prefix in ["Use suggested frequency", "Select all"] {
+                        let helper = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+                        if helper.exists, reveal(helper) { helper.tap(); note("step \(step): used '\(prefix)'") }
+                    }
+                }
+                guard reveal(next), next.isEnabled else { note("Continue not tappable at step \(step)"); snap("onboarding-blocked-\(step)"); break }
                 next.tap(); sleep(1)
             }
             snap("onboarding-build")
             if tap("Build without AI") { sleep(2); snap("onboarding-preview") }
             if tap("Use this program") { sleep(2); note("program saved from onboarding") }
+            let close = app.buttons["Close"].firstMatch
+            if app.navigationBars["Personalize"].exists, close.exists, close.isHittable { close.tap(); sleep(1); note("onboarding closed with the Close button") }
         } else {
             note("no onboarding sheet on first launch")
         }
@@ -79,10 +90,36 @@ final class WalkthroughTests: XCTestCase {
             if meal.waitForExistence(timeout: 4), reveal(meal) { meal.tap(); sleep(1); note("logged a meal"); snap("meal-logged") } else { note("no meal toggle found") }
         }
 
-        // Start today's workout from Today.
+        // Start today's workout, complete two sets, finish and save.
+        var savedWorkout = false
         if app.tabBars.buttons["Today"].isHittable {
             app.tabBars.buttons["Today"].tap(); sleep(1)
-            if tap("Start session") { sleep(2); note("workout started"); snap("workout-player"); app.swipeUp(); snap("workout-player-scrolled", tree: false) }
+            if tap("Start session") {
+                sleep(2); note("workout started"); snap("workout-player")
+                for set in 1...2 {
+                    guard tap("Complete set") else { break }
+                    sleep(1); note("completed set \(set)"); snap("workout-set-\(set)-done", tree: set == 1)
+                    let skip = app.buttons["Skip rest"].firstMatch
+                    if skip.waitForExistence(timeout: 2), skip.isHittable { skip.tap(); sleep(1) }
+                }
+                if tap("Finish & save") {
+                    sleep(1); snap("workout-finish-dialog")
+                    if tap("Save completed sets") { sleep(2); savedWorkout = true; note("workout saved") }
+                }
+                snap("after-workout")
+            }
+        }
+        if app.tabBars.buttons["Progress"].isHittable { app.tabBars.buttons["Progress"].tap(); sleep(1); snap("progress-after-workout") }
+
+        // Quit and relaunch: nothing logged may be lost, and onboarding must not reappear.
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "Olympus did not relaunch")
+        sleep(2)
+        snap("relaunch")
+        note(app.navigationBars["Personalize"].exists ? "onboarding reappeared after relaunch" : "no onboarding after relaunch")
+        if app.tabBars.buttons["Progress"].waitForExistence(timeout: 5), app.tabBars.buttons["Progress"].isHittable {
+            app.tabBars.buttons["Progress"].tap(); sleep(1); snap("progress-after-relaunch")
+            if savedWorkout { note(app.staticTexts["Log your first workout to start a real progress chart."].exists ? "saved workout missing after relaunch" : "saved workout present after relaunch") }
         }
 
         let summary = notes.joined(separator: "\n")
