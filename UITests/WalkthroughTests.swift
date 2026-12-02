@@ -94,7 +94,18 @@ final class WalkthroughTests: XCTestCase {
         var savedWorkout = false
         if app.tabBars.buttons["Today"].isHittable {
             app.tabBars.buttons["Today"].tap(); sleep(1)
-            if tap("Start session") {
+            var started = tap("Start session", timeout: 2)
+            if !started {
+                // Today is a recovery day: start another day's workout from the weekly plan instead.
+                note("no session today; starting one from Train")
+                app.tabBars.buttons["Train"].tap(); sleep(1)
+                let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", " min", "· 0 min", "Recovery")).firstMatch
+                if day.waitForExistence(timeout: 4), reveal(day) {
+                    note("opening: \(day.label)"); day.tap(); sleep(1); snap("day-detail")
+                    started = tap("Start workout")
+                } else { note("no trainable day row found on Train") }
+            }
+            if started {
                 sleep(2); note("workout started"); snap("workout-player")
                 for set in 1...2 {
                     guard tap("Complete set") else { break }
