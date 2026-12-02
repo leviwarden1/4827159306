@@ -317,4 +317,33 @@ func runIntegrityTests() throws {
         check(SessionCommit.closing(a, at: nextMorning) == nextMorning, "activity after closing is ignored")
         check(SessionCommit.finish(closed, at: nextMorning, energy: nil) == nil, "finishing twice is a no-op")
     }
+
+    section("watch commands") {
+        let day = Plan.days.first { !$0.exercises.isEmpty }!
+        let first = day.exercises[0], began = Date(timeIntervalSince1970: 5_000_000)
+        var data = AppData()
+        func confirm(_ d: AppData, _ set: LiftSet?, session: Double? = 5_000_000, weight: Double? = nil, reps: Int? = nil) -> WatchCommand.Outcome {
+            WatchCommand.confirm(d, day: day, setID: set?.id.uuidString, session: session, weight: weight ?? set?.weight, reps: reps ?? set?.reps)
+        }
+        let loose = LiftSet(weight: 40, reps: 10)
+        check(confirm(data, loose) == .rejected, "no workout in progress: rejected")
+        data.active = ActiveSession(day: day.weekday, date: began, sets: Dictionary(uniqueKeysWithValues: day.exercises.map { ($0.id, (0..<2).map { _ in LiftSet(weight: 40, reps: 10) }) }))
+        let one = data.active!.sets[first.id]![0], two = data.active!.sets[first.id]![1]
+        guard case .save(let exercise, let saved, let rest) = confirm(data, one) else { check(false, "the shown set is confirmed"); return }
+        check(exercise == first.id && saved.id == one.id && saved.done && saved.reserve == 0 && rest == first.rest, "the shown set is confirmed with rest and no effort claim")
+        check(confirm(data, two) == .rejected, "a set that is not next is rejected")
+        check(confirm(data, one, session: 4_000_000) == .rejected && confirm(data, one, session: nil) == .rejected, "a command from another workout is rejected")
+        check(confirm(data, one, weight: 45) == .rejected && confirm(data, one, reps: 11) == .rejected, "numbers that no longer match are rejected")
+        check(confirm(data, one, reps: 0) == .rejected && confirm(data, nil, weight: 40, reps: 10) == .rejected && confirm(data, loose) == .rejected, "empty, missing and unknown sets are rejected")
+        check(WatchCommand.confirm(data, day: nil, setID: one.id.uuidString, session: 5_000_000, weight: 40, reps: 10) == .rejected, "no plan for the workout: rejected")
+
+        data.active!.sets[first.id]![0] = saved
+        check(confirm(data, one) == .alreadySaved, "the same confirmation again is accepted and changes nothing")
+        guard case .save(_, let next, _) = confirm(data, two) else { check(false, "the following set is next"); return }
+        check(next.id == two.id, "after a repeat, the following set is still the next one")
+        // The person corrected the set on the phone; a late duplicate with the old numbers must not undo that.
+        data.active!.sets[first.id]![0].reps = 8
+        check(confirm(data, one) == .rejected, "a late duplicate does not overwrite a correction")
+        check(confirm(data, data.active!.sets[first.id]![0]) == .alreadySaved, "the corrected set reads as saved")
+    }
 }

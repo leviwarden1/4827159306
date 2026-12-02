@@ -281,4 +281,21 @@ func runPersistenceTests() throws {
         check(store.assignRecipe(plain, slot: "Dinner", date: today) == .slotLogged, "a logged slot is not replaced")
         check(Store(local: store.local).data.recipeSelections?[key]?["Dinner"]?.name == "Weeknight curry", "the planned recipe is saved")
     }
+
+    section("watch confirmation through the store") {
+        let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Store(local: LocalFile(url: folder.appendingPathComponent("Olympus/local.json")))
+        let day = Plan.days.first { $0.weekday == 3 }!
+        store.start(day)
+        let exercise = day.exercises[0], shown = store.data.active!.sets[exercise.id]![0]
+        let token = store.data.active!.date.timeIntervalSince1970
+        let tap: @MainActor () -> WatchCommand.Outcome = { WatchCommand.confirm(store.data, day: store.activeDay, setID: shown.id.uuidString, session: token, weight: shown.weight, reps: shown.reps) }
+        let done: @MainActor () -> Int = { store.data.active!.sets.values.joined().filter(\.done).count }
+        if shown.reps > 0, case .save(let id, let set, _) = tap() {
+            store.update(id, set)
+            check(done() == 1, "one tap on the Watch saves one set")
+            check(tap() == .alreadySaved && tap() == .alreadySaved && done() == 1, "the same tap delivered three times still saves one set")
+            check(Store(local: store.local).data.active?.sets[exercise.id]?.first?.done == true, "the confirmed set is on disk")
+        } else { check(false, "the first set of a started workout can be confirmed from the Watch") }
+    }
 }

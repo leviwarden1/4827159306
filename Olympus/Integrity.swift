@@ -207,3 +207,33 @@ enum ProgressSeries {
         return Series(points: reps, usesReps: true)
     }
 }
+
+/// A "Confirm set" tap arriving from the Watch.
+///
+/// Messages can be delivered late or more than once (a reply is lost and the Watch asks again), so the
+/// rule is idempotent: confirming a set that is already saved with the same numbers succeeds and changes
+/// nothing. Anything that does not match the workout as it is now is rejected rather than guessed at.
+enum WatchCommand {
+    enum Outcome: Equatable {
+        /// Mark this set done. `rest` is the exercise's rest period in seconds.
+        case save(exercise: String, set: LiftSet, rest: Int)
+        /// This exact set was confirmed earlier; nothing to do.
+        case alreadySaved
+        case rejected
+    }
+    static func confirm(_ data: AppData, day: DayPlan?, setID: String?, session: Double?, weight: Double?, reps: Int?) -> Outcome {
+        guard let active = data.active, let day, let setID, let session, session == active.date.timeIntervalSince1970,
+              let weight, let reps, reps > 0 else { return .rejected }
+        // A repeat of a confirmation that already went through.
+        if let earlier = active.sets.values.joined().first(where: { $0.id.uuidString == setID }), earlier.done {
+            return earlier.weight == weight && earlier.reps == reps ? .alreadySaved : .rejected
+        }
+        // Otherwise it must be the set the Watch was shown: the next unfinished set, with the numbers unchanged.
+        guard let e = day.exercises.first(where: { active.sets[$0.id]?.contains(where: { !$0.done }) == true }),
+              var set = active.sets[e.id]?.first(where: { !$0.done }), set.id.uuidString == setID,
+              set.weight == weight, set.reps == reps else { return .rejected }
+        set.done = true
+        set.reserve = 0 // effort is not asked on the wrist; zero in reserve never triggers an automatic increase
+        return .save(exercise: e.id, set: set, rest: e.rest)
+    }
+}

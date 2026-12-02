@@ -25,13 +25,19 @@ import ActivityKit
     nonisolated func sessionDidBecomeInactive(_ session:WCSession){}
     nonisolated func sessionDidDeactivate(_ session:WCSession){session.activate()}
     nonisolated func session(_ session:WCSession,didReceiveMessage message:[String:Any],replyHandler:@escaping([String:Any])->Void){
-        let id=message["setID"] as? String;let token=message["session"] as? Double
+        let id=message["setID"] as? String;let token=message["session"] as? Double;let weight=message["weight"] as? Double;let reps=message["reps"] as? Int
         Task{@MainActor in
-            guard let store=self.store,let a=store.data.active,token==a.date.timeIntervalSince1970,let day=store.activeDay,let e=day.exercises.first(where:{a.sets[$0.id]?.contains(where:{!$0.done}) == true}),var set=a.sets[e.id]?.first(where:{!$0.done}),set.id.uuidString==id else{replyHandler(["ok":false]);return}
+            guard let store=self.store else{replyHandler(["ok":false]);return}
             // Wrist confirms the displayed prefilled numbers; edits and effort ratings remain on iPhone.
-            guard let weight=message["weight"] as? Double,let reps=message["reps"] as? Int,weight==set.weight,reps==set.reps,reps>0 else{replyHandler(["ok":false]);return}
-            set.done=true;set.reserve=0 // conservative unknown effort: never triggers auto-increase
-            store.update(e.id,set);store.setRest(Date().addingTimeInterval(Double(e.rest)));self.refresh(store.data);replyHandler(["ok":true])
+            switch WatchCommand.confirm(store.data,day:store.activeDay,setID:id,session:token,weight:weight,reps:reps) {
+            case .rejected: replyHandler(["ok":false])
+            case .alreadySaved: self.refresh(store.data);replyHandler(["ok":true]) // a repeated message: already recorded once
+            case .save(let exercise,let set,let rest):
+                store.update(exercise,set)
+                // Only say "saved" when the store really holds the set.
+                guard store.data.active?.sets[exercise]?.contains(where:{$0.id==set.id && $0.done}) == true else{replyHandler(["ok":false]);return}
+                store.setRest(Date().addingTimeInterval(Double(rest)));self.refresh(store.data);replyHandler(["ok":true])
+            }
         }
     }
 }
