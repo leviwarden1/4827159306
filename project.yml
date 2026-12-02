@@ -52,3 +52,24 @@ targets:
         INFOPLIST_FILE: LiveWorkout/Info.plist
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
+  OlympusUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Olympus
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.olympusfitness.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Olympus
+        TARGETED_DEVICE_FAMILY: '1'
+schemes:
+  Olympus:
+    build:
+      targets:
+        Olympus: all
+        OlympusUITests: [test]
+    test:
+      targets:
+        - OlympusUITests
