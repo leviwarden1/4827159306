@@ -1,8 +1,19 @@
-Olympus 2.1 — portable validation (Swift 6.2, Linux x86_64). Not an iOS build.
+Olympus — validation record. Two separate things are checked; neither replaces a device test.
+
+1. Portable suite (Swift 6.2, Linux x86_64; also run on the cloud Mac before each build)
 192 assertions carried over from 2.0: all pass
-186 record-integrity and storage assertions (2.1): all pass
+261 record-integrity and storage assertions: all pass
   day key 15, dietary filter 39, meal planning 14, meal log snapshots 15, meal log migration 10,
-  meal swap 9, snapshot validation 6, exercise history 7, abandoned session 8, local file 17,
-  store lifecycle 13, store safety 15, store recovery 11, manual routine and recipe bounds 7
-Apple-target sources: syntax parse only (swiftc -frontend -parse). No SDK type check, no device test.
-Olympus.xcodeproj/project.pbxproj: edited by hand in 2.1 (three files added); not opened in Xcode.
+  meal swap 9, snapshot validation 6, exercise history 7, exercise identity 21, progress series 3,
+  abandoned session 8, watch commands 11, local file 17, store lifecycle 15, store safety 15,
+  store recovery 11, manual routine and recipe bounds 7, personal recipes and exclusions 20,
+  logged foods and barcode replies 15, watch confirmation through the store 3
+
+2. Cloud build (.github/workflows/ios.yml, GitHub-hosted macOS 26, Xcode 26)
+iPhone, Watch and Live Activity sources are type-checked against the Apple SDKs, the XcodeGen project
+is built, and UITests/ runs the app in the iPhone simulator. Results and screenshots for the latest
+run are on the `screenshots` branch; see the latest RELEASE notes for which run verified what.
+
+Not covered by either: a physical iPhone or Watch, HealthKit with real sensors, on-device AI,
+StoreKit, signing, TestFlight. Olympus.xcodeproj/project.pbxproj was edited by hand and has never
+been opened in Xcode; the cloud build generates its project from project.yml.
