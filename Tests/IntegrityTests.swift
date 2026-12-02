@@ -236,6 +236,54 @@ func runIntegrityTests() throws {
         check(!BackupValidation.valid(long), "reject oversized unit text")
     }
 
+    try section("exercise identity") {
+        func lift(_ name: String, uid: String? = nil, unit: String = "lbs / hand") -> Exercise { Exercise(name: name, muscle: "Back", sets: 3, low: 8, high: 12, weight: 20, increment: 5, unit: unit, rest: 90, cues: [], uid: uid) }
+        func done(_ w: Double) -> [LiftSet] { (0..<3).map { _ in LiftSet(weight: w, reps: 12, done: true, reserve: 2) } }
+        let t0 = Date(timeIntervalSince1970: 6_000_000)
+        check(Exercise.nameKey("  Push-Up ") == "push-up" && Exercise.nameKey("Goblet   squat") == Exercise.nameKey("goblet squat"), "name key ignores case and spacing")
+        check(lift("Row").key == "row" && lift("Row", uid: "custom-1").key == "custom-1", "key follows uid when present")
+        // Capitalisation no longer splits history.
+        let typed = [ExerciseLog(exercise: "dumbbell row", date: t0, sets: done(30), unit: "lbs / hand")]
+        check(ExerciseHistory.previous(typed, for: lift("Dumbbell Row"))?.first?.weight == 30, "history matches regardless of capitalisation")
+        // A person's own exercise keeps its history through a rename; nothing else inherits it.
+        let mine = lift("My row", uid: "custom-1")
+        var d = AppData()
+        d.active = ActiveSession(day: 2, date: t0, sets: [mine.id: done(40)], snapshot: DayPlan(weekday: 2, name: "Pull", location: "Home", symbol: "dumbbell", minutes: 40, exercises: [mine], cardio: 0, note: ""))
+        let saved = SessionCommit.finish(d, at: t0 + 1200, energy: nil)!
+        check(saved.logs[0].key == "custom-1" && saved.logs[0].exercise == "My row", "log stores the stable key and the name as logged")
+        let renamed = lift("Barbell row", uid: "custom-1")
+        check(ExerciseHistory.previous(saved.logs, for: renamed)?.first?.weight == 40, "renamed exercise keeps its history")
+        check(ExerciseHistory.previous(saved.logs, for: lift("My row")) == nil, "a different exercise with the old name inherits nothing")
+        check(TrainingInsight.plateau(saved.logs, key: "custom-1") == false && ProgressSeries.make(saved.logs, key: "custom-1").points.count == 1, "insights and charts follow the key")
+        // Identity chosen by the routine editor.
+        check(ManualRoutine.identity(original: mine, newName: "Anything") == "custom-1", "own exercise keeps uid on rename")
+        check(ManualRoutine.identity(original: Plan.leg, newName: " leg  PRESS ") == nil, "library exercise edited under the same name stays a library exercise")
+        let forked = ManualRoutine.identity(original: Plan.leg, newName: "Sled push")
+        check(forked?.hasPrefix("custom-") == true && forked != ManualRoutine.identity(original: Plan.leg, newName: "Sled push"), "renamed library exercise becomes a new exercise with a fresh uid")
+        check(ManualRoutine.identity(original: lift("Old custom name"), newName: "New name") == "old custom name", "legacy custom exercise keeps the history filed under its old name")
+        check(ManualRoutine.identity(original: lift(""), newName: "Brand new")?.hasPrefix("custom-") == true, "new exercise gets a uid")
+        // Adjusted copies of a workout keep the identity.
+        let plan = DayPlan(weekday: 2, name: "Pull", location: "Home", symbol: "dumbbell", minutes: 40, exercises: [mine, lift("Curl", uid: "custom-2")], cardio: 0, note: "")
+        check(QuickPlan.easier(plan).exercises.map(\.uid) == ["custom-1", "custom-2"], "easier session keeps identities")
+        check(QuickPlan.shorten(plan, minutes: 12).exercises.allSatisfy { $0.uid != nil }, "shortened session keeps identities")
+        let swapIn = Exercise(name: "Band row", muscle: "Back", sets: 1, low: 10, high: 15, weight: 0, increment: 0, unit: "bodyweight", rest: 60, cues: [], uid: "custom-9")
+        check(QuickPlan.replace(plan, old: mine, new: swapIn)?.exercises.first?.uid == "custom-9", "replacement brings its own identity")
+        // Titles: one per key, newest name wins.
+        let history = saved.logs + [ExerciseLog(exercise: "Barbell row", date: t0 + 86_400, sets: done(45), unit: "lbs / hand", key: "custom-1"), ExerciseLog(exercise: "Leg press", date: t0, sets: done(90))]
+        check(ExerciseHistory.titles(history) == [ExerciseHistory.Title(key: "custom-1", name: "Barbell row"), ExerciseHistory.Title(key: "leg press", name: "Leg press")], "one title per exercise, latest name")
+        check(ProgressSeries.make(history, key: "custom-1").points.map(\.value) == [40, 45], "chart joins logs across the rename")
+        // Saved-file rules.
+        let round = try BackupValidation.decode(JSONEncoder().encode(saved))
+        check(round.logs[0].key == "custom-1", "key survives backup round trip")
+        var longKey = saved; longKey.logs = [ExerciseLog(exercise: "x", date: t0, sets: done(1), key: String(repeating: "k", count: 401))]
+        check(!BackupValidation.valid(longKey) && !ManualRoutine.valid(lift("x", uid: String(repeating: "u", count: 121))) && !ManualRoutine.valid(lift("x", uid: "")), "oversized or empty identities are rejected")
+        var drafts = ManualRoutine.blank(); drafts[0].exercises = [lift("A", uid: "same"), lift("B", uid: "same")]
+        check(ManualRoutine.build(drafts) == nil, "two exercises in a day cannot share an identity")
+        drafts[0].exercises = [lift("A", uid: "one"), lift("B", uid: "two")]
+        var custom = AppData(); custom.customPlan = ManualRoutine.build(drafts)
+        check(custom.customPlan != nil && (try? BackupValidation.decode(JSONEncoder().encode(custom)))?.customPlan?.days.flatMap(\.exercises).compactMap(\.uid).sorted() == ["one", "two"], "identities are saved with the routine")
+    }
+
     section("progress series") {
         let t0 = Date(timeIntervalSince1970: 5_000_000)
         func sets(_ w: Double, _ reps: [Int], done: Bool = true) -> [LiftSet] { reps.map { LiftSet(weight: w, reps: $0, done: done) } }

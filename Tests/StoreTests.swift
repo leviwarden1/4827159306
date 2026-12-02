@@ -100,7 +100,7 @@ func runPersistenceTests() throws {
         relaunched.update(exercise.id, nan)
         check(relaunched.data.active!.sets[exercise.id]![0] == saved, "non-finite entry is ignored")
         relaunched.applyLoad(exercise, 9_000_000)
-        check(relaunched.data.startingLoads?[exercise.name] == Limits.maxLoad && relaunched.error == nil, "custom load is clamped")
+        check(relaunched.data.startingLoads?[exercise.key] == Limits.maxLoad && relaunched.error == nil, "custom load is clamped")
         relaunched.update(exercise.id, first)
 
         relaunched.finish(energy: 250)
@@ -111,6 +111,12 @@ func runPersistenceTests() throws {
         let third = Store(local: file)
         check(third.data.sessions.count == 1 && third.data.logs.count == 1 && third.data.active == nil && third.error == nil, "finished workout is on disk")
         check(third.previous(exercise)?.first?.weight == 40, "next session prefills from the saved log")
+        // Starting loads are filed by the stable key; loads saved under the name by earlier versions still apply.
+        var legacy = AppData(); legacy.startingLoads = ["Dead bug": 5, "Leg press": 60]
+        let fourth = Store(local: LocalFile(url: folder.appendingPathComponent("Loads/local.json")))
+        check(fourth.restore(legacy) && fourth.recommendation(Plan.leg) == 60, "starting load saved under the name is still used")
+        fourth.setStarting(Plan.leg, 70)
+        check(fourth.data.startingLoads?["leg press"] == 70 && fourth.data.startingLoads?["Leg press"] == nil && fourth.recommendation(Plan.leg) == 70, "new starting load is filed under the key")
     }
 
     try section("store safety") {

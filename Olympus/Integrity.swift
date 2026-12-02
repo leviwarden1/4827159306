@@ -179,10 +179,18 @@ enum ExerciseHistory {
     /// The same name recorded in a different load convention (for example "lbs / hand" versus "total lbs")
     /// is a different measurement and is never used to prefill or progress a load.
     static func comparable(_ log: ExerciseLog, to e: Exercise) -> Bool {
-        log.exercise == e.name && log.excludeFromProgression != true && (log.unit == nil || log.unit == e.unit)
+        log.historyKey == e.key && log.excludeFromProgression != true && (log.unit == nil || log.unit == e.unit)
     }
     static func previous(_ logs: [ExerciseLog], for e: Exercise) -> [LiftSet]? { logs.last { comparable($0, to: e) }?.sets }
     static func comparableLogs(_ logs: [ExerciseLog], for e: Exercise) -> [ExerciseLog] { logs.filter { comparable($0, to: e) } }
+
+    /// One entry per exercise that has history, titled with the name it was most recently logged under.
+    struct Title: Identifiable, Hashable { let key: String; let name: String; var id: String { key } }
+    static func titles(_ logs: [ExerciseLog]) -> [Title] {
+        var latest: [String:(date: Date, name: String)] = [:]
+        for log in logs { let k = log.historyKey; if latest[k].map({ log.date >= $0.date }) ?? true { latest[k] = (log.date, log.exercise) } }
+        return latest.map { Title(key: $0.key, name: $0.value.name) }.sorted { ($0.name.lowercased(), $0.key) < ($1.name.lowercased(), $1.key) }
+    }
 }
 
 /// What the Progress chart plots for one exercise.
@@ -190,8 +198,9 @@ enum ProgressSeries {
     struct Series { let points: [(date: Date, value: Double)]; let usesReps: Bool }
     /// Highest completed load per session. For an exercise that has never been loaded (push-ups, planks),
     /// a load of zero says nothing, so the most repetitions or seconds in one completed set is used instead.
-    static func make(_ logs: [ExerciseLog], exercise: String) -> Series {
-        let own = logs.filter { $0.exercise == exercise }
+    static func make(_ logs: [ExerciseLog], exercise: String) -> Series { make(logs, key: Exercise.nameKey(exercise)) }
+    static func make(_ logs: [ExerciseLog], key: String) -> Series {
+        let own = logs.filter { $0.historyKey == key }
         let loads = own.compactMap { log in log.sets.filter(\.done).map(\.weight).max().map { (date: log.date, value: $0) } }
         if loads.contains(where: { $0.value > 0 }) { return Series(points: loads, usesReps: false) }
         let reps = own.compactMap { log in log.sets.filter(\.done).map(\.reps).max().map { (date: log.date, value: Double($0)) } }

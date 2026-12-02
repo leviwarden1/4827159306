@@ -357,9 +357,18 @@ struct ManualDay: Identifiable, Codable, Equatable {
 struct ManualRoutine {
     static func blank() -> [ManualDay] {CustomPlanner.weekdays.map{ManualDay(weekday:$0)}}
     static var library:[Exercise] {var seen=Set<String>();return (CustomPlanner.catalog.values.flatMap{$0.map(\.exercise)}+Plan.days.flatMap(\.exercises)).sorted{$0.name<$1.name}.filter{seen.insert($0.name).inserted}}
-    static func valid(_ e:Exercise) -> Bool {!e.name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && (1...10).contains(e.sets) && (1...300).contains(e.low) && e.high>=e.low && e.high<=300 && e.weight.isFinite && (0...Limits.maxLoad).contains(e.weight) && e.increment.isFinite && (0...Limits.maxLoad).contains(e.increment) && (0...600).contains(e.rest)}
+    static func valid(_ e:Exercise) -> Bool {!e.name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && (1...10).contains(e.sets) && (1...300).contains(e.low) && e.high>=e.low && e.high<=300 && e.weight.isFinite && (0...Limits.maxLoad).contains(e.weight) && e.increment.isFinite && (0...Limits.maxLoad).contains(e.increment) && (0...600).contains(e.rest) && (e.uid.map{!$0.isEmpty && $0.count<=120} ?? true)}
+    /// The identity an edited exercise keeps. A person's own exercise keeps its history when renamed; a library
+    /// exercise that is renamed becomes a new exercise of their own, so it never inherits another movement's loads.
+    static func identity(original:Exercise,newName:String) -> String? {
+        if let uid=original.uid {return uid}
+        let old=Exercise.nameKey(original.name)
+        if old==Exercise.nameKey(newName) {return nil}
+        if !old.isEmpty, !library.contains(where:{Exercise.nameKey($0.name)==old}) {return old}
+        return "custom-"+UUID().uuidString
+    }
     static func build(_ drafts:[ManualDay]) -> PlanResult? {
-        guard drafts.count==7,Set(drafts.map(\.weekday))==Set(CustomPlanner.weekdays),drafts.contains(where:{!$0.exercises.isEmpty || $0.cardio>0}),drafts.allSatisfy({d in d.exercises.count<=50 && d.exercises.allSatisfy(valid) && Set(d.exercises.map{$0.name.lowercased()}).count==d.exercises.count && (0...240).contains(d.cardio) && (5...240).contains(d.minutes)}) else{return nil}
+        guard drafts.count==7,Set(drafts.map(\.weekday))==Set(CustomPlanner.weekdays),drafts.contains(where:{!$0.exercises.isEmpty || $0.cardio>0}),drafts.allSatisfy({d in d.exercises.count<=50 && d.exercises.allSatisfy(valid) && Set(d.exercises.map(\.key)).count==d.exercises.count && Set(d.exercises.map{$0.name.lowercased()}).count==d.exercises.count && (0...240).contains(d.cardio) && (5...240).contains(d.minutes)}) else{return nil}
         let days=drafts.map(\.plan);let warnings=days.allSatisfy{!$0.exercises.isEmpty || $0.cardio>0} ? ["No full recovery day selected. Adjust workload as needed."]:[]
         return PlanResult(days:days,warnings:warnings,origin:"Your custom routine",manual:true)
     }

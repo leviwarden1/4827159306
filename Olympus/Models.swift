@@ -4,6 +4,13 @@ struct Exercise: Identifiable, Codable, Hashable {
     var id: String { name }
     let name: String; let muscle: String; let sets: Int; let low: Int; let high: Int
     let weight: Double; let increment: Double; let unit: String; let rest: Int; let cues: [String]
+    /// Stable identity for a person's own exercise, so renaming it keeps its history. Nil for library exercises,
+    /// which are identified by their name.
+    var uid: String? = nil
+    /// The key history is filed under. Unlike `id` (the name, unique within one workout) it ignores
+    /// capitalisation and spacing, and follows `uid` across a rename.
+    var key: String { uid ?? Exercise.nameKey(name) }
+    static func nameKey(_ name: String) -> String { name.lowercased().split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" }).joined(separator: " ") }
     var target: String { "\(sets) × \(low)–\(high) \(unit == "seconds" ? "sec" : "reps")" }
 }
 struct DayPlan: Identifiable, Codable, Hashable {
@@ -16,6 +23,9 @@ struct ExerciseLog: Identifiable, Codable, Hashable {
     var id = UUID(); let exercise: String; let date: Date; let sets: [LiftSet]; var excludeFromProgression:Bool? = nil
     /// Load convention the sets were recorded in (for example "lbs / hand"). Nil in logs saved before 2.1.
     var unit: String? = nil
+    /// History key of the exercise when it was logged (`Exercise.key`). Nil in logs saved before 2.2, which are filed by name.
+    var key: String? = nil
+    var historyKey: String { key ?? Exercise.nameKey(exercise) }
 }
 struct SessionLog: Identifiable, Codable, Hashable {
     var id = UUID(); let day: Int; let date: Date; let duration: Int; let completed: Int; let total: Int; let cardio: Int; var name: String? = nil; var activeCalories: Double? = nil; var activity: WorkoutKind? = nil; var adHoc: Bool? = nil

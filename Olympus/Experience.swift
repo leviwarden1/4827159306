@@ -7,11 +7,11 @@ enum QuickPlan {
         guard day.minutes>0 else{return day};let target=max(5,min(day.minutes,minutes)); let cardio=min(day.cardio,day.exercises.isEmpty ? target : target/4)
         var remaining=max(0,target-cardio-5); var list:[Exercise]=[]
         for e in day.exercises { if remaining>=duration(e) {list.append(e);remaining-=duration(e)} else {break} }
-        if list.isEmpty, let first=day.exercises.first,remaining>=2 {list=[Exercise(name:first.name,muscle:first.muscle,sets:1,low:first.low,high:first.high,weight:first.weight,increment:first.increment,unit:first.unit,rest:first.rest,cues:first.cues)]}
+        if list.isEmpty, let first=day.exercises.first,remaining>=2 {list=[Exercise(name:first.name,muscle:first.muscle,sets:1,low:first.low,high:first.high,weight:first.weight,increment:first.increment,unit:first.unit,rest:first.rest,cues:first.cues,uid:first.uid)]}
         return DayPlan(weekday:day.weekday,name:day.name+" · Short",location:day.location,symbol:day.symbol,minutes:target,exercises:list,cardio:cardio,note:"Shortened session; warm up first. Time is estimated. "+day.note)
     }
     static func easier(_ day:DayPlan) -> DayPlan {
-        guard day.minutes>0 else{return day};let list=day.exercises.map{e in Exercise(name:e.name,muscle:e.muscle,sets:max(1,e.sets-1),low:e.low,high:e.high,weight:e.weight,increment:e.increment,unit:e.unit,rest:e.rest,cues:e.cues)}
+        guard day.minutes>0 else{return day};let list=day.exercises.map{e in Exercise(name:e.name,muscle:e.muscle,sets:max(1,e.sets-1),low:e.low,high:e.high,weight:e.weight,increment:e.increment,unit:e.unit,rest:e.rest,cues:e.cues,uid:e.uid)}
         return DayPlan(weekday:day.weekday,name:day.name+" · Easy",location:day.location,symbol:day.symbol,minutes:day.minutes,exercises:list,cardio:day.cardio/2,note:"Keep 3–4 reps in reserve; reduce load as needed. Stop for pain or unusual symptoms.")
     }
     static func alternatives(_ e:Exercise,gear:Set<Equipment>,avoid:Set<String>,existing:Set<String>)->[Exercise] {
@@ -20,7 +20,7 @@ enum QuickPlan {
     }
     static func replace(_ day:DayPlan, old:Exercise, new:Exercise)->DayPlan? {
         guard old.muscle==new.muscle,day.exercises.contains(where:{$0.name==old.name}),!day.exercises.contains(where:{$0.name==new.name}) else{return nil}
-        let replacement=Exercise(name:new.name,muscle:new.muscle,sets:old.sets,low:new.low,high:new.high,weight:new.weight,increment:new.increment,unit:new.unit,rest:new.rest,cues:new.cues)
+        let replacement=Exercise(name:new.name,muscle:new.muscle,sets:old.sets,low:new.low,high:new.high,weight:new.weight,increment:new.increment,unit:new.unit,rest:new.rest,cues:new.cues,uid:new.uid)
         return DayPlan(weekday:day.weekday,name:day.name,location:day.location,symbol:day.symbol,minutes:day.minutes,exercises:day.exercises.map{$0.name==old.name ? replacement:$0},cardio:day.cardio,note:day.note)
     }
     static func move(_ day:DayPlan,to weekday:Int)->DayPlan {DayPlan(weekday:weekday,name:day.name,location:day.location,symbol:day.symbol,minutes:day.minutes,exercises:day.exercises,cardio:day.cardio,note:day.note)}
@@ -57,7 +57,7 @@ enum SessionCommit {
         let planned = a.snapshot?.exercises ?? original.customPlan?.days.first(where: { $0.weekday == a.day })?.exercises ?? Plan.days.first(where: { $0.weekday == a.day })?.exercises ?? []
         for name in a.sets.keys.sorted() {
             guard let sets = a.sets[name], sets.contains(where: \.done) else { continue }
-            result.logs.append(ExerciseLog(exercise: name, date: end, sets: sets, excludeFromProgression: adjusted ? true : nil, unit: planned.first(where: { $0.id == name })?.unit))
+            result.logs.append(ExerciseLog(exercise: name, date: end, sets: sets, excludeFromProgression: adjusted ? true : nil, unit: planned.first(where: { $0.id == name })?.unit, key: planned.first(where: { $0.id == name })?.key))
         }
         result.sessions.append(SessionLog(day: a.day, date: a.date, duration: min(Limits.maxSessionSeconds, max(0, Int(end.timeIntervalSince(a.date)))), completed: all.filter(\.done).count, total: all.count, cardio: a.cardio, name: a.snapshot?.name ?? original.customPlan?.days.first(where: { $0.weekday == a.day })?.name ?? Plan.days.first(where: { $0.weekday == a.day })?.name, activeCalories: energy.flatMap { $0.isFinite && (0...Limits.maxEnergy).contains($0) ? $0 : nil }, activity: a.activity, adHoc: a.adHoc))
         result.active = nil
@@ -68,7 +68,11 @@ enum SessionCommit {
 /// Coaching heuristics, not a diagnosis, readiness score, or automatic prescription.
 enum TrainingInsight {
     static func plateau(_ logs: [ExerciseLog], exercise: String, unit: String? = nil) -> Bool {
-        let eligible = logs.filter { $0.exercise == exercise && (unit == nil || $0.unit == nil || $0.unit == unit) && $0.excludeFromProgression != true && !$0.sets.isEmpty && $0.sets.allSatisfy(\.done) }.sorted { $0.date < $1.date }
+        let wanted = Exercise.nameKey(exercise)
+        return plateau(logs, key: wanted, unit: unit)
+    }
+    static func plateau(_ logs: [ExerciseLog], key: String, unit: String? = nil) -> Bool {
+        let eligible = logs.filter { $0.historyKey == key && (unit == nil || $0.unit == nil || $0.unit == unit) && $0.excludeFromProgression != true && !$0.sets.isEmpty && $0.sets.allSatisfy(\.done) }.sorted { $0.date < $1.date }
         let recent = Array(eligible.suffix(3))
         guard recent.count == 3, Set(recent.map(\.date)).count == 3 else { return false }
         guard let first = recent.first?.sets.first, first.weight > 0, recent.allSatisfy({ $0.sets.count == recent[0].sets.count && $0.sets.allSatisfy { abs($0.weight - first.weight) < 0.001 } }) else { return false }
