@@ -28,15 +28,29 @@ struct PersonalRecipeDetail: View {
     @EnvironmentObject var store:Store
     let recipe:PersonalRecipe;let date:Date
     @State private var portions=1.0; @State private var slot="Dinner";@State private var message="";@State private var edit=false;@State private var variant:PersonalRecipe?
+    @State private var confirmPlan=false; @State private var confirmLog=false
     var current:PersonalRecipe {store.data.personalRecipes?.first{$0.id==recipe.id} ?? recipe}
+    private var notice:String? {RecipeRules.exclusionNotice(current.conflicts(store.data.foodPreferences ?? FoodPreferences()))}
+    private func addToPlan(confirmed:Bool) {
+        switch store.assignRecipe(current,slot:slot,date:date,confirmed:confirmed) {
+        case .added: message="Added to your meal plan."
+        case .slotLogged: message="Cannot replace a logged meal. Unlog it first, or choose a different slot."
+        case .notReady: message="Add ingredients and nutrition to this recipe first."
+        case .needsConfirmation: confirmPlan=true
+        }
+    }
+    private func logExtra() { if let f=current.food(portions:portions){store.addFood(f,date);message="Logged \(portions.formatted()) serving(s)."} }
     var body:some View {Page {
         Text(current.name).font(.largeTitle.bold());Text("Makes \(current.servings) servings").foregroundStyle(.secondary)
+        if let notice { Panel { Label("Check this recipe",systemImage:"exclamationmark.triangle.fill").font(.headline).foregroundStyle(.orange);Text(notice).font(.subheadline);Text("Olympus reads the recipe text only. It cannot see product labels or cross-contact.").font(.caption).foregroundStyle(.secondary) }.accessibilityElement(children:.combine) }
         Panel { Text("Ingredients · entire recipe").font(.headline);Text(current.ingredients.isEmpty ? "No ingredients entered":current.ingredients);Text("Preparation").font(.headline);Text(current.directions.isEmpty ? "No directions entered":current.directions) }
         Panel { Text("Nutrition per serving").font(.headline);if let m=current.meal(in:slot) {Text("\(m.calories) kcal · \(m.protein) g protein").font(.title3.bold())}else{Text("Add ingredients and reviewed batch nutrition to include this recipe in nutrition tracking.").foregroundStyle(.secondary)};if let n=current.reviewedNutrients {DisclosureGroup("Full nutrition details"){RecipeNutrientRows(nutrients:n.scaled(1/Double(current.servings)))};Text("USDA ingredient estimates; verify amounts and allergens.").font(.caption).foregroundStyle(.secondary)}else{Text(current.batchCalories == nil || current.batchProtein == nil ? "Nutrition not yet calculated." : "User-provided estimates; verify ingredients and allergens.").font(.caption).foregroundStyle(.secondary)} }
-        Panel { Text(date.formatted(date:.abbreviated,time:.omitted)).font(.caption);Picker("Meal",selection:$slot){ForEach(Plan.slots,id:\.self){Text($0).tag($0)}};Primary(title:"Add to meal plan",symbol:"calendar.badge.plus"){message=store.assignRecipe(current,slot:slot,date:date) ? "Added to your meal plan.":"Cannot replace a logged meal. Unlog it first, or choose a different slot."}.disabled(current.meal(in:slot)==nil);Stepper("Servings eaten: \(portions.formatted())",value:$portions,in:0.25...4,step:0.25);Primary(title:"Log as extra food",symbol:"checkmark.circle"){if let f=current.food(portions:portions){store.addFood(f,date);message="Logged \(portions.formatted()) serving(s)."}}.disabled(current.food(portions:portions)==nil);if !message.isEmpty{Text(message).font(.subheadline).foregroundStyle(.secondary)};Text("Choose either log as extra food or add to your plan and log there, to avoid counting the meal twice.").font(.caption).foregroundStyle(.secondary) }
+        Panel { Text(date.formatted(date:.abbreviated,time:.omitted)).font(.caption);Picker("Meal",selection:$slot){ForEach(Plan.slots,id:\.self){Text($0).tag($0)}};Primary(title:"Add to meal plan",symbol:"calendar.badge.plus"){addToPlan(confirmed:false)}.disabled(current.meal(in:slot)==nil);Stepper("Servings eaten: \(portions.formatted())",value:$portions,in:0.25...4,step:0.25);Primary(title:"Log as extra food",symbol:"checkmark.circle"){if notice == nil {logExtra()} else {confirmLog=true}}.disabled(current.food(portions:portions)==nil);if !message.isEmpty{Text(message).font(.subheadline).foregroundStyle(.secondary)};Text("Choose either log as extra food or add to your plan and log there, to avoid counting the meal twice.").font(.caption).foregroundStyle(.secondary) }
         RecipeHealthPanel(recipe:current,primary:store.data.trainingPreferences?.primaryGoal,prefs:store.data.foodPreferences ?? FoodPreferences()){r in variant=r}
         if !current.sourceText.isEmpty { DisclosureGroup("Original imported text"){Text(current.sourceText).textSelection(.enabled).font(.caption)} }
-    }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline).toolbar{Button("Edit"){edit=true}}.onAppear{slot=current.slot}.sheet(isPresented:$edit){NavigationStack{RecipeEditor(recipe:current)}}.sheet(item:$variant){r in NavigationStack{RecipeEditor(recipe:r)}} }
+    }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline).toolbar{Button("Edit"){edit=true}}.onAppear{slot=current.slot}.sheet(isPresented:$edit){NavigationStack{RecipeEditor(recipe:current)}}.sheet(item:$variant){r in NavigationStack{RecipeEditor(recipe:r)}}
+        .confirmationDialog("Add this recipe anyway?",isPresented:$confirmPlan,titleVisibility:.visible){Button("Add to meal plan"){addToPlan(confirmed:true)};Button("Cancel",role:.cancel){}}message:{Text(notice ?? "")}
+        .confirmationDialog("Log this recipe anyway?",isPresented:$confirmLog,titleVisibility:.visible){Button("Log it"){logExtra()};Button("Cancel",role:.cancel){}}message:{Text(notice ?? "")} }
 }
 @Generable struct RecipeExtraction {var title:String;var ingredients:[String];var directions:String;var servings:Int}
 struct RecipeEditor:View {

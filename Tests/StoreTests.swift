@@ -232,4 +232,53 @@ func runPersistenceTests() throws {
         var crafted = AppData(); crafted.sessions = [SessionLog(day: 2, date: start, duration: Int.max, completed: 1, total: 1, cardio: 0)]
         check(!BackupValidation.valid(crafted), "overflowing session totals are rejected")
     }
+
+    try section("personal recipes and exclusions") {
+        var curry = PersonalRecipe(); curry.name = "Weeknight curry"; curry.slot = "Dinner"; curry.servings = 2
+        curry.ingredients = "400 g chicken thigh\n200 ml coconut milk\n2 tbsp peanut butter"; curry.batchCalories = 1400; curry.batchProtein = 90
+        var plain = PersonalRecipe(); plain.name = "Rice and beans"; plain.slot = "Dinner"; plain.servings = 2
+        plain.ingredients = "200 g rice\n1 can black beans"; plain.batchCalories = 900; plain.batchProtein = 30
+
+        var prefs = FoodPreferences()
+        check(curry.conflicts(prefs).isEmpty && RecipeRules.exclusionNotice(curry.conflicts(prefs)) == nil, "no preferences, no notice")
+        prefs.excluded = "peanuts, dairy"
+        check(curry.conflicts(prefs) == ["peanuts"], "an excluded ingredient in a personal recipe is found; coconut milk is not dairy")
+        check(plain.conflicts(prefs).isEmpty, "a recipe without the excluded food is clear")
+        prefs.vegan = true
+        check(curry.conflicts(prefs) == ["peanuts", "vegan"], "diet and exclusion conflicts are both reported")
+        check(RecipeRules.exclusionNotice(["peanuts", "vegan", "peanuts"]) == "This recipe mentions peanuts, which you chose to avoid, and does not look vegan. Check the ingredients before you eat it.", "notice names each conflict once")
+        check(RecipeRules.exclusionNotice(["soy", "egg", "fish"])?.contains("soy, egg and fish") == true, "several exclusions read as a list")
+        check(RecipeRules.exclusionNotice(["vegetarian"]) == "This recipe does not look vegetarian. Check the ingredients before you eat it.", "diet-only notice")
+        var named = PersonalRecipe(); named.name = "Shrimp tacos"; named.ingredients = "tortillas"
+        var seafood = FoodPreferences(); seafood.excluded = "seafood"
+        check(named.conflicts(seafood) == ["seafood"], "the recipe name is read too")
+
+        // The rule: a conflicting recipe is only planned after the person confirms.
+        let none = RecipeRules.assignment(curry, slot: "Dinner", meals: [], logged: [], prefs: prefs, confirmed: false)
+        check(none.result == .needsConfirmation(["peanuts", "vegan"]) && none.meal == nil, "a conflicting recipe waits for confirmation")
+        let yes = RecipeRules.assignment(curry, slot: "Dinner", meals: [], logged: [], prefs: prefs, confirmed: true)
+        check(yes.result == .added && yes.meal?.name == "Weeknight curry", "a confirmed recipe is added")
+        var empty = PersonalRecipe(); empty.name = "Idea"
+        check(RecipeRules.assignment(empty, slot: "Dinner", meals: [], logged: [], prefs: prefs, confirmed: true).result == .notReady, "a recipe without nutrition is not ready")
+
+        // Through the real store.
+        let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Store(local: LocalFile(url: folder.appendingPathComponent("Olympus/local.json")))
+        let today = Date(); let key = store.key(today)
+        store.data.foodPreferences = prefs
+        check(store.assignRecipe(curry, slot: "Dinner", date: today) == .needsConfirmation(["peanuts", "vegan"]) && store.data.recipeSelections?[key]?["Dinner"] == nil, "the store does not plan a conflicting recipe unasked")
+        check(store.assignRecipe(plain, slot: "Dinner", date: today) == .added && store.data.recipeSelections?[key]?["Dinner"]?.name == "Rice and beans", "a clear recipe is planned in one step")
+        check(store.assignRecipe(curry, slot: "Dinner", date: today, confirmed: true) == .added, "confirmation plans the conflicting recipe")
+        let dinner = store.meals(today).first { $0.slot == "Dinner" }!
+        check(dinner.name == "Weeknight curry" && RecipeRules.exclusionNotice(for: dinner, prefs: prefs)?.contains("peanuts") == true, "the planned recipe carries its notice")
+        check(store.meals(today).filter { $0.customID == nil }.allSatisfy { RecipeRules.exclusionNotice(for: $0, prefs: prefs) == nil }, "built-in meals are filtered, not flagged")
+        // Preferences changed after planning: the recipe stays (it is the person's choice) and is now flagged.
+        store.data.foodPreferences = FoodPreferences()
+        check(RecipeRules.exclusionNotice(for: dinner, prefs: store.data.foodPreferences!) == nil, "no notice once the exclusion is lifted")
+        var later = FoodPreferences(); later.excluded = "chicken"; store.data.foodPreferences = later
+        check(store.meals(today).contains { $0.id == dinner.id } && RecipeRules.exclusionNotice(for: dinner, prefs: later)?.contains("chicken") == true, "a later exclusion flags the planned recipe without removing it")
+        store.toggleMeal(dinner, today)
+        check(store.assignRecipe(plain, slot: "Dinner", date: today) == .slotLogged, "a logged slot is not replaced")
+        check(Store(local: store.local).data.recipeSelections?[key]?["Dinner"]?.name == "Weeknight curry", "the planned recipe is saved")
+    }
 }

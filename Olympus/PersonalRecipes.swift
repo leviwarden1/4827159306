@@ -29,7 +29,46 @@ struct PersonalRecipe: Codable, Identifiable, Equatable {
         return ExtraFood(name:"\(name) · \(portions.formatted()) serving(s)",calories:Int(kcal),protein:Int(protein),nutrition:reviewedNutrients.map{$0.scaled(portions/Double(servings))}.flatMap{$0.valid ? $0:nil})
     }
 }
+/// What happened when a person asked to put one of their own recipes into a day's plan.
+enum RecipeAssignment: Equatable {
+    case added
+    /// The slot already holds a logged meal; history is not replaced.
+    case slotLogged
+    /// The recipe has no ingredients or reviewed nutrition yet.
+    case notReady
+    /// The recipe's text runs into these exclusions. Nothing was changed; ask the person, then confirm.
+    case needsConfirmation([String])
+}
+extension PersonalRecipe {
+    /// The person's exclusions that this recipe's name or ingredient list runs into.
+    /// Reads the text only, like every dietary filter here: it is a prompt to check, never allergy protection.
+    func conflicts(_ prefs: FoodPreferences) -> [String] { prefs.conflicts(name:name, ingredients:ingredientLines) }
+}
 enum RecipeRules {
+    /// Decides whether a personal recipe may go into a slot. A recipe that conflicts with the person's
+    /// exclusions is only added after they have seen the conflict and confirmed.
+    static func assignment(_ recipe: PersonalRecipe, slot: String, meals: [Meal], logged: Set<String>, prefs: FoodPreferences, confirmed: Bool) -> (result: RecipeAssignment, meal: Meal?) {
+        guard mayReplace(slot:slot, meals:meals, logged:logged) else { return (.slotLogged, nil) }
+        guard let meal = recipe.meal(in:slot) else { return (.notReady, nil) }
+        let found = recipe.conflicts(prefs)
+        if !found.isEmpty && !confirmed { return (.needsConfirmation(found), nil) }
+        return (.added, meal)
+    }
+    /// Plain wording for a conflict; nil when there is none.
+    static func exclusionNotice(_ terms: [String]) -> String? {
+        var seen = Set<String>(); let unique = terms.filter { seen.insert($0).inserted }
+        guard !unique.isEmpty else { return nil }
+        let diets = unique.filter { $0 == "vegan" || $0 == "vegetarian" }, words = unique.filter { $0 != "vegan" && $0 != "vegetarian" }
+        var parts: [String] = []
+        if !words.isEmpty {
+            let list = words.count == 1 ? words[0] : words.dropLast().joined(separator: ", ") + " and " + words[words.count - 1]
+            parts.append("mentions \(list), which you chose to avoid")
+        }
+        if let diet = diets.first { parts.append("does not look \(diet)") }
+        return "This recipe " + parts.joined(separator: ", and ") + ". Check the ingredients before you eat it."
+    }
+    /// Notice for a meal already in a day's plan. Only a person's own recipes can conflict; built-in meals are filtered out instead.
+    static func exclusionNotice(for meal: Meal, prefs: FoodPreferences) -> String? { meal.customID == nil ? nil : exclusionNotice(prefs.conflicts(meal)) }
     static func validSelections(_ all: [String:[String:Meal]]) -> Bool {
         all.values.allSatisfy { day in day.allSatisfy { slot, meal in Plan.slots.contains(slot) && slot == meal.slot && (meal.customID?.hasPrefix("personal-") == true) && !meal.name.isEmpty && meal.name.count<=200 && (0...10000).contains(meal.calories) && (0...500).contains(meal.protein) && meal.ingredients.count<=1000 && meal.ingredients.joined().count<=100000 && meal.method.count<=30000 } }
     }

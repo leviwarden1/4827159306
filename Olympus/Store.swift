@@ -143,6 +143,12 @@ enum StorageState: Equatable {
     func meals(_ date:Date) -> [Meal] { MealLog.resolved(data,key:key(date),weekday:DayKey.calendar().component(.weekday,from:date)) }
     func swap(_ meal:Meal,_ date:Date) { var copy = data; if MealLog.swap(&copy,meal:meal,key:key(date)) { data = copy } }
     func saveRecipe(_ recipe:PersonalRecipe) {guard recipe.valid else{return}; var recipes=data.personalRecipes ?? []; if let i=recipes.firstIndex(where:{$0.id==recipe.id}) {recipes[i]=recipe} else {recipes.append(recipe)};data.personalRecipes=recipes}
-    func assignRecipe(_ recipe:PersonalRecipe,slot:String,date:Date)->Bool {let k=key(date);guard RecipeRules.mayReplace(slot:slot,meals:meals(date),logged:data.meals[k] ?? []),let meal=recipe.meal(in:slot) else{return false};var selected=data.recipeSelections ?? [:];selected[k,default:[:]][slot]=meal;data.recipeSelections=selected;return true}
+    @discardableResult func assignRecipe(_ recipe:PersonalRecipe,slot:String,date:Date,confirmed:Bool=false)->RecipeAssignment {
+        let k=key(date)
+        let outcome=RecipeRules.assignment(recipe,slot:slot,meals:meals(date),logged:data.meals[k] ?? [],prefs:data.foodPreferences ?? FoodPreferences(),confirmed:confirmed)
+        guard let meal=outcome.meal else{return outcome.result}
+        var selected=data.recipeSelections ?? [:];selected[k,default:[:]][slot]=meal;data.recipeSelections=selected
+        return data.recipeSelections?[k]?[slot]==meal ? .added : .notReady
+    }
     func toggleMeal(_ meal:Meal,_ date:Date) { var copy = data; MealLog.toggle(&copy,meal:meal,key:key(date)); data = copy }
 }

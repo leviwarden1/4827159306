@@ -12,8 +12,9 @@ struct FoodPreferences: Codable, Equatable {
     /// Matching is deliberately broad: a category such as "dairy", "gluten" or "nuts" also excludes the
     /// ingredients that normally contain it, and plurals match singulars. It reads recipe text only — it
     /// cannot see product labels or cross-contact, so it is a filter, never allergy protection.
-    func conflicts(_ m: Meal) -> [String] {
-        let text = ([m.name]+m.ingredients).joined(separator:" ").lowercased()
+    func conflicts(_ m: Meal) -> [String] { conflicts(name:m.name, ingredients:m.ingredients) }
+    func conflicts(name: String, ingredients: [String]) -> [String] {
+        let text = ([name]+ingredients).joined(separator:" ").lowercased()
         // Plant foods whose names contain a dairy word are not dairy.
         let dairyText = Self.plantNames.reduce(text) { $0.replacingOccurrences(of:$1,with:" ") }
         func hit(_ term:String) -> Bool { (Self.dairy.contains(term) ? dairyText : text).contains(term) }
