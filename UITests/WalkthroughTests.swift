@@ -7,6 +7,7 @@ final class WalkthroughTests: XCTestCase {
     private let app = XCUIApplication()
     private var index = 0
     private var notes: [String] = []
+    private var passed = Set<String>()
     private let folder = ProcessInfo.processInfo.environment["SHOT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
 
     override func setUp() { continueAfterFailure = true }
@@ -73,7 +74,7 @@ final class WalkthroughTests: XCTestCase {
             }
             snap("onboarding-build")
             if tap("Build without AI") { sleep(2); snap("onboarding-preview") }
-            if tap("Use this program") { sleep(2); note("program saved from onboarding") }
+            if tap("Use this program") { sleep(2); note("program saved from onboarding"); passed.insert("onboarding") }
             let close = app.buttons["Close"].firstMatch
             if app.navigationBars["Personalize"].exists, close.exists, close.isHittable { close.tap(); sleep(1); note("onboarding closed with the Close button") }
         } else {
@@ -94,7 +95,7 @@ final class WalkthroughTests: XCTestCase {
         if app.tabBars.buttons["Nutrition"].isHittable {
             app.tabBars.buttons["Nutrition"].tap(); sleep(1)
             let meal = app.buttons["Toggle meal logged"].firstMatch
-            if meal.waitForExistence(timeout: 4), reveal(meal) { meal.tap(); sleep(1); note("logged a meal"); snap("meal-logged") } else { note("no meal toggle found") }
+            if meal.waitForExistence(timeout: 4), reveal(meal) { meal.tap(); sleep(1); note("logged a meal"); passed.insert("meal"); snap("meal-logged") } else { note("no meal toggle found") }
         }
 
         // Start today's workout, complete two sets, finish and save.
@@ -134,15 +135,22 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "Olympus did not relaunch")
         sleep(2)
         snap("relaunch")
-        note(app.navigationBars["Personalize"].exists ? "onboarding reappeared after relaunch" : "no onboarding after relaunch")
+        if app.navigationBars["Personalize"].exists { note("onboarding reappeared after relaunch") } else { note("no onboarding after relaunch"); passed.insert("relaunch") }
         if app.tabBars.buttons["Progress"].waitForExistence(timeout: 5), app.tabBars.buttons["Progress"].isHittable {
             app.tabBars.buttons["Progress"].tap(); sleep(1); snap("progress-after-relaunch")
-            if savedWorkout { note(app.staticTexts["Log your first workout to start a real progress chart."].exists ? "saved workout missing after relaunch" : "saved workout present after relaunch") }
+            if savedWorkout, !app.staticTexts["Log your first workout to start a real progress chart."].exists { note("saved workout present after relaunch"); passed.insert("workout") } else { note("saved workout missing after relaunch") }
         }
 
         let summary = notes.joined(separator: "\n")
         add(XCTAttachment(string: summary))
         if let folder { try? summary.write(to: folder.appendingPathComponent("notes.txt"), atomically: true, encoding: .utf8) }
         XCTAssertTrue(app.state == .runningForeground, "Olympus was no longer running at the end of the walkthrough")
+        // First-run acceptance (PREMIUM-EXPERIENCE.md): a fresh install reaches a saved plan, a logged meal and a
+        // saved workout with no account, payment or AI, and keeps them across a relaunch.
+        XCTAssertTrue(passed.contains("onboarding"), "onboarding did not produce a saved program")
+        XCTAssertTrue(passed.contains("meal"), "a planned meal could not be logged")
+        XCTAssertTrue(passed.contains("workout"), "a workout could not be started, saved and found after relaunch")
+        XCTAssertTrue(passed.contains("relaunch"), "onboarding reappeared after relaunch")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "subscribe", "free trial")).firstMatch.exists, "an upsell appeared during first run")
     }
 }

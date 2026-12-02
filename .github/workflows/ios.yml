@@ -18,7 +18,7 @@ jobs:
   build:
     # Intel image: GitHub's Apple-silicon macOS pool was out of capacity. Either works; switch back to `macos-26` for faster builds.
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -72,16 +72,17 @@ jobs:
           xcodegen generate
           xcodebuild -list -project Olympus.xcodeproj
 
-      - name: Build for iOS Simulator (unsigned)
+      # Launch a fresh install in the iPhone simulator and walk the first-run journey, saving screenshots.
+      - name: Build app and UI tests for the simulator
+        timeout-minutes: 35
         run: |
           set -o pipefail
-          xcodebuild build -project Olympus.xcodeproj -scheme Olympus \
-            -destination 'generic/platform=iOS Simulator' -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log | grep -E ' error: |error:|BUILD (SUCCEEDED|FAILED)|\*\* ' | tail -200
+          xcodebuild build-for-testing -project Olympus.xcodeproj -scheme Olympus \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build 2>&1 | tee xcodebuild.log \
+            | grep --line-buffered -E ' error: |error:|BUILD (SUCCEEDED|FAILED)|\*\* '
 
-      # Launch a fresh install in the iPhone simulator and walk the first-run journey, saving screenshots.
       - name: Run in iPhone simulator (UI walkthrough)
-        timeout-minutes: 25
+        timeout-minutes: 30
         run: |
           set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -100,9 +101,9 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b | tail -1
           mkdir -p "$RUNNER_TEMP/shots"
-          TEST_RUNNER_SHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test -project Olympus.xcodeproj -scheme Olympus \
-            -destination "id=$UDID" -resultBundlePath walkthrough.xcresult \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 720 -maximum-test-execution-time-allowance 720 \
+          TEST_RUNNER_SHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test-without-building -project Olympus.xcodeproj -scheme Olympus \
+            -destination "id=$UDID" -derivedDataPath build -resultBundlePath walkthrough.xcresult \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
             2>&1 | tee xcodebuild-test.log \
             | grep --line-buffered -E ' error: |error:|WALKTHROUGH:|Test Case|Executed|TEST (SUCCEEDED|FAILED)|\*\* '
 

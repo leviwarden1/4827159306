@@ -184,3 +184,17 @@ enum ExerciseHistory {
     static func previous(_ logs: [ExerciseLog], for e: Exercise) -> [LiftSet]? { logs.last { comparable($0, to: e) }?.sets }
     static func comparableLogs(_ logs: [ExerciseLog], for e: Exercise) -> [ExerciseLog] { logs.filter { comparable($0, to: e) } }
 }
+
+/// What the Progress chart plots for one exercise.
+enum ProgressSeries {
+    struct Series { let points: [(date: Date, value: Double)]; let usesReps: Bool }
+    /// Highest completed load per session. For an exercise that has never been loaded (push-ups, planks),
+    /// a load of zero says nothing, so the most repetitions or seconds in one completed set is used instead.
+    static func make(_ logs: [ExerciseLog], exercise: String) -> Series {
+        let own = logs.filter { $0.exercise == exercise }
+        let loads = own.compactMap { log in log.sets.filter(\.done).map(\.weight).max().map { (date: log.date, value: $0) } }
+        if loads.contains(where: { $0.value > 0 }) { return Series(points: loads, usesReps: false) }
+        let reps = own.compactMap { log in log.sets.filter(\.done).map(\.reps).max().map { (date: log.date, value: Double($0)) } }
+        return Series(points: reps, usesReps: true)
+    }
+}

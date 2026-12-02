@@ -120,9 +120,19 @@ enum StorageState: Equatable {
     func speak(_ text:String) {
         guard data.profile.audio else {return}
         #if canImport(AVFoundation) && os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback,mode:.spokenAudio,options:[.duckOthers]); try? AVAudioSession.sharedInstance().setActive(true); let u = AVSpeechUtterance(string:text); u.rate = AVSpeechUtteranceDefaultSpeechRate; speaker.speak(u)
+        // Activating the audio session can block for seconds, or indefinitely with no audio route.
+        // It must never hold up the tap that started or finished a workout, so it runs off the main thread.
+        Self.audioQueue.async {
+            try? AVAudioSession.sharedInstance().setCategory(.playback,mode:.spokenAudio,options:[.duckOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+            Task { @MainActor [weak self] in self?.utter(text) }
+        }
         #endif
     }
+    #if canImport(AVFoundation) && os(iOS)
+    private static let audioQueue = DispatchQueue(label:"olympus.audio-session",qos:.userInitiated)
+    private func utter(_ text:String) { guard data.profile.audio else {return}; let u = AVSpeechUtterance(string:text); u.rate = AVSpeechUtteranceDefaultSpeechRate; speaker.speak(u) }
+    #endif
     func meals(_ date:Date) -> [Meal] { MealLog.resolved(data,key:key(date),weekday:DayKey.calendar().component(.weekday,from:date)) }
     func swap(_ meal:Meal,_ date:Date) { var copy = data; if MealLog.swap(&copy,meal:meal,key:key(date)) { data = copy } }
     func saveRecipe(_ recipe:PersonalRecipe) {guard recipe.valid else{return}; var recipes=data.personalRecipes ?? []; if let i=recipes.firstIndex(where:{$0.id==recipe.id}) {recipes[i]=recipe} else {recipes.append(recipe)};data.personalRecipes=recipes}

@@ -236,6 +236,18 @@ func runIntegrityTests() throws {
         check(!BackupValidation.valid(long), "reject oversized unit text")
     }
 
+    section("progress series") {
+        let t0 = Date(timeIntervalSince1970: 5_000_000)
+        func sets(_ w: Double, _ reps: [Int], done: Bool = true) -> [LiftSet] { reps.map { LiftSet(weight: w, reps: $0, done: done) } }
+        let pushups = [ExerciseLog(exercise: "Push-up", date: t0, sets: sets(0, [6, 8])), ExerciseLog(exercise: "Push-up", date: t0 + 86400, sets: sets(0, [10, 9])), ExerciseLog(exercise: "Push-up", date: t0 + 2 * 86400, sets: sets(0, [30], done: false))]
+        let body = ProgressSeries.make(pushups, exercise: "Push-up")
+        check(body.usesReps && body.points.map(\.value) == [8, 10], "unloaded exercise charts best reps, completed sets only")
+        let loaded = pushups + [ExerciseLog(exercise: "Push-up", date: t0 + 3 * 86400, sets: sets(10, [5]))]
+        let weighted = ProgressSeries.make(loaded, exercise: "Push-up")
+        check(!weighted.usesReps && weighted.points.map(\.value) == [0, 0, 10], "once loaded, the chart shows load")
+        check(ProgressSeries.make(pushups, exercise: "Leg press").points.isEmpty, "no logs, no points")
+    }
+
     try section("abandoned session") {
         let start = Date(timeIntervalSince1970: 2_000_000)
         let e = Plan.leg
