@@ -40,16 +40,26 @@ struct MealTotals {var calories:Int;var protein:Int
 
 /// Finish a workout as one logical transaction. This also makes retrying a finished session a no-op.
 enum SessionCommit {
+    /// A session untouched for this long was abandoned (for example left open overnight).
+    static let abandonedAfter: TimeInterval = 3 * 3600
+    /// When the session really ended: the moment it is closed, unless it was abandoned, in which case
+    /// the last recorded activity. Idle hours are never reported as training time.
+    static func closing(_ a: ActiveSession, at end: Date) -> Date {
+        guard let last = a.lastActivity, last >= a.date, last <= end, end.timeIntervalSince(last) > abandonedAfter else { return end }
+        return last
+    }
     static func finish(_ original: AppData, at end: Date, energy: Double?) -> AppData? {
         guard let a = original.active else { return nil }
         var result = original
+        let end = closing(a, at: end)
         let all = a.sets.values.flatMap { $0 }
         let adjusted = a.snapshot?.name.contains(" · Easy") == true || a.snapshot?.name.contains(" · Short") == true
+        let planned = a.snapshot?.exercises ?? original.customPlan?.days.first(where: { $0.weekday == a.day })?.exercises ?? Plan.days.first(where: { $0.weekday == a.day })?.exercises ?? []
         for name in a.sets.keys.sorted() {
             guard let sets = a.sets[name], sets.contains(where: \.done) else { continue }
-            result.logs.append(ExerciseLog(exercise: name, date: end, sets: sets, excludeFromProgression: adjusted ? true : nil))
+            result.logs.append(ExerciseLog(exercise: name, date: end, sets: sets, excludeFromProgression: adjusted ? true : nil, unit: planned.first(where: { $0.id == name })?.unit))
         }
-        result.sessions.append(SessionLog(day: a.day, date: a.date, duration: max(0, Int(end.timeIntervalSince(a.date))), completed: all.filter(\.done).count, total: all.count, cardio: a.cardio, name: a.snapshot?.name ?? original.customPlan?.days.first(where: { $0.weekday == a.day })?.name ?? Plan.days.first(where: { $0.weekday == a.day })?.name, activeCalories: energy.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }, activity: a.activity, adHoc: a.adHoc))
+        result.sessions.append(SessionLog(day: a.day, date: a.date, duration: min(Limits.maxSessionSeconds, max(0, Int(end.timeIntervalSince(a.date)))), completed: all.filter(\.done).count, total: all.count, cardio: a.cardio, name: a.snapshot?.name ?? original.customPlan?.days.first(where: { $0.weekday == a.day })?.name ?? Plan.days.first(where: { $0.weekday == a.day })?.name, activeCalories: energy.flatMap { $0.isFinite && (0...Limits.maxEnergy).contains($0) ? $0 : nil }, activity: a.activity, adHoc: a.adHoc))
         result.active = nil
         return result
     }
@@ -57,8 +67,8 @@ enum SessionCommit {
 
 /// Coaching heuristics, not a diagnosis, readiness score, or automatic prescription.
 enum TrainingInsight {
-    static func plateau(_ logs: [ExerciseLog], exercise: String) -> Bool {
-        let eligible = logs.filter { $0.exercise == exercise && $0.excludeFromProgression != true && !$0.sets.isEmpty && $0.sets.allSatisfy(\.done) }.sorted { $0.date < $1.date }
+    static func plateau(_ logs: [ExerciseLog], exercise: String, unit: String? = nil) -> Bool {
+        let eligible = logs.filter { $0.exercise == exercise && (unit == nil || $0.unit == nil || $0.unit == unit) && $0.excludeFromProgression != true && !$0.sets.isEmpty && $0.sets.allSatisfy(\.done) }.sorted { $0.date < $1.date }
         let recent = Array(eligible.suffix(3))
         guard recent.count == 3, Set(recent.map(\.date)).count == 3 else { return false }
         guard let first = recent.first?.sets.first, first.weight > 0, recent.allSatisfy({ $0.sets.count == recent[0].sets.count && $0.sets.allSatisfy { abs($0.weight - first.weight) < 0.001 } }) else { return false }

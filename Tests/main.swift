@@ -332,3 +332,8 @@ verify(decoded20.coachMessages?.count==40 && decoded20.checkInDate==t20,"memory 
 remember20.coachMessages?.append(LocalCoachMessage(user:true,text:"overflow"))
 verify((try? BackupValidation.decode(JSONEncoder().encode(remember20)))==nil,"reject oversized chat backup")
 print("17 handoff hardening checks passed")
+
+try runIntegrityTests()
+try runPersistenceTests()
+try MainActor.assumeIsolated { try runStoreTests() }
+print("\(checksPassed) record-integrity and storage checks passed (2.1)")

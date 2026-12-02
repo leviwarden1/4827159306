@@ -1,17 +1,8 @@
-10 core checks passed
-18 additional personalization checks passed
-13 goal hierarchy and scheduling checks passed
-14 mixed-cardio checks passed (including exhaustive frequency combinations)
-16 manual routine and sport checks passed
-25 profile, progression, discovery and track checks passed
-9 evidence checks passed
-15 experience checks passed
-1 additional resume regression check passed
-24 release logic checks passed
-14 personal recipe checks passed
-16 recipe nutrition and tailoring checks passed
-17 handoff hardening checks passed
-Olympus.xcodeproj/project.pbxproj: OK
-Olympus/Info.plist: OK
-Olympus/Olympus.entitlements: OK
-LiveWorkout/Info.plist: OK
+Olympus 2.1 — portable validation (Swift 6.2, Linux x86_64). Not an iOS build.
+192 assertions carried over from 2.0: all pass
+186 record-integrity and storage assertions (2.1): all pass
+  day key 15, dietary filter 39, meal planning 14, meal log snapshots 15, meal log migration 10,
+  meal swap 9, snapshot validation 6, exercise history 7, abandoned session 8, local file 17,
+  store lifecycle 13, store safety 15, store recovery 11, manual routine and recipe bounds 7
+Apple-target sources: syntax parse only (swiftc -frontend -parse). No SDK type check, no device test.
+Olympus.xcodeproj/project.pbxproj: edited by hand in 2.1 (three files added); not opened in Xcode.

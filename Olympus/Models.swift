@@ -14,12 +14,16 @@ struct LiftSet: Identifiable, Codable, Hashable {
 }
 struct ExerciseLog: Identifiable, Codable, Hashable {
     var id = UUID(); let exercise: String; let date: Date; let sets: [LiftSet]; var excludeFromProgression:Bool? = nil
+    /// Load convention the sets were recorded in (for example "lbs / hand"). Nil in logs saved before 2.1.
+    var unit: String? = nil
 }
 struct SessionLog: Identifiable, Codable, Hashable {
     var id = UUID(); let day: Int; let date: Date; let duration: Int; let completed: Int; let total: Int; let cardio: Int; var name: String? = nil; var activeCalories: Double? = nil; var activity: WorkoutKind? = nil; var adHoc: Bool? = nil
 }
 struct ActiveSession: Codable {
     let day: Int; let date: Date; var sets: [String:[LiftSet]]; var cardio = 0; var snapshot: DayPlan? = nil; var activity: WorkoutKind? = nil; var adHoc: Bool? = nil; var restUntil: Date? = nil
+    /// Last time a set was changed. Lets an abandoned session be closed without counting idle hours as training.
+    var lastActivity: Date? = nil
 }
 struct Meal: Identifiable, Codable, Hashable {
     var id: String { customID ?? name }; let name: String; let slot: String; let calories: Int; let protein: Int; let ingredients: [String]; let method: String; var customID: String? = nil; var nutrition:RecipeNutrients? = nil
@@ -28,6 +32,8 @@ struct CheckIn: Codable { var sleep = 8.0; var energy = 3; var soreness = 2 }
 struct Profile: Codable { var calories = 2600; var protein = 120; var audio = true; var health = false; var beginner = true; var checkIn = CheckIn() }
 struct AppData: Codable {
     var logs: [ExerciseLog] = []; var sessions: [SessionLog] = []; var active: ActiveSession?; var meals: [String:Set<String>] = [:]; var grocery: Set<String> = []; var profile = Profile(); var swaps: [String:Int] = [:]; var trainingPreferences: TrainingPreferences?; var customPlan: PlanResult?; var supplementChecks: [String:Set<String>]?; var fitnessProfile: FitnessProfile?; var startingLoads: [String:Double]?; var savedRoutines:[SavedRoutine]?; var mealPortions:[String:[String:Double]]?; var extraFoods:[String:[ExtraFood]]?; var dayOverrides:[String:DayPlan]?; var unitKG:Bool?; var gymInventories:[GymInventory]?; var selectedGym:UUID?; var foodPreferences:FoodPreferences?; var mealPlans:[String:[String]]?; var savedFoods:[ExtraFood]?; var personalRecipes:[PersonalRecipe]?; var recipeSelections:[String:[String:Meal]]?; var checkInDate:Date?; var rememberCoach:Bool?; var coachMessages:[LocalCoachMessage]?
+    /// Meals exactly as they were when logged, by day key then meal id. History never depends on the current catalog, plan or preferences.
+    var mealSnapshots:[String:[String:Meal]]?
 }
 enum Progression {
     static func next(exercise: Exercise, previous: [LiftSet]?) -> Double {

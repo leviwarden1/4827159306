@@ -14,7 +14,7 @@ struct PersonalRecipe: Codable, Identifiable, Equatable {
     var analysis: RecipeAnalysis?
     var reviewedNutrients: RecipeNutrients? { guard let analysis,analysis.matches(ingredientLines),let n=analysis.totals,n.values["Calories"]==batchCalories,n.values["Protein"]==batchProtein else{return nil};return n }
     var valid: Bool {
-        (analysis.map{$0.matches(ingredientLines) && $0.totals?.values["Calories"] != nil && $0.totals?.values["Protein"] != nil && $0.totals?.values["Calories"] == batchCalories && $0.totals?.values["Protein"] == batchProtein} ?? true) && !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.count <= 200 && Plan.slots.contains(slot) && (1...100).contains(servings) && ingredients.count <= 20000 && directions.count <= 30000 && sourceText.count <= 50000 && (batchCalories.map { $0.isFinite && (0...10000*Double(servings)).contains($0) } ?? true) && (batchProtein.map { $0.isFinite && (0...500*Double(servings)).contains($0) } ?? true)
+        (analysis.map{$0.matches(ingredientLines) && $0.totals?.values["Calories"] != nil && $0.totals?.values["Protein"] != nil && $0.totals?.values["Calories"] == batchCalories && $0.totals?.values["Protein"] == batchProtein} ?? true) && !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.count <= 200 && Plan.slots.contains(slot) && (1...100).contains(servings) && ingredients.count <= 20000 && ingredientLines.count <= 1000 && directions.count <= 30000 && sourceText.count <= 50000 && (batchCalories.map { $0.isFinite && (0...10000*Double(servings)).contains($0) } ?? true) && (batchProtein.map { $0.isFinite && (0...500*Double(servings)).contains($0) } ?? true)
     }
     var ingredientLines: [String] { ingredients.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty } }
     func meal(in slot: String) -> Meal? {
@@ -26,7 +26,7 @@ struct PersonalRecipe: Codable, Identifiable, Equatable {
         guard valid, portions.isFinite, (0.25...4).contains(portions), let c=batchCalories, let p=batchProtein else{return nil}
         let kcal=(c/Double(servings)*portions).rounded(), protein=(p/Double(servings)*portions).rounded()
         guard kcal<=10000,protein<=500 else{return nil}
-        return ExtraFood(name:"\(name) · \(portions.formatted()) serving(s)",calories:Int(kcal),protein:Int(protein),nutrition:reviewedNutrients?.scaled(portions/Double(servings)))
+        return ExtraFood(name:"\(name) · \(portions.formatted()) serving(s)",calories:Int(kcal),protein:Int(protein),nutrition:reviewedNutrients.map{$0.scaled(portions/Double(servings))}.flatMap{$0.valid ? $0:nil})
     }
 }
 enum RecipeRules {

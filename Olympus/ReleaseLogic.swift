@@ -6,12 +6,51 @@ struct GymInventory: Codable, Identifiable, Equatable {
 struct FoodPreferences: Codable, Equatable {
     var vegetarian = false; var vegan = false; var excluded = ""; var economical = false
     var words: [String] { excluded.lowercased().split(separator:",").map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}.filter{ !$0.isEmpty } }
-    func permits(_ m: Meal) -> Bool {
+    func permits(_ m: Meal) -> Bool { conflicts(m).isEmpty }
+    /// The person's own terms that this meal's name or ingredient text runs into; empty when none do.
+    ///
+    /// Matching is deliberately broad: a category such as "dairy", "gluten" or "nuts" also excludes the
+    /// ingredients that normally contain it, and plurals match singulars. It reads recipe text only — it
+    /// cannot see product labels or cross-contact, so it is a filter, never allergy protection.
+    func conflicts(_ m: Meal) -> [String] {
         let text = ([m.name]+m.ingredients).joined(separator:" ").lowercased()
-        let meat=["chicken","turkey","beef","salmon","tuna","pork","fish","shrimp"]
-        let animal=["egg","milk","yogurt","cheese","honey","mayonnaise","whey"]
-        let banned=words+((vegetarian || vegan) ? meat:[])+(vegan ? animal:[])
-        return !banned.contains(where:text.contains)
+        // Plant foods whose names contain a dairy word are not dairy.
+        let dairyText = Self.plantNames.reduce(text) { $0.replacingOccurrences(of:$1,with:" ") }
+        func hit(_ term:String) -> Bool { (Self.dairy.contains(term) ? dairyText : text).contains(term) }
+        var found:[String] = []
+        for word in words {
+            let forms = Self.forms(word)
+            let terms = forms + forms.flatMap { Self.categories[$0] ?? [] }
+            if terms.contains(where:hit) { found.append(word) }
+        }
+        if (vegetarian || vegan), Self.meat.contains(where:hit) { found.append(vegan ? "vegan" : "vegetarian") }
+        else if vegan, (Self.dairy + Self.otherAnimal).contains(where:hit) { found.append("vegan") }
+        return found
+    }
+    static let meat = ["chicken","turkey","beef","pork","bacon","sausage","lamb","veal","steak","duck","meat","gelatin"] + fish + shellfish
+    static let fish = ["fish","salmon","tuna","cod","tilapia","sardine","anchov","trout"]
+    static let shellfish = ["shellfish","shrimp","prawn","crab","lobster","clam","mussel","oyster","scallop"]
+    static let dairy = ["milk","yogurt","yoghurt","cheese","butter","cream","whey","casein","ghee","kefir"]
+    static let otherAnimal = ["egg","honey","mayonnaise"]
+    static let plantNames = ["peanut butter","almond butter","cashew butter","nut butter","seed butter","soy milk","almond milk","oat milk","coconut milk","rice milk","coconut cream","cream of tartar"]
+    static let glutenGrains = ["wheat","bread","toast","tortilla","pita","pasta","noodle","flour","couscous","cracker","seitan","granola","barley","rye","oats"]
+    static let nuts = ["nut","almond","cashew","pecan","pistachio","trail mix","granola"]
+    /// Everyday category words mapped to the ingredient words that usually contain them.
+    static let categories:[String:[String]] = [
+        "dairy":dairy, "lactose":dairy, "milk":dairy,
+        "gluten":glutenGrains, "wheat":glutenGrains.filter { !["barley","rye","oats"].contains($0) },
+        "nut":nuts, "tree nut":nuts, "peanut":["peanut","trail mix","granola"],
+        "fish":fish, "shellfish":shellfish, "seafood":fish+shellfish,
+        "soy":["soy","tofu","edamame","tempeh","miso"], "egg":["egg","mayonnaise"],
+        "sesame":["sesame","tahini","hummus"], "meat":meat, "pork":["pork","bacon","sausage"]
+    ]
+    /// A term plus its likely singular forms ("nuts" → "nut", "tomatoes" → "tomato", "berries" → "berry").
+    static func forms(_ word:String) -> [String] {
+        var out=[word]
+        if word.count>4, word.hasSuffix("ies") { out.append(String(word.dropLast(3))+"y") }
+        if word.count>4, word.hasSuffix("es") { out.append(String(word.dropLast(2))) }
+        if word.count>3, word.hasSuffix("s") { out.append(String(word.dropLast())) }
+        return out
     }
 }
 struct NutritionEstimate: Equatable {
@@ -69,18 +108,28 @@ struct FoodLookup: Codable {
     static func validBarcode(_ s:String)->Bool { [8,12,13,14].contains(s.count) && s.utf8.allSatisfy{(48...57).contains($0)} }
 }
 enum BackupValidation {
+    static let maxBytes = 25_000_000
     static func decode(_ bytes:Data)throws -> AppData {
-        guard bytes.count<=25_000_000 else{throw Failure.invalid}
+        guard bytes.count<=maxBytes else{throw Failure.invalid}
         let d=try JSONDecoder().decode(AppData.self,from:bytes)
+        try validate(d)
+        return d
+    }
+    static func valid(_ d:AppData) -> Bool { (try? validate(d)) != nil }
+    /// The single definition of records Olympus can load. Checked when reading a file and before writing one,
+    /// so the app can never save something it would refuse to open.
+    static func validate(_ d:AppData) throws {
         func validDay(_ day:DayPlan)->Bool {(1...7).contains(day.weekday) && (0...600).contains(day.minutes) && (0...240).contains(day.cardio) && day.exercises.count<=50 && Set(day.exercises.map(\.id)).count==day.exercises.count && day.exercises.allSatisfy(ManualRoutine.valid)}
         func validPlan(_ p:PlanResult)->Bool {p.days.count==7 && Set(p.days.map(\.weekday)).count==7 && p.days.allSatisfy(validDay)}
         guard d.customPlan.map(validPlan) ?? true,(d.savedRoutines ?? []).allSatisfy({validPlan($0.plan)}),(d.dayOverrides ?? [:]).values.allSatisfy(validDay),d.fitnessProfile?.valid ?? true,(1800...5000).contains(d.profile.calories),(80...200).contains(d.profile.protein),(d.mealPortions ?? [:]).values.flatMap({$0.values}).allSatisfy({$0.isFinite && (0.25...4).contains($0)}),(d.swaps.values).allSatisfy({(0...100000).contains($0)}),(d.extraFoods ?? [:]).values.flatMap({$0}).allSatisfy({(0...10000).contains($0.calories) && (0...500).contains($0.protein)}) else{throw Failure.invalid}
         guard (d.mealPlans ?? [:]).values.allSatisfy({ids in ids.count==Plan.slots.count && Set(ids).count==ids.count && Set(ids.compactMap{id in MealPlanner.library.first{$0.id==id}?.slot})==Set(Plan.slots)}), (d.startingLoads ?? [:]).values.allSatisfy({$0.isFinite && (0...100000).contains($0)}),(d.savedFoods ?? []).allSatisfy({(0...10000).contains($0.calories) && (0...500).contains($0.protein)}) else{throw Failure.invalid}
         guard (d.personalRecipes ?? []).allSatisfy(\.valid), Set((d.personalRecipes ?? []).map(\.id)).count == (d.personalRecipes ?? []).count, RecipeRules.validSelections(d.recipeSelections ?? [:]) else {throw Failure.invalid}
         guard (d.coachMessages ?? []).count <= 40, (d.coachMessages ?? []).allSatisfy({$0.text.count<=4000 && ($0.topic.map{Evidence.get($0) != nil} ?? true)}), (d.extraFoods ?? [:]).values.flatMap({$0}).allSatisfy({$0.nutrition?.valid ?? true}), (d.savedFoods ?? []).allSatisfy({$0.nutrition?.valid ?? true}), (d.recipeSelections ?? [:]).values.flatMap({$0.values}).allSatisfy({$0.nutrition?.valid ?? true}) else {throw Failure.invalid}
+        guard MealLog.validSnapshots(d.mealSnapshots ?? [:]), d.logs.allSatisfy({ ($0.unit?.count ?? 0) <= 60 }) else {throw Failure.invalid}
+        // Session summaries are totalled on the Progress tab; bound them so a crafted file cannot overflow.
+        guard d.sessions.allSatisfy({ (0...Limits.maxSessionSeconds).contains($0.duration) && (0...100_000).contains($0.completed) && (0...100_000).contains($0.total) && (0...100_000).contains($0.cardio) && ($0.activeCalories.map { $0.isFinite && (0...Limits.maxEnergy).contains($0) } ?? true) }), (0...100_000).contains(d.active?.cardio ?? 0) else {throw Failure.invalid}
         let sets=d.logs.flatMap(\.sets)+(d.active?.sets.values.flatMap{$0} ?? [])
         guard sets.allSatisfy({$0.weight.isFinite && (0...100000).contains($0.weight) && (0...600).contains($0.reps) && (0...5).contains($0.reserve)}),d.active?.snapshot.map(validDay) ?? true else{throw Failure.invalid}
-        return d
     }
     enum Failure:Error {case invalid}
 }

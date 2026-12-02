@@ -1,24 +1,112 @@
-import SwiftUI
-import AVFoundation
+import Foundation
+#if canImport(Combine)
 import Combine
+#endif
+#if canImport(AVFoundation)
+import AVFoundation
+#endif
+
+/// Whether records can currently be written to this device.
+enum StorageState: Equatable {
+    case ready
+    /// The saved file exists but cannot be opened yet (typically the phone has not been unlocked).
+    /// Changes are refused until it loads, so existing records are never replaced by an empty file.
+    case waitingForUnlock
+    /// The saved file is damaged and could not be copied aside. Saving is off to protect it.
+    case blocked
+}
 
 @MainActor final class Store: ObservableObject {
-    @Published var data = AppData() { didSet { save() } }
-    @Published var error: String?; private let speaker = AVSpeechSynthesizer()
-    private let file: URL = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("Olympus/local.json")
-    init() { if let bytes = try? Data(contentsOf:file) { do { data = try BackupValidation.decode(bytes) } catch { let recovery=file.deletingLastPathComponent().appendingPathComponent("local-unreadable-\(UUID().uuidString).json"); do { try bytes.write(to:recovery,options:[.atomic,.completeFileProtectionUnlessOpen]); self.error = "Saved data could not be loaded. The original was preserved as \(recovery.lastPathComponent) in Application Support. Restore a known good backup." } catch { self.storageBlocked=true; self.error="Saved data could not be loaded or backed up. Saving is blocked to protect the original." } } } }
-    private var storageBlocked=false
-    private func save() { guard !storageBlocked else{return}; do { try FileManager.default.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true); try JSONEncoder().encode(data).write(to:file,options:[.atomic,.completeFileProtectionUnlessOpen]) } catch { self.error = "Could not save your data: \(error.localizedDescription)" } }
+    @Published var data = AppData() { didSet { commit(replacing: oldValue) } }
+    @Published var error: String?
+    /// True while the newest changes exist only in memory because the last write failed.
+    @Published private(set) var unsaved = false
+    @Published private(set) var storage: StorageState = .ready
+    let local: LocalFile
+    private var adopting = false
+    #if canImport(AVFoundation)
+    private let speaker = AVSpeechSynthesizer()
+    #endif
+
+    init(local: LocalFile = .standard) { self.local = local; open() }
+
+    /// Load saved records. Safe to call again after `waitingForUnlock`.
+    private func open() {
+        switch local.load() {
+        case .empty:
+            storage = .ready
+        case .ok(let saved):
+            storage = .ready; adopt(saved)
+        case .restoredPrevious(let saved, let preserved):
+            storage = .ready; adopt(saved)
+            error = "Your saved data was damaged, so Olympus loaded the copy from your previous session. Anything logged since then may be missing." + (preserved.map { " The damaged file was kept as \($0); you can export it under Coach > Data." } ?? "")
+        case .unreadable(let preserved):
+            storage = .ready
+            error = "Saved data could not be loaded. The original was kept as \(preserved); export it under Coach > Data, or restore a known good backup."
+        case .unavailable:
+            storage = .waitingForUnlock
+        case .blocked:
+            storage = .blocked; unsaved = true
+            error = "Saved data could not be loaded or copied aside. Saving is off to protect the original file."
+        }
+    }
+    private func adopt(_ saved: AppData) { adopting = true; data = Self.upgraded(saved); adopting = false }
+    /// Records brought up to the current format. Falls back to the records as saved if an upgrade step would not validate.
+    static func upgraded(_ saved: AppData) -> AppData { let next = MealLog.migrate(saved); return BackupValidation.valid(next) ? next : saved }
+
+    /// Try again to load records that were not readable at launch. Call when the app becomes active.
+    func reopenIfNeeded() { if storage == .waitingForUnlock { open() } }
+
+    /// Every change to `data` passes through here.
+    private func commit(replacing old: AppData) {
+        guard !adopting else { return }
+        if storage == .waitingForUnlock {
+            adopting = true; data = old; adopting = false
+            error = "Olympus cannot open your saved data until this iPhone has been unlocked. Nothing was changed."
+            return
+        }
+        // Never keep a state that could not be loaded again after the next launch.
+        guard BackupValidation.valid(data) else {
+            adopting = true; data = old; adopting = false
+            error = "That change was outside the range Olympus can save, so it was not applied. Your other records are unaffected."
+            return
+        }
+        save()
+    }
+    private func save() {
+        guard storage == .ready else { return }
+        do { try local.write(data); unsaved = false }
+        catch {
+            if !unsaved { self.error = "Could not save your data: \(error.localizedDescription) Your latest changes are still in memory and Olympus will keep trying. Free up storage and keep the app open." }
+            unsaved = true
+        }
+    }
+    /// Write again after a failed save. Call when the app becomes active or moves to the background.
+    func retrySave() { if unsaved, storage == .ready { save() } }
+
+    /// Delete every record Olympus holds on this device, including safety copies. Not possible during a workout.
+    @discardableResult func eraseEverything() -> Bool {
+        guard storage == .ready, data.active == nil else { return false }
+        data = AppData()
+        guard !unsaved else { return false }
+        local.eraseSafetyCopies(); return true
+    }
+
+    /// Replace all records with a validated backup. Returns false and changes nothing if that is not possible now.
+    @discardableResult func restore(_ backup: AppData) -> Bool {
+        guard storage == .ready, data.active == nil, BackupValidation.valid(backup) else { return false }
+        data = Self.upgraded(backup); return true
+    }
     var days: [DayPlan] { data.customPlan?.days ?? Plan.days }
     var today: DayPlan { data.dayOverrides?[key()] ?? days.first { $0.weekday == Calendar.current.component(.weekday, from: Date()) } ?? days[0] }
-    func key(_ date:Date = Date()) -> String { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from:date) }
-    func previous(_ e:Exercise) -> [LiftSet]? { data.logs.last(where:{$0.exercise == e.name && $0.excludeFromProgression != true})?.sets }
-    func recommendation(_ e:Exercise) -> Double { if let prev=previous(e){return Progression.next(exercise:e,previous:prev)};return data.startingLoads?[e.name] ?? (data.customPlan?.manual == true ? e.weight : (data.fitnessProfile ?? FitnessProfile()).trial(e)) }
-    func setStarting(_ e:Exercise,_ value:Double){guard value.isFinite,value>=0 else{return};var loads=data.startingLoads ?? [:];loads[e.name]=value;data.startingLoads=loads}
-    func applyLoad(_ e:Exercise,_ value:Double){guard value.isFinite,value>=0 else{return};if previous(e)==nil{setStarting(e,value)};guard var sets=data.active?.sets[e.id] else{return};for i in sets.indices where !sets[i].done{sets[i].weight=value};data.active?.sets[e.id]=sets}
+    func key(_ date:Date = Date()) -> String { DayKey.make(date) }
+    func previous(_ e:Exercise) -> [LiftSet]? { ExerciseHistory.previous(data.logs,for:e) }
+    func recommendation(_ e:Exercise) -> Double { let raw = previous(e).map{Progression.next(exercise:e,previous:$0)} ?? data.startingLoads?[e.name] ?? (data.customPlan?.manual == true ? e.weight : (data.fitnessProfile ?? FitnessProfile()).trial(e)); return Limits.load(raw) ?? 0 }
+    func setStarting(_ e:Exercise,_ value:Double){guard value>=0,let value=Limits.load(value) else{return};var loads=data.startingLoads ?? [:];loads[e.name]=value;data.startingLoads=loads}
+    func applyLoad(_ e:Exercise,_ value:Double){guard value>=0,let value=Limits.load(value) else{return};if previous(e)==nil{setStarting(e,value)};guard var sets=data.active?.sets[e.id] else{return};for i in sets.indices where !sets[i].done{sets[i].weight=value};data.active?.sets[e.id]=sets}
     var activeDay:DayPlan? {guard let a=data.active else{return nil};return a.snapshot ?? days.first{$0.weekday==a.day}}
     func start(_ day:DayPlan,kind:WorkoutKind?=nil,adHoc:Bool=false) { guard data.active == nil,day.minutes>0 else { return }; var sets:[String:[LiftSet]] = [:]; for e in day.exercises { let easy=day.name.hasSuffix(" · Easy");let load=easy ? max(0,(previous(e)?.last(where:{$0.done})?.weight ?? recommendation(e))-e.increment):recommendation(e);let last=previous(e)?.filter(\.done) ?? [];sets[e.id] = (0..<(data.profile.beginner && data.customPlan?.manual != true ? min(2,e.sets):e.sets)).map{i in let reps=last.indices.contains(i) && abs(last[i].weight-load)<0.001 ? max(e.low,min(e.high,last[i].reps)):e.low;return LiftSet(weight:load,reps:reps,reserve:easy ? 4:3)} }; data.active = ActiveSession(day:day.weekday,date:Date(),sets:sets,snapshot:day,activity:kind ?? (day.exercises.isEmpty ? (day.cardio>0 ? (day.note.lowercased().contains("cycling") ? .cycling:.walking):.mobility) : day.cardio>0 ? .mixed:.strength),adHoc:adHoc); speak("Starting \(day.name).") }
-    func update(_ exercise:String,_ set:LiftSet) { guard let index = data.active?.sets[exercise]?.firstIndex(where:{$0.id == set.id}) else { return }; data.active?.sets[exercise]?[index] = set }
+    func update(_ exercise:String,_ set:LiftSet) { guard let set = Limits.set(set), var active = data.active, let index = active.sets[exercise]?.firstIndex(where:{$0.id == set.id}) else { return }; active.sets[exercise]?[index] = set; active.lastActivity = Date(); data.active = active }
     func finish(energy:Double?=nil) { guard let completed=SessionCommit.finish(data,at:Date(),energy:energy) else{return}; data=completed; speak("Workout saved. Great work.") }
     func setRest(_ date:Date?){if data.active != nil{data.active?.restUntil=date}}
     func portion(_ meal:Meal,_ date:Date)->Double {data.mealPortions?[key(date)]?[meal.id] ?? 1}
@@ -29,11 +117,15 @@ import Combine
     func useToday(_ day:DayPlan){guard data.active==nil else{return};var overrides=data.dayOverrides ?? [:];overrides[key()]=QuickPlan.move(day,to:today.weekday);data.dayOverrides=overrides}
     func clearToday(){guard data.active==nil else{return};data.dayOverrides?.removeValue(forKey:key())}
     func replaceUpcoming(_ old:Exercise,_ new:Exercise)->Bool {guard var active=data.active,let day=activeDay,let sets=active.sets[old.id],!sets.contains(where:{$0.done}),let replaced=QuickPlan.replace(day,old:old,new:new),let e=replaced.exercises.first(where:{$0.name==new.name}) else{return false};active.snapshot=replaced;active.sets.removeValue(forKey:old.id);active.sets[e.id]=(0..<sets.count).map{_ in LiftSet(weight:recommendation(e),reps:e.low)};data.active=active;return true}
-    func speak(_ text:String) { guard data.profile.audio else {return}; try? AVAudioSession.sharedInstance().setCategory(.playback,mode:.spokenAudio,options:[.duckOthers]); try? AVAudioSession.sharedInstance().setActive(true); let u = AVSpeechUtterance(string:text); u.rate = AVSpeechUtteranceDefaultSpeechRate; speaker.speak(u) }
-    func meals(_ date:Date) -> [Meal] { RecipeRules.merged(baseMeals(date),data.recipeSelections?[key(date)] ?? [:]) }
-    private func baseMeals(_ date:Date) -> [Meal] { let k = key(date); let day = Calendar.current.component(.weekday,from:date); let saved=data.mealPlans?[k]; return Plan.slots.compactMap { slot in let choices = saved == nil ? Plan.meals.filter{$0.slot == slot} : MealPlanner.options(slot,data.foodPreferences ?? FoodPreferences()); let original=saved?.compactMap{id in MealPlanner.library.first{$0.id==id && $0.slot==slot}}.first; if let original{return original}; guard !choices.isEmpty else{return original}; let offset=max(0,data.swaps[k+slot,default:0]); return choices[(day+offset%choices.count)%choices.count] } }
-    func swap(_ meal:Meal,_ date:Date) { let k = key(date); guard !(data.meals[k]?.contains(meal.id) ?? false) else{return}; if meal.customID != nil {data.recipeSelections?[k]?.removeValue(forKey:meal.slot);return}; if var ids=data.mealPlans?[k] {let options=MealPlanner.options(meal.slot,data.foodPreferences ?? FoodPreferences());if let i=options.firstIndex(of:meal),!options.isEmpty,let j=ids.firstIndex(of:meal.id){ids[j]=options[(i+1)%options.count].id;data.mealPlans?[k]=ids};return};data.swaps[k+meal.slot,default:0] += 1 }
+    func speak(_ text:String) {
+        guard data.profile.audio else {return}
+        #if canImport(AVFoundation) && os(iOS)
+        try? AVAudioSession.sharedInstance().setCategory(.playback,mode:.spokenAudio,options:[.duckOthers]); try? AVAudioSession.sharedInstance().setActive(true); let u = AVSpeechUtterance(string:text); u.rate = AVSpeechUtteranceDefaultSpeechRate; speaker.speak(u)
+        #endif
+    }
+    func meals(_ date:Date) -> [Meal] { MealLog.resolved(data,key:key(date),weekday:DayKey.calendar().component(.weekday,from:date)) }
+    func swap(_ meal:Meal,_ date:Date) { var copy = data; if MealLog.swap(&copy,meal:meal,key:key(date)) { data = copy } }
     func saveRecipe(_ recipe:PersonalRecipe) {guard recipe.valid else{return}; var recipes=data.personalRecipes ?? []; if let i=recipes.firstIndex(where:{$0.id==recipe.id}) {recipes[i]=recipe} else {recipes.append(recipe)};data.personalRecipes=recipes}
     func assignRecipe(_ recipe:PersonalRecipe,slot:String,date:Date)->Bool {let k=key(date);guard RecipeRules.mayReplace(slot:slot,meals:meals(date),logged:data.meals[k] ?? []),let meal=recipe.meal(in:slot) else{return false};var selected=data.recipeSelections ?? [:];selected[k,default:[:]][slot]=meal;data.recipeSelections=selected;return true}
-    func toggleMeal(_ meal:Meal,_ date:Date) { let k = key(date); if data.meals[k,default:[]].contains(meal.id) { data.meals[k]?.remove(meal.id) } else { data.meals[k,default:[]].insert(meal.id) } }
+    func toggleMeal(_ meal:Meal,_ date:Date) { var copy = data; MealLog.toggle(&copy,meal:meal,key:key(date)); data = copy }
 }
