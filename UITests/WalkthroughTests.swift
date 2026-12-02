@@ -11,12 +11,19 @@ final class WalkthroughTests: XCTestCase {
 
     override func setUp() { continueAfterFailure = true }
 
-    private func note(_ text: String) { notes.append(text); print("WALKTHROUGH: \(text)") }
+    private let started = Date()
+    /// Notes are printed with elapsed seconds and written straight to disk, so a stalled run still shows how far it got.
+    private func note(_ text: String) {
+        let line = String(format: "[%4.0fs] %@", Date().timeIntervalSince(started), text)
+        notes.append(line); print("WALKTHROUGH: \(line)")
+        if let folder { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true); try? notes.joined(separator: "\n").write(to: folder.appendingPathComponent("notes.txt"), atomically: true, encoding: .utf8) }
+    }
 
     /// Screenshot plus, optionally, the accessibility tree of the current screen.
     private func snap(_ name: String, tree: Bool = true) {
         index += 1
         let label = String(format: "%02d-%@", index, name)
+        note("screen: \(label)")
         let shot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: shot); attachment.name = label; attachment.lifetime = .keepAlways; add(attachment)
         guard let folder else { return }
