@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 
 let accent = Color(red:0.16,green:0.62,blue:0.49)
-struct Panel<Content:View>:View { @ViewBuilder var content:Content; var body:some View { VStack(alignment:.leading,spacing:14){content}.padding(18).frame(maxWidth:.infinity,alignment:.leading).background(.background,in:RoundedRectangle(cornerRadius:25)).overlay{RoundedRectangle(cornerRadius:25).strokeBorder(.primary.opacity(0.055))} } }
+struct Panel<Content:View>:View { @ViewBuilder var content:Content; var body:some View { VStack(alignment:.leading,spacing:14){content}.padding(18).frame(maxWidth:.infinity,alignment:.leading).background(Color(uiColor:.secondarySystemGroupedBackground),in:RoundedRectangle(cornerRadius:25)).overlay{RoundedRectangle(cornerRadius:25).strokeBorder(.primary.opacity(0.055))} } }
 struct Metric:View { let name:String;let value:String;let symbol:String;var tint:Color = accent;var body:some View{Panel{Image(systemName:symbol).foregroundStyle(tint).font(.title2);Text(value).font(.system(.title2,design:.rounded,weight:.bold)).monospacedDigit();Text(name).font(.caption).foregroundStyle(.secondary)}} }
 struct Page<Content:View>:View { @ViewBuilder var content:Content; var body:some View{ScrollView{VStack(alignment:.leading,spacing:18){content}.padding(16).padding(.bottom,24)}.background(Color(uiColor:.systemGroupedBackground))} }
 struct Eyebrow:View{let text:String;var body:some View{Text(text.uppercased()).font(.caption.weight(.semibold)).tracking(1.8).foregroundStyle(.secondary)}}
