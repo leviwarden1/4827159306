@@ -1,0 +1,90 @@
+name: iOS build
+
+# Compiles Olympus on a GitHub-hosted Mac. Olympus has no Mac of its own, so this is the only
+# place the Apple-SDK code is type-checked and built.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun --sdk watchsimulator --show-sdk-version
+
+      - name: Portable tests
+        run: ./Scripts/test-portable.sh
+
+      # Type-check each target's sources in one pass so a run reports every compiler error at once.
+      - name: Type-check iPhone app
+        if: always()
+        run: |
+          set -o pipefail
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -swift-version 5 \
+            -module-name Olympus -target arm64-apple-ios26.0-simulator \
+            Olympus/*.swift 2>&1 | tee typecheck-ios.log | tail -400
+
+      - name: Type-check Watch app
+        if: always()
+        run: |
+          set -o pipefail
+          xcrun --sdk watchsimulator swiftc -typecheck -parse-as-library -swift-version 5 \
+            -module-name OlympusWatch -target arm64-apple-watchos26.0-simulator \
+            CompanionWatch/*.swift 2>&1 | tee typecheck-watch.log | tail -200
+
+      - name: Type-check Live Activity extension
+        if: always()
+        run: |
+          set -o pipefail
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -swift-version 5 \
+            -module-name OlympusLive -target arm64-apple-ios26.0-simulator -application-extension \
+            LiveWorkout/*.swift Olympus/LiveWorkoutAttributes.swift 2>&1 | tee typecheck-live.log | tail -200
+
+      - name: Error summary
+        if: always()
+        run: |
+          for f in typecheck-*.log; do
+            [ -f "$f" ] || continue
+            echo "== $f: $(grep -c ' error: ' "$f" || true) errors, $(grep -c ' warning: ' "$f" || true) warnings"
+          done
+
+      - name: Generate Xcode project
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          xcodebuild -list -project Olympus.xcodeproj
+
+      - name: Build for iOS Simulator (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build -project Olympus.xcodeproj -scheme Olympus \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log | grep -E ' error: |error:|BUILD (SUCCEEDED|FAILED)|\*\* ' | tail -200
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            typecheck-*.log
+            xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
