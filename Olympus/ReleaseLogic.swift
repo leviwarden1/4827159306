@@ -104,7 +104,23 @@ struct FoodLookup: Codable {
     // API responses may contain nonnumeric nutrient fields, so the UI extracts only exact numeric values from JSON.
     static func food(name:String,kcal:Double,protein:Double,grams:Double)->ExtraFood? {
         guard !name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,kcal.isFinite,protein.isFinite,grams.isFinite,(0...1000).contains(kcal),(0...100).contains(protein),(1...2000).contains(grams),kcal*grams/100<=10000,protein*grams/100<=500 else{return nil}
-        return ExtraFood(name:name,calories:Int((kcal*grams/100).rounded()),protein:Int((protein*grams/100).rounded()))
+        return ExtraFood(name:Limits.name(name),calories:Int((kcal*grams/100).rounded()),protein:Int((protein*grams/100).rounded()))
+    }
+    /// What a barcode lookup found, per 100 g. The reply comes from a community database and is untrusted:
+    /// it is size-limited, only plain numbers in a plausible range are accepted, and the name is cut to length.
+    /// Anything else is "not found", so the person enters the label by hand.
+    static let maxReplyBytes = 2_000_000
+    static func product(_ bytes: Data) -> (name: String, kcal: Double, protein: Double)? {
+        guard bytes.count <= maxReplyBytes, let json = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+              let product = json["product"] as? [String: Any], let n = product["nutriments"] as? [String: Any],
+              let label = product["product_name"] as? String, !Limits.name(label).isEmpty,
+              let kcal = number(n["energy-kcal_100g"]), let protein = number(n["proteins_100g"]),
+              (0...1000).contains(kcal), (0...100).contains(protein) else { return nil }
+        return (Limits.name(label), kcal, protein)
+    }
+    private static func number(_ value: Any?) -> Double? {
+        guard let n = value as? NSNumber else { return nil } // a quoted number is text, and is not accepted
+        let d = n.doubleValue; return d.isFinite ? d : nil
     }
     static func validBarcode(_ s:String)->Bool { [8,12,13,14].contains(s.count) && s.utf8.allSatisfy{(48...57).contains($0)} }
 }

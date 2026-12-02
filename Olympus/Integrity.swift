@@ -166,6 +166,11 @@ enum Limits {
     static let maxReps = 600
     static let maxSessionSeconds = 86_400
     static let maxEnergy = 100_000.0
+    static let maxName = 200
+    static let maxFoodsPerDay = 200
+    static let maxSavedFoods = 500
+    /// A name as it is saved: trimmed, and cut to a length that can always be shown and stored.
+    static func name(_ text: String) -> String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxName)) }
     /// A usable load, or nil when the number is not finite.
     static func load(_ value: Double) -> Double? { value.isFinite ? min(maxLoad, max(0, value)) : nil }
     static func set(_ s: LiftSet) -> LiftSet? {

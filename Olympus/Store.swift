@@ -119,7 +119,21 @@ enum StorageState: Equatable {
     func portion(_ meal:Meal,_ date:Date)->Double {data.mealPortions?[key(date)]?[meal.id] ?? 1}
     func setPortion(_ meal:Meal,_ date:Date,_ value:Double){guard value.isFinite,(0.25...4).contains(value) else{return};var all=data.mealPortions ?? [:];all[key(date),default:[:]][meal.id]=value;data.mealPortions=all}
     func totals(_ date:Date)->MealTotals {let k=key(date);return MealTotals.calculate(meals:meals(date),logged:data.meals[k] ?? [],portions:data.mealPortions?[k] ?? [:],extra:data.extraFoods?[k] ?? [])}
-    func addFood(_ food:ExtraFood,_ date:Date){var all=data.extraFoods ?? [:];all[key(date),default:[]].append(food);data.extraFoods=all}
+    @discardableResult func addFood(_ food:ExtraFood,_ date:Date)->Bool {
+        var item=food;item.name=Limits.name(food.name)
+        var all=data.extraFoods ?? [:];let k=key(date)
+        guard !item.name.isEmpty,all[k,default:[]].count<Limits.maxFoodsPerDay else{return false}
+        all[k,default:[]].append(item);data.extraFoods=all
+        return data.extraFoods?[k]?.contains{$0.id==item.id} == true
+    }
+    /// Keep a food as a favourite portion. False when it could not be kept.
+    @discardableResult func saveFavorite(_ food:ExtraFood)->Bool {
+        var item=food;item.name=Limits.name(food.name)
+        var items=data.savedFoods ?? []
+        guard !item.name.isEmpty,items.count<Limits.maxSavedFoods else{return false}
+        items.append(item);data.savedFoods=items
+        return data.savedFoods?.contains{$0.id==item.id} == true
+    }
     func removeFood(_ id:UUID,_ date:Date){var all=data.extraFoods ?? [:];all[key(date)]?.removeAll{$0.id==id};data.extraFoods=all}
     func useToday(_ day:DayPlan){guard data.active==nil else{return};var overrides=data.dayOverrides ?? [:];overrides[key()]=QuickPlan.move(day,to:today.weekday);data.dayOverrides=overrides}
     func clearToday(){guard data.active==nil else{return};data.dayOverrides?.removeValue(forKey:key())}

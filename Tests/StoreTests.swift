@@ -282,6 +282,33 @@ func runPersistenceTests() throws {
         check(Store(local: store.local).data.recipeSelections?[key]?["Dinner"]?.name == "Weeknight curry", "the planned recipe is saved")
     }
 
+    section("logged foods and barcode replies") {
+        func reply(_ text: String) -> (name: String, kcal: Double, protein: Double)? { FoodLookup.product(Data(text.utf8)) }
+        let good = reply(#"{"status":1,"product":{"product_name":"Greek yogurt","nutriments":{"energy-kcal_100g":97,"proteins_100g":9.5,"salt_100g":"n/a"}}}"#)
+        check(good?.name == "Greek yogurt" && good?.kcal == 97 && good?.protein == 9.5, "a complete barcode reply is read")
+        check(reply(#"{"product":{"product_name":"Cola","nutriments":{"energy-kcal_100g":42,"proteins_100g":0}}}"#)?.protein == 0, "zero is a real reading, not a missing one")
+        check(reply(#"{"product":{"product_name":"Mystery","nutriments":{"energy-kcal_100g":97}}}"#) == nil, "a missing nutrient is not read as zero")
+        check(reply(#"{"product":{"product_name":"Text","nutriments":{"energy-kcal_100g":"97","proteins_100g":9}}}"#) == nil, "numbers given as text are not trusted")
+        check(reply(#"{"product":{"product_name":"Big","nutriments":{"energy-kcal_100g":97000,"proteins_100g":9}}}"#) == nil && reply(#"{"product":{"product_name":"Neg","nutriments":{"energy-kcal_100g":97,"proteins_100g":-3}}}"#) == nil, "implausible values are refused")
+        check(reply(#"{"product":{"product_name":"  ","nutriments":{"energy-kcal_100g":97,"proteins_100g":9}}}"#) == nil && reply("not json") == nil && reply(#"{"status":0}"#) == nil && reply("[1,2]") == nil, "unnamed, malformed and empty replies are not found")
+        let long = reply(#"{"product":{"product_name":""# + String(repeating: "x", count: 5000) + #"","nutriments":{"energy-kcal_100g":97,"proteins_100g":9}}}"#)
+        check(long?.name.count == Limits.maxName, "a very long product name is cut to length")
+        check(FoodLookup.product(Data(count: FoodLookup.maxReplyBytes + 1)) == nil, "an oversized reply is not parsed")
+        check(FoodLookup.food(name: String(repeating: "y", count: 900), kcal: 100, protein: 10, grams: 100)?.name.count == Limits.maxName, "a typed food name is cut to length")
+
+        let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Store(local: LocalFile(url: folder.appendingPathComponent("Olympus/local.json")))
+        let today = Date(); let key = store.key(today)
+        check(store.addFood(ExtraFood(name: "  " + String(repeating: "z", count: 100_000) + "  ", calories: 200, protein: 10), today) && store.data.extraFoods?[key]?.first?.name.count == Limits.maxName, "a pasted essay as a food name is stored at a sane length")
+        check(!store.addFood(ExtraFood(name: "   ", calories: 200, protein: 10), today) && store.data.extraFoods?[key]?.count == 1, "a nameless food is not logged")
+        check(!store.addFood(ExtraFood(name: "Typo", calories: 2_000_000, protein: 10), today) && store.data.extraFoods?[key]?.count == 1 && store.error != nil, "an out-of-range food reports that it was not logged")
+        store.error = nil
+        for i in 1..<Limits.maxFoodsPerDay { store.addFood(ExtraFood(name: "Snack \(i)", calories: 10, protein: 1), today) }
+        check(store.data.extraFoods?[key]?.count == Limits.maxFoodsPerDay && !store.addFood(ExtraFood(name: "One more", calories: 10, protein: 1), today), "a day holds a bounded number of extra foods")
+        check(store.saveFavorite(ExtraFood(name: String(repeating: "f", count: 999), calories: 100, protein: 5)) && store.data.savedFoods?.first?.name.count == Limits.maxName, "favorites are stored at a sane length")
+        check(Store(local: store.local).data.extraFoods?[key]?.count == Limits.maxFoodsPerDay && !store.unsaved, "the full day is on disk")
+    }
+
     section("watch confirmation through the store") {
         let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let store = Store(local: LocalFile(url: folder.appendingPathComponent("Olympus/local.json")))
