@@ -9,7 +9,7 @@ It is still **not** a shipping build: nothing here has run on a physical iPhone 
 | Portable suite | 464 assertions pass (192 from 2.0 + 272) | Swift 6.2 on Linux, and Swift 6.3.3 on the cloud Mac |
 | Type-check of iPhone, Watch and Live Activity sources | 0 errors, 0 warnings each | Xcode 26.6, iOS/watchOS 26.5 SDKs, macOS 26.7 (GitHub-hosted `macos-26`) |
 | `xcodegen generate` + `xcodebuild build-for-testing` | Succeeds | same |
-| Four UI tests in the iPhone 17 simulator (iOS 26.5) | 4 pass, 0 failures, 413 s | workflow run 46943855156, commit 5c62377 |
+| Four UI tests in the iPhone 17 simulator (iOS 26.5) | 4 pass, 0 failures | run 46943855156 (commit 5c62377, Apple silicon, 413 s) and run 46948283291 (commit ba5279c with the dark-appearance card fix, Intel, 973 s) |
 
 The UI tests (`UITests/WalkthroughTests.swift`) are acceptance tests, not screenshots only:
 1. **First run** — onboarding to a saved program with no payment or upsell text, log a meal, start a workout from Train, complete two sets, save, relaunch: no onboarding again and the saved workout is on Progress.
