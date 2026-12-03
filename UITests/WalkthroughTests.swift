@@ -260,6 +260,24 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(openTab("Today"), "the app was not usable after closing onboarding")
         snap("today-without-program", tree: true)
         XCTAssertTrue(app.buttons["Build my program"].firstMatch.exists, "Today should offer to build a program when none is saved")
+
+        // A workout started by accident can be dropped while nothing is recorded in it, and leaves no trace.
+        openTab("Train")
+        let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", " min", "· 0 min", "Recovery")).firstMatch
+        guard day.waitForExistence(timeout: 4), reveal(day) else { XCTFail("no trainable day on Train"); return }
+        day.tap(); sleep(1)
+        guard tap("Start workout") else { XCTFail("the workout could not be started"); return }
+        sleep(2)
+        XCTAssertTrue(tap("Finish & save"), "Finish & save was not reachable")
+        sleep(1); snap("discard-dialog")
+        XCTAssertTrue(tap("Discard workout"), "an untouched workout should offer Discard workout")
+        sleep(2)
+        XCTAssertFalse(app.buttons["Finish & save"].exists, "the workout screen should close after discarding")
+        XCTAssertTrue(openTab("Today"), "Today was not reachable after discarding")
+        XCTAssertFalse(app.buttons["Resume workout"].exists, "a discarded workout must not still be running")
+        openTab("Progress")
+        snap("progress-after-discard")
+        note("accidental start discarded")
     }
 
     /// Settings live one level down from Coach, each on its own short page, and still work.

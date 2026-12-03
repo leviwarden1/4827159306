@@ -1,12 +1,29 @@
 import SwiftUI
+import Combine
 import WatchConnectivity
 import ActivityKit
 
 @MainActor final class WearableBridge: NSObject, ObservableObject, WCSessionDelegate {
+    /// One bridge for the life of the app. It is connected when the app launches, not when a window appears:
+    /// a set confirmed on the Watch can start the app in the background with no window at all.
+    static let shared=WearableBridge()
     weak var store:Store?
     private var activity:Activity<LiveWorkoutAttributes>?
     private var lastState:LiveWorkoutAttributes.ContentState?
-    func connect(_ store:Store){self.store=store;if activity == nil {activity=Activity<LiveWorkoutAttributes>.activities.first};if WCSession.isSupported(){WCSession.default.delegate=self;WCSession.default.activate()};refresh(store.data)}
+    private var watching:AnyCancellable?
+    /// Live Activity changes are applied one after another, so a later state can never be overtaken by an earlier one.
+    private var pending:Task<Void,Never>?
+    func connect(_ store:Store){
+        guard self.store == nil else{return}
+        self.store=store
+        // Take over the activity left by a previous launch, and remove any others, before anything can request a new one.
+        let existing=Activity<LiveWorkoutAttributes>.activities
+        activity=existing.first
+        for extra in existing.dropFirst(){Task{await extra.end(nil,dismissalPolicy:.immediate)}}
+        if WCSession.isSupported(){WCSession.default.delegate=self;WCSession.default.activate()}
+        // Publishes the current records at once, then every change.
+        watching=store.$data.sink{[weak self] data in self?.refresh(data)}
+    }
     func refresh(_ data:AppData) {
         let snapshot=data.active?.snapshot
         let current=snapshot?.exercises.first{e in data.active?.sets[e.id]?.contains(where:{!$0.done}) == true}
@@ -15,10 +32,10 @@ import ActivityKit
         if let a=data.active {info["session"]=a.date.timeIntervalSince1970;info["restUntil"]=a.restUntil?.timeIntervalSince1970 ?? 0}
         if let set{info["setID"]=set.id.uuidString;info["weight"]=set.weight;info["reps"]=set.reps;info["unit"]=current?.unit ?? "lb"}
         if WCSession.isSupported(),WCSession.default.activationState == .activated {try? WCSession.default.updateApplicationContext(info)}
-        guard let a=data.active,let snapshot else {if let activity{self.activity=nil;lastState=nil;Task{await activity.end(nil,dismissalPolicy:.immediate)}};return}
+        guard let a=data.active,let snapshot else {if let activity{self.activity=nil;lastState=nil;let earlier=pending;pending=Task{await earlier?.value;await activity.end(nil,dismissalPolicy:.immediate)}};return}
         let all=a.sets.values.flatMap{$0};let state=LiveWorkoutAttributes.ContentState(exercise:current?.name ?? "Finish on iPhone",completed:all.filter(\.done).count,total:all.count,restUntil:a.restUntil)
         guard state != lastState || activity == nil else{return};lastState=state
-        if let activity {Task{await activity.update(ActivityContent(state:state,staleDate:nil))}}
+        if let activity {let earlier=pending;pending=Task{await earlier?.value;await activity.update(ActivityContent(state:state,staleDate:nil))}}
         else if ActivityAuthorizationInfo().areActivitiesEnabled {activity=try? Activity.request(attributes:LiveWorkoutAttributes(workout:snapshot.name,began:a.date),content:ActivityContent(state:state,staleDate:nil),pushType:nil)}
     }
     nonisolated func session(_ session:WCSession,activationDidCompleteWith activationState:WCSessionActivationState,error:Error?){Task{@MainActor in if let s=self.store{self.refresh(s.data)}}}

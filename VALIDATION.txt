@@ -2,7 +2,7 @@ Olympus — validation record. Two separate things are checked; neither replaces
 
 1. Portable suite (Swift 6.2, Linux x86_64; also run on the cloud Mac before each build)
 192 assertions carried over from 2.0: all pass
-349 record-integrity and storage assertions: all pass
+356 record-integrity and storage assertions: all pass
   day key 15, dietary filter 39, meal planning 14, meal log snapshots 15, meal log migration 10,
   meal swap 9, snapshot validation 6, exercise history 7, exercise identity 21, progress series 3,
   abandoned session 8, watch commands 11, coach requests 20, coach proposals 33, planner sweeps 4, routine import 14, personal bests 6, local file 17, store lifecycle 15, store safety 15,

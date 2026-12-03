@@ -48,6 +48,8 @@ enum SessionCommit {
         guard let last = a.lastActivity, last >= a.date, last <= end, end.timeIntervalSince(last) > abandonedAfter else { return end }
         return last
     }
+    /// Nothing has been recorded in this session yet, so dropping it loses nothing.
+    static func untouched(_ a: ActiveSession) -> Bool { a.cardio == 0 && !a.sets.values.contains { $0.contains(where: \.done) } }
     static func finish(_ original: AppData, at end: Date, energy: Double?) -> AppData? {
         guard let a = original.active else { return nil }
         var result = original

@@ -6,7 +6,7 @@ nothing here has run on a physical iPhone or Watch.
 ## What is verified, and where
 | Check | Result | Where |
 |---|---|---|
-| Portable suite | 541 assertions pass (192 from 2.0 + 349) | Swift 6.2 on Linux; also run on the cloud Mac before each build |
+| Portable suite | 548 assertions pass (192 from 2.0 + 356) | Swift 6.2 on Linux; also run on the cloud Mac before each build |
 | Type-check of iPhone, Watch and Live Activity sources | 0 errors, 0 warnings each | Xcode 26.6, iOS/watchOS 26.5 SDKs |
 | Six UI tests in the iPhone 17 simulator (iOS 26.5) | 6 pass, 0 failures, 757 s | run 47128751899, commit e2d3007, Apple silicon |
 | Eight UI tests, adding the accessibility audit and the inner-screen tour | 8 pass, 0 failures, 1,323 s | run 47135729501, commit e1310af, Apple silicon. Covers exercise swapping, personal bests, sample-plan labels, haptics and the privacy manifest. |
@@ -106,6 +106,40 @@ extension, the export-compliance key, and an app identifier that can be replaced
 `testflight.yml` signs and uploads to TestFlight. **It has never run**: it needs the owner's Apple Developer
 Program membership and five repository secrets. `TESTFLIGHT.md` is the step-by-step guide. An unsigned archive
 says nothing about signing, App Store validation or behaviour on a device.
+
+## Review of the code that only runs on a device (3 Dec 2026)
+Health recording, the Watch link, the Live Activity and spoken cues cannot be exercised in the simulator, so they
+were read line by line by an independent reviewer. **None of the fixes below has run on a device**; they compile
+(see "Verified last") and the rules that can be tested without one are in the portable suite.
+
+Fixed:
+- **Music stayed quiet after the first spoken cue.** The audio session was switched on for each cue and never
+  released. It is now released when the last cue ends. Through headphones a cue lowers music and always plays;
+  through the phone's own speaker it follows the silent switch, so a silenced phone stays silent.
+- **Watch confirmation when the iPhone app is not open.** The Watch link was created by the first window. A set
+  confirmed on the Watch can start the iPhone app in the background with no window, where nothing was listening.
+  The link (`WearableBridge.shared`) is now connected when the app launches.
+- **A second Live Activity after relaunching mid-workout.** The activity from the previous launch is adopted, and
+  any extras ended, before anything can request a new one. Updates are applied strictly in order.
+- **Health recording could diverge from the saved workout.** Health is stopped only after the session was really
+  saved (a refused save used to stop it anyway and a resumed session then made a second Health workout); it ends at
+  the time the session really ended, not hours later for one left open; it waits for Health to report the session
+  stopped before finishing; and it says "saved" only when Health returned a workout. A recording ended from
+  outside the app no longer leaves "Start Health recording" doing nothing.
+- **Discarding an accidental start.** A workout with nothing recorded in it offers "Discard workout", which drops
+  it and the Health recording with it. One with a completed set or logged cardio can only be saved. (7 assertions,
+  one simulator test.)
+- **Readings and their age.** Today's heart-rate tile shows when the reading was taken. A reading is cleared when
+  Health has none (for example after permission is withdrawn), and answers that arrive after Apple Health is
+  turned off in the app are dropped.
+- **Rest.** The Watch countdown stops at zero instead of counting up. "Rest complete" is not spoken minutes late
+  after the phone was locked. The Watch says whether the iPhone is out of reach or the workout is not open.
+
+Reported and left for a device, because the right fix depends on behaviour that cannot be observed here:
+- Recovering a Health recording after the app is killed mid-workout (today a new, shorter recording starts).
+- A notification when rest ends while the phone is locked; spoken cues do not play while it is locked.
+- Whether `workout-processing` is the right background mode on iPhone; swimming needs a pool or open-water
+  setting before Health will record it.
 
 ## Measured
 - Saving with three years of steady use (780 sessions, 5,460 exercise logs, 1,095 days of logged meals; 3.1 MB file):

@@ -27,12 +27,20 @@ enum StorageState: Equatable {
     #if canImport(AVFoundation)
     private let speaker = AVSpeechSynthesizer()
     #endif
+    #if canImport(AVFoundation) && os(iOS)
+    private let speechEnd = SpeechEnd()
+    /// Cues asked for and not yet finished. The audio session is released when this returns to zero.
+    private var cues = 0
+    #endif
 
     init(local: LocalFile = .standard) {
         self.local = local
         #if DEBUG
         // UI tests pass this launch argument to start from an empty install. Compiled out of release builds.
         if ProcessInfo.processInfo.arguments.contains("-olympus-reset") { try? FileManager.default.removeItem(at: local.folder) }
+        #endif
+        #if canImport(AVFoundation) && os(iOS)
+        speechEnd.store = self; speaker.delegate = speechEnd
         #endif
         open()
     }
@@ -116,6 +124,8 @@ enum StorageState: Equatable {
     func update(_ exercise:String,_ set:LiftSet) { guard let set = Limits.set(set), var active = data.active, let index = active.sets[exercise]?.firstIndex(where:{$0.id == set.id}) else { return }; active.sets[exercise]?[index] = set; active.lastActivity = Date(); data.active = active }
     func finish(energy:Double?=nil) { guard let completed=SessionCommit.finish(data,at:Date(),energy:energy) else{return}; data=completed; speak("Workout saved. Great work.") }
     func setRest(_ date:Date?){if data.active != nil{data.active?.restUntil=date}}
+    /// Drop a session with nothing recorded in it (started by accident). One with a completed set or logged cardio has to be saved instead.
+    @discardableResult func discardActive()->Bool{guard let a=data.active,SessionCommit.untouched(a) else{return false};data.active=nil;return data.active==nil}
     func portion(_ meal:Meal,_ date:Date)->Double {data.mealPortions?[key(date)]?[meal.id] ?? 1}
     func setPortion(_ meal:Meal,_ date:Date,_ value:Double){guard value.isFinite,(0.25...4).contains(value) else{return};var all=data.mealPortions ?? [:];all[key(date),default:[:]][meal.id]=value;data.mealPortions=all}
     func totals(_ date:Date)->MealTotals {let k=key(date);return MealTotals.calculate(meals:meals(date),logged:data.meals[k] ?? [],portions:data.mealPortions?[k] ?? [:],extra:data.extraFoods?[k] ?? [])}
@@ -143,16 +153,27 @@ enum StorageState: Equatable {
         #if canImport(AVFoundation) && os(iOS)
         // Activating the audio session can block for seconds, or indefinitely with no audio route.
         // It must never hold up the tap that started or finished a workout, so it runs off the main thread.
+        cues += 1
         Self.audioQueue.async {
-            try? AVAudioSession.sharedInstance().setCategory(.playback,mode:.spokenAudio,options:[.duckOthers])
-            try? AVAudioSession.sharedInstance().setActive(true)
+            let audio = AVAudioSession.sharedInstance()
+            // Through headphones a cue always plays, and music is lowered while it speaks. Through the phone's own
+            // speaker it follows the silent switch, so a silenced phone stays silent in the gym.
+            let ownSpeaker = audio.currentRoute.outputs.allSatisfy { $0.portType == .builtInSpeaker || $0.portType == .builtInReceiver }
+            if ownSpeaker { try? audio.setCategory(.ambient) } else { try? audio.setCategory(.playback,mode:.spokenAudio,options:[.duckOthers]) }
+            try? audio.setActive(true)
             Task { @MainActor [weak self] in self?.utter(text) }
         }
         #endif
     }
     #if canImport(AVFoundation) && os(iOS)
     private static let audioQueue = DispatchQueue(label:"olympus.audio-session",qos:.userInitiated)
-    private func utter(_ text:String) { guard data.profile.audio else {return}; let u = AVSpeechUtterance(string:text); u.rate = AVSpeechUtteranceDefaultSpeechRate; speaker.speak(u) }
+    private func utter(_ text:String) { guard data.profile.audio else {cueEnded();return}; let u = AVSpeechUtterance(string:text); u.rate = AVSpeechUtteranceDefaultSpeechRate; speaker.speak(u) }
+    /// A cue finished or was cancelled. After the last one, hand the audio back so music returns to full volume.
+    fileprivate func cueEnded() {
+        cues = max(0, cues - 1)
+        guard cues == 0 else { return }
+        Self.audioQueue.async { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+    }
     #endif
     func meals(_ date:Date) -> [Meal] { MealLog.resolved(data,key:key(date),weekday:DayKey.calendar().component(.weekday,from:date)) }
     func swap(_ meal:Meal,_ date:Date) { var copy = data; if MealLog.swap(&copy,meal:meal,key:key(date)) { data = copy } }
@@ -166,3 +187,12 @@ enum StorageState: Equatable {
     }
     func toggleMeal(_ meal:Meal,_ date:Date) { var copy = data; MealLog.toggle(&copy,meal:meal,key:key(date)); data = copy }
 }
+
+#if canImport(AVFoundation) && os(iOS)
+/// Tells the store when a spoken cue has ended. The callbacks may arrive on any thread.
+private final class SpeechEnd: NSObject, AVSpeechSynthesizerDelegate {
+    weak var store: Store?
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { Task { @MainActor [weak self] in self?.store?.cueEnded() } }
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { Task { @MainActor [weak self] in self?.store?.cueEnded() } }
+}
+#endif

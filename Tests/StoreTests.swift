@@ -73,6 +73,28 @@ func runPersistenceTests() throws {
 }
 
 @MainActor func runStoreTests() throws {
+    section("discarding an accidental start") {
+        let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let store = Store(local: LocalFile(url: folder.appendingPathComponent("Olympus/local.json")))
+        let day = Plan.days.first { $0.weekday == 3 }!
+        check(!store.discardActive(), "nothing to discard when no workout is running")
+        store.start(day)
+        check(store.data.active.map(SessionCommit.untouched) == true, "a workout that was only started has nothing recorded")
+        check(store.discardActive() && store.data.active == nil && store.data.sessions.isEmpty && store.data.logs.isEmpty, "an untouched workout can be dropped, leaving no session and no log")
+        check(Store(local: store.local).data.active == nil, "and it stays dropped after a relaunch")
+
+        store.start(day)
+        let exercise = day.exercises[0]
+        var set = store.data.active!.sets[exercise.id]![0]; set.done = true
+        store.update(exercise.id, set)
+        check(!store.discardActive() && store.data.active != nil, "a workout with a completed set cannot be discarded, only saved")
+        set.done = false; store.update(exercise.id, set)
+        store.data.active?.cardio = 12
+        check(!store.discardActive() && store.data.active != nil, "nor can one with cardio minutes logged")
+        store.finish()
+        check(store.data.active == nil && store.data.sessions.count == 1, "it is saved as usual")
+    }
+
     try section("store lifecycle") {
         let folder = temporaryFolder(); defer { try? FileManager.default.removeItem(at: folder) }
         let file = LocalFile(url: folder.appendingPathComponent("Olympus/local.json"))
