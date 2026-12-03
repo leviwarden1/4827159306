@@ -385,6 +385,32 @@ final class WalkthroughTests: XCTestCase {
         note("AUDIT total: \(found.count)")
     }
 
+    /// Paste a routine you already follow, review what was read, save it, and find it on Train.
+    func test9RoutineImport() {
+        launch("9-import", fresh: true)
+        if app.navigationBars["Personalize"].waitForExistence(timeout: 5) { tap("Close"); sleep(1) }
+        XCTAssertTrue(openTab("Today"), "Today not reachable")
+        XCTAssertTrue(tap("Build or edit my own routine"), "the routine builder was not reachable from Today"); sleep(1)
+        let paste = button(startingWith: "Paste a routine")
+        XCTAssertTrue(paste.waitForExistence(timeout: 4), "paste entry missing"); paste.tap(); sleep(1)
+        let editor = app.textViews.firstMatch
+        guard editor.waitForExistence(timeout: 4) else { XCTFail("no text area to paste into"); return }
+        editor.tap()
+        editor.typeText("Monday\nBench press 3x8 @ 135 lb\nPush-ups 3x12\nWednesday\nSquat 5x5\nRun 20 min\nwarm up well\n")
+        sleep(1); snap("import-read", tree: true)
+        XCTAssertTrue(text(containing: "Bench press"), "the first exercise should be listed as read")
+        XCTAssertTrue(text(containing: "warm up well"), "a line that was not understood should be shown")
+        XCTAssertTrue(tap("Use"), "the draft could not be used"); sleep(1)
+        snap("import-draft")
+        XCTAssertTrue(tap("Save my routine"), "the imported routine could not be saved"); sleep(2)
+        XCTAssertTrue(openTab("Train"), "Train not reachable")
+        snap("import-train", tree: true)
+        let monday = button(startingWith: "Monday,")
+        XCTAssertTrue(monday.waitForExistence(timeout: 4) && monday.label.contains(" min") && !monday.label.contains("Rest day"), "Monday should be a training day after import: \(monday.exists ? monday.label : "missing")")
+        let tuesday = button(startingWith: "Tuesday,")
+        XCTAssertTrue(tuesday.exists && tuesday.label.contains("Rest day"), "a day that was not in the text stays a rest day")
+    }
+
     /// A tour of the screens one level down, for visual review. Every one must be reachable in a tap or two.
     func test8InnerScreens() {
         launch("8-inner", fresh: true)
