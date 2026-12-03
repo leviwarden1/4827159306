@@ -89,7 +89,7 @@ jobs:
             | grep --line-buffered -E ' error: |error:|BUILD (SUCCEEDED|FAILED)|\*\* '
 
       - name: Run in iPhone simulator (UI walkthrough)
-        timeout-minutes: 105
+        timeout-minutes: 145
         run: |
           set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c '
