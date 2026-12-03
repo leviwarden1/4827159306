@@ -73,7 +73,7 @@ struct PlanBuilder:View {
     var body:some View {
         Page {
             Eyebrow(text:"Step \(step+1) of 5")
-            ProgressView(value:Double(step+1),total:5).tint(accent).accessibilityLabel("Step \(step+1) of 5")
+            ProgressView(value:Double(step+1),total:5).tint(accent).accessibilityHidden(true)
             if step==0 { primary; Button {manualEditor=true} label:{Label("I already have a routine",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large) }
             if step==1 { goals }
             if step==2 { schedule }
@@ -308,7 +308,6 @@ struct WorkoutDiscoveryPage:View {
     var gear:Set<Equipment> {location=="Gym" ? (useAllGym ? Set(Equipment.allCases):preferences.gym):location=="Home" ? preferences.home:[]}
     var proposed:DayPlan {WorkoutDiscovery.day(kind:kind,focus:focus,gear:gear,avoid:preferences.avoid,minutes:minutes,location:location,weekday:Calendar.current.component(.weekday,from:Date()),name:name.trimmingCharacters(in:.whitespacesAndNewlines))}
     var body:some View {Page{
-        Text("Choose your workout.").font(.largeTitle.bold())
         Panel{Eyebrow(text:"Recommended for your goal");Text(preferences.goalTitle).font(.title2.bold());ForEach(WorkoutDiscovery.recommended(preferences),id:\.self){k in Button{kind=k;focus=nil}label:{HStack{Text(k.rawValue);Spacer();Image(systemName:"arrow.right.circle")}.frame(minHeight:44)}.buttonStyle(.plain).foregroundStyle(accent)}}
         Panel{Eyebrow(text:"Target a muscle group");Text("Focused strength workouts").font(.title2.bold());MetricGrid(spacing:10){ForEach(WorkoutDiscovery.recommendedFocus(preferences)){m in Button{kind = .strength;focus=m}label:{HStack{Text(m.rawValue).font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading);Spacer(minLength:2);Image(systemName:focus==m && !kind.timed ? "checkmark.circle.fill":"arrow.right.circle")}.frame(maxWidth:.infinity,minHeight:50).padding(.horizontal,10).background(accent.opacity(0.10),in:RoundedRectangle(cornerRadius:14))}.buttonStyle(.plain).foregroundStyle(accent)}};Text("Choose any other muscle group below.").font(.caption).foregroundStyle(.secondary)}
         Panel{Picker("Activity",selection:$kind){ForEach(WorkoutKind.allCases){k in Text(k.rawValue).tag(k)}};if !kind.timed{Picker("Muscle group",selection:$focus){Text("Full body").tag(MuscleFocus?.none);ForEach(MuscleFocus.allCases){m in Text(m.rawValue).tag(Optional(m))}}};Picker("Location",selection:$location){ForEach(["Home","Gym","Outdoors","Other"],id:\.self){Text($0).tag($0)}};if location=="Gym"{Toggle("Confirm full gym equipment available",isOn:$useAllGym)};if !kind.timed && location=="Home" && gear.isEmpty{Text("Bodyweight only. Update your home equipment in the program builder.").font(.caption).foregroundStyle(.secondary)};Stepper("\(minutes) minutes",value:$minutes,in:5...180,step:5);TextField("Custom activity name (optional)",text:$name)}

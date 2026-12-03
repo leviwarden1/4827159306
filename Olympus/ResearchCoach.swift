@@ -5,7 +5,6 @@ struct ResearchLibrary: View {
     let notes:[ResearchNote]
     var body:some View { Page {
         Eyebrow(text:"Research reviewed · \(Evidence.reviewed)")
-        Text("The science behind it.").font(.largeTitle.bold())
         Text("Research informs the program. Exact exercise choices, starting loads and scheduling remain individualized coaching decisions.").foregroundStyle(.secondary)
         ForEach(notes) { note in ResearchCard(note:note) }
     }.navigationTitle("Research").navigationBarTitleDisplayMode(.inline) }
@@ -30,7 +29,6 @@ struct ResearchCoach: View {
     @State private var message:String?
     @State private var loading=false
     var body:some View { Page {
-        Text("Ask Olympus").font(.largeTitle.bold())
         Text("Research Q&A · reviewed topics only").foregroundStyle(.secondary)
         Panel {
             TextField("Why overhead triceps extensions?",text:$question,axis:.vertical).lineLimit(2...4)
