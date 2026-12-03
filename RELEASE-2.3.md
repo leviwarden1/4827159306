@@ -6,10 +6,11 @@ nothing here has run on a physical iPhone or Watch.
 ## What is verified, and where
 | Check | Result | Where |
 |---|---|---|
-| Portable suite | 527 assertions pass (192 from 2.0 + 335) | Swift 6.2 on Linux; also run on the cloud Mac before each build |
+| Portable suite | 541 assertions pass (192 from 2.0 + 349) | Swift 6.2 on Linux; also run on the cloud Mac before each build |
 | Type-check of iPhone, Watch and Live Activity sources | 0 errors, 0 warnings each | Xcode 26.6, iOS/watchOS 26.5 SDKs |
 | Six UI tests in the iPhone 17 simulator (iOS 26.5) | 6 pass, 0 failures, 757 s | run 47128751899, commit e2d3007, Apple silicon |
-| Later commits (see "Verified by the second run" below) | see end of this file | |
+| Eight UI tests, adding the accessibility audit and the inner-screen tour | 8 pass, 0 failures, 1,323 s | run 47135729501, commit e1310af, Apple silicon. Covers exercise swapping, personal bests, sample-plan labels, haptics and the privacy manifest. |
+| Routine import, accessibility fixes, inner-screen cleanups | see "Verified last" at the end of this file | |
 
 UI tests added this round (`UITests/WalkthroughTests.swift`):
 - **Simplicity** (in test 1): on Train, Nutrition and Coach the thing the tab is for must be on screen before any scrolling.
@@ -64,6 +65,32 @@ UI tests added this round (`UITests/WalkthroughTests.swift`):
   `PRIVACY.md`, which lists what is stored, what leaves the phone and when, checked against the source. No legal review.
 - Version numbers come from the build settings (the app still reported 1.9); now 2.3 (13).
 
+## Accessibility audit
+`test7AccessibilityAudit` runs Apple's `performAccessibilityAudit` (contrast, tap-target size, labels, Dynamic Type,
+clipped text, traits) on onboarding, the five tabs in light and dark, the chat, check-in, Apple Health, storage, a day
+and the workout. First run: 131 findings. Acted on:
+- **Accent colour.** The emerald measured about 3.3:1 as text on white and under white button labels. Light appearance now
+  uses a deeper emerald, about 5.5:1; dark appearance keeps the original. (CLAUDE.md allows changing the accent when
+  testing shows an accessibility problem.)
+- Brighter session note on Today's card; 44 pt tap areas for "Change today's workout" and "Swap meal".
+- Decorative progress bars and the session symbol are hidden from VoiceOver; each day in "This week" is one labelled element.
+
+Left alone, with reasons: system secondary text reported as "nearly passed" (the standard semantic colour; it follows
+the Increase Contrast setting), system toolbar buttons, and text that was measured while under the translucent tab bar.
+
+## Inner screens
+From the screenshot tour (`test8InnerScreens`): meal planner, explore, gym profiles, sports, research and "adjust today"
+no longer repeat their title as a second large heading. Meal planner reads preferences → Suggest meals → result, with the
+optional estimate collapsed below. A new gym starts with nothing selected and a "Select all" button. Sports can be chosen
+from the Sports page, which used to say only "add your sports in the program builder". Profile lists its actions as rows.
+
+## Routine import (`Olympus/RoutineImport.swift`)
+Paste a routine as plain text ("Monday / Bench press 3x8 @ 135 lb / Run 20 min") to get a draft week in the routine
+editor. Day names or "Day 1…" start a day; sets × reps, rep ranges, "3 sets of 10", loads in lb or kg, timed holds and
+cardio minutes are read. Known exercises take their catalog entry; others keep their own name under "Other". Lines that
+are not understood are listed, not guessed at. The text is untrusted: size-limited, every number clamped to the editor's
+ranges, and nothing is saved until the draft is reviewed and saved in the editor.
+
 ## Measured
 - Saving with three years of steady use (780 sessions, 5,460 exercise logs, 1,095 days of logged meals; 3.1 MB file):
   validation 5 ms, encode and write 130 ms per change on Linux x86_64. Foundation's encoder is faster on Apple platforms,
@@ -83,3 +110,6 @@ UI tests added this round (`UITests/WalkthroughTests.swift`):
   confirmed weight.
 - Warm-up set prescriptions and added volume for a prioritised muscle: training content that should be reviewed first.
 - Moving saves off the main thread: see "Measured".
+
+## Verified last
+_To be filled in from the run that builds the routine import, accessibility fixes and inner-screen cleanups._
