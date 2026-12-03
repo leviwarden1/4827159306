@@ -1,0 +1,7 @@
+[1373s] screen: 5-coach-01-coach
+[1379s] screen: 5-coach-02-check-in
+[1397s] screen: 5-coach-03-nutrition-targets
+[1411s] screen: 5-coach-04-apple-health
+[1421s] screen: 5-coach-05-backup
+[1432s] screen: 5-coach-06-storage
+[1438s] screen: 5-coach-07-coach-end

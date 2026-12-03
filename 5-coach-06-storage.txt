@@ -1,0 +1,82 @@
+Attributes: Application, 0x10546a070, pid: 43214, label: 'Olympus'
+Element subtree:
+ →Application, 0x10546a070, pid: 43214, label: 'Olympus'
+    Window (Main), 0x1054978a0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x105484ea0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x105484a80, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1054846a0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1054852c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x105497260, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x105484040, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x105483c20, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x105483800, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x105482320, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x105482740, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x105482b60, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x105484460, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'Storage & privacy'
+                              Button, 0x105484580, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Coach'
+                              StaticText, 0x105497cc0, {{130.3, 73.7}, {141.3, 20.7}}, label: 'Storage & privacy'
+                            Other, 0x105497de0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x105497f00, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x105498020, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x105498140, {{0.0, 0.0}, {402.0, 874.0}}
+                                    ScrollView, 0x105498260, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x105498380, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x1054984a0, {{0.0, 0.0}, {402.0, 170.8}}
+                                        Other, 0x1054985c0, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Other, 0x1054986e0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x105498800, {{0.0, 116.0}, {402.0, 541.0}}
+                                        StaticText, 0x105498920, {{34.0, 150.0}, {128.3, 20.3}}, label: 'Privacy & safety'
+                                        StaticText, 0x105498a40, {{34.0, 184.3}, {326.7, 118.0}}, label: 'Core features work offline. Your logs are stored on this iPhone. Optional plan generation uses the on-device Apple Intelligence model; no health data is uploaded. Barcode lookup sends only the product code to Open Food Facts, and only when you ask for a lookup.'
+                                        StaticText, 0x105498eb0, {{34.0, 316.3}, {334.0, 58.0}}, label: 'Seek professional evaluation for persistent pain or unrefreshing sleep, and stop any exercise that hurts.'
+                                        StaticText, 0x105498fd0, {{34.0, 428.3}, {169.7, 20.3}}, label: 'Stored on this iPhone'
+                                        Button, 0x1054990f0, {{34.0, 474.3}, {162.7, 20.7}}, label: 'Delete all my data'
+                                          Image, 0x105499210, {{35.3, 475.3}, {16.3, 18.7}}, identifier: 'trash', label: 'Trash'
+                                          StaticText, 0x105499330, {{34.0, 474.3}, {162.7, 20.7}}, label: 'Delete all my data'
+                                        StaticText, 0x105499450, {{34.0, 520.7}, {334.0, 78.3}}, label: 'Deletes every workout, meal, recipe, plan and setting stored by Olympus on this iPhone, including safety copies. Export a backup first if you may want them again. Workouts already saved to Apple Health are managed in the Health app.'
+                                      Other, 0x105499570, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x105499690, {{396.0, 253.0}, {3.0, 535.0}}
+                                      Other, 0x1054997b0, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x1054998d0, {{396.0, 253.0}, {3.0, 535.0}}
+                            Other, 0x1054999f0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x105499b10, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x105499c30, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x105499d50, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x105499e70, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x105489a90, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x105489bb0, {{21.0, 791.0}, {78.0, 54.0}}
+                        Other, 0x105489cd0, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x105489df0, {{25.0, 795.0}, {78.0, 54.0}}, identifier: 'sun.max', label: 'Today'
+                            Image, 0x105489f10, {{50.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x10548a030, {{93.5, 795.0}, {78.0, 54.0}}, identifier: 'dumbbell', label: 'Train'
+                            Image, 0x10548a380, {{115.5, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x10548a4a0, {{162.0, 795.0}, {78.0, 54.0}}, identifier: 'fork.knife', label: 'Nutrition'
+                            Image, 0x10548a5c0, {{190.0, 798.7}, {21.7, 30.7}}, identifier: 'fork.knife', label: 'Food'
+                          Button, 0x10548a6e0, {{230.5, 795.0}, {78.0, 54.0}}, identifier: 'chart.xyaxis.line', label: 'Progress'
+                            Image, 0x10548a800, {{254.5, 802.0}, {30.7, 25.7}}, identifier: 'chart.xyaxis.line', label: 'chart.xyaxis.line'
+                          Button, 0x10548a920, {{299.0, 795.0}, {78.0, 54.0}}, identifier: 'person.crop.circle', label: 'Coach', Selected
+                            Image, 0x10548aa40, {{324.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x10548ab60, {{299.0, 795.0}, {78.0, 54.0}}
+                          Other, 0x10548ac80, {{299.0, 795.0}, {78.0, 54.0}}
+                            Other, 0x10548ada0, {{299.0, 795.0}, {78.0, 54.0}}
+                            Other, 0x10548aec0, {{299.0, 795.0}, {78.0, 54.0}}
+                              Other, 0x10548afe0, {{299.0, 795.0}, {78.0, 54.0}}
+                                Other, 0x10548b100, {{299.0, 795.0}, {78.0, 54.0}}
+                                  Other, 0x10548b220, {{299.0, 795.0}, {78.0, 54.0}}
+                                Other, 0x10548b340, {{299.0, 795.0}, {78.0, 54.0}}
+                              Other, 0x10548b460, {{299.0, 795.0}, {78.0, 54.0}}
+                  Other, 0x10548b580, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x10548b6a0, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x10548b7c0, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x10548b8e0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x10548ba00, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x10548bb20, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x10548bc40, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x10548bd60, {{0.0, 791.0}, {402.0, 83.0}}
+Path to element:
+ →Application, 0x10546a070, pid: 43214, label: 'Olympus'
+Query chain:
+ →Find: Target Application 'com.example.olympusfitness'
+  Output: {
+    Application, 0x105256ed0, pid: 43214, label: 'Olympus'
+  }

@@ -1,0 +1,13 @@
+[1486s] screen: 6-chat-01-onboarding-1
+[1503s] screen: 6-chat-02-onboarding-2
+[1517s] screen: 6-chat-03-onboarding-3
+[1541s] screen: 6-chat-04-onboarding-4
+[1554s] screen: 6-chat-05-onboarding-build
+[1563s] screen: 6-chat-06-onboarding-preview
+[1582s] program saved from onboarding
+[1594s] screen: 6-chat-07-chat-empty
+[1606s] screen: 6-chat-08-chat-answer
+[1637s] screen: 6-chat-09-chat-proposal
+[1688s] screen: 6-chat-10-chat-applied
+[1695s] proposal applied and undone
+[1726s] screen: 6-chat-11-chat-declined

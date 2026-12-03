@@ -1,0 +1,90 @@
+Attributes: Application, 0x105256d80, pid: 46127, label: 'Olympus'
+Element subtree:
+ →Application, 0x105256d80, pid: 46127, label: 'Olympus'
+    Window (Main), 0x105297240, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x105286ba0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10523bcb0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x105286fc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10523c710, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x105284260, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1052831e0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10523c0d0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x105285f40, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x105287d80, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x105283e40, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x105284ec0, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x105283a20, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'Chat'
+                              Button, 0x105282dc0, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Coach'
+                              StaticText, 0x105297880, {{182.0, 73.7}, {38.0, 20.7}}, label: 'Chat'
+                              Other, 0x1052979a0, {{346.0, 66.0}, {36.0, 36.0}}, label: 'Chat options'
+                                Other, 0x105297ac0, {{346.0, 66.0}, {36.0, 36.0}}
+                                  Button, 0x105297be0, {{349.0, 66.0}, {30.0, 36.0}}, label: 'Chat options'
+                                    Button, 0x105297d00, {{349.0, 66.0}, {30.0, 36.0}}
+                                      Image, 0x105297e20, {{353.0, 73.0}, {22.0, 22.0}}, identifier: 'ellipsis.circle', label: 'More'
+                            Other, 0x105297f40, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x105298060, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x105298180, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x1052982a0, {{0.0, 0.0}, {402.0, 874.0}}
+                                    ScrollView, 0x1052983c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x1052984e0, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x105298600, {{0.0, 0.0}, {402.0, 170.8}}
+                                        Other, 0x105298720, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Other, 0x105643ab0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x105644ea0, {{0.0, 116.0}, {402.0, 571.3}}
+                                        StaticText, 0x105644b50, {{34.0, 150.0}, {250.0, 20.3}}, label: 'What would you like to change?'
+                                        StaticText, 0x10556d830, {{34.0, 184.3}, {332.3, 78.0}}, label: 'I can change today’s workout (shorter, easier, at home, a rest day, or swap an exercise), give a muscle group more attention, or answer training questions from the reviewed research library.'
+                                        Button, 0x1052989e0, {{34.0, 290.7}, {334.0, 44.0}}, label: 'Make today shorter'
+                                        Button, 0x105298b00, {{34.0, 363.0}, {334.0, 44.0}}, label: 'Make today easier'
+                                        Button, 0x105298c20, {{34.0, 435.3}, {334.0, 44.0}}, label: 'Train at home today'
+                                        Button, 0x105298d40, {{34.0, 507.7}, {334.0, 44.0}}, label: 'Will cardio affect muscle growth?'
+                                        StaticText, 0x105298e60, {{34.0, 580.0}, {334.0, 30.3}}, label: 'You approve every change, and can undo it. Olympus does not diagnose conditions or invent sources.'
+                                      Other, 0x10529be40, {{369.0, 116.0}, {30.0, 607.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x10529bf60, {{396.0, 154.7}, {3.0, 565.3}}
+                                      Other, 0x10529c080, {{369.0, 116.0}, {30.0, 607.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x10529c1a0, {{396.0, 154.7}, {3.0, 565.3}}
+                                    TextField, 0x10529c2c0, {{30.0, 751.0}, {288.0, 22.0}}, placeholderValue: 'Message'
+                                      Other, 0x10529c3e0, {{30.0, 759.0}, {288.0, 11.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x10529c500, {{33.0, 767.0}, {282.0, 3.0}}
+                                    Button, 0x10529c620, {{342.0, 739.0}, {44.0, 44.0}}, identifier: 'arrow.up.circle.fill', label: 'Send', Disabled
+                            Other, 0x10529c740, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x105292fa0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1052930c0, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x1052931e0, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x105293300, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x105293420, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x105293540, {{21.0, 791.0}, {78.0, 54.0}}
+                        Other, 0x10528f140, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x10528f260, {{25.0, 795.0}, {78.0, 54.0}}, identifier: 'sun.max', label: 'Today'
+                            Image, 0x10528f380, {{50.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x10528f4a0, {{93.5, 795.0}, {78.0, 54.0}}, identifier: 'dumbbell', label: 'Train'
+                            Image, 0x10528f5c0, {{115.5, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x10528f6e0, {{162.0, 795.0}, {78.0, 54.0}}, identifier: 'fork.knife', label: 'Nutrition'
+                            Image, 0x10528f800, {{190.0, 798.7}, {21.7, 30.7}}, identifier: 'fork.knife', label: 'Food'
+                          Button, 0x10528f920, {{230.5, 795.0}, {78.0, 54.0}}, identifier: 'chart.xyaxis.line', label: 'Progress'
+                            Image, 0x10528fa40, {{254.5, 802.0}, {30.7, 25.7}}, identifier: 'chart.xyaxis.line', label: 'chart.xyaxis.line'
+                          Button, 0x10528fb60, {{299.0, 795.0}, {78.0, 54.0}}, identifier: 'person.crop.circle', label: 'Coach', Selected
+                            Image, 0x105256ff0, {{324.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x105257110, {{299.0, 795.0}, {78.0, 54.0}}
+                          Other, 0x105257230, {{299.0, 795.0}, {78.0, 54.0}}
+                            Other, 0x105257350, {{299.0, 795.0}, {78.0, 54.0}}
+                            Other, 0x105257470, {{299.0, 795.0}, {78.0, 54.0}}
+                              Other, 0x105257590, {{299.0, 795.0}, {78.0, 54.0}}
+                                Other, 0x1052576b0, {{299.0, 795.0}, {78.0, 54.0}}
+                                  Other, 0x1052577d0, {{299.0, 795.0}, {78.0, 54.0}}
+                                Other, 0x1052578f0, {{299.0, 795.0}, {78.0, 54.0}}
+                              Other, 0x105257a10, {{299.0, 795.0}, {78.0, 54.0}}
+                  Other, 0x105257b30, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x105257c50, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x105257d70, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x105257e90, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x105257fb0, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x1052580d0, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x1052581f0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x105258310, {{0.0, 791.0}, {402.0, 83.0}}
+Path to element:
+ →Application, 0x105256d80, pid: 46127, label: 'Olympus'
+Query chain:
+ →Find: Target Application 'com.example.olympusfitness'
+  Output: {
+    Application, 0x1054c9770, pid: 46127, label: 'Olympus'
+  }

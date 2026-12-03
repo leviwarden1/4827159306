@@ -1,0 +1,250 @@
+    t =   530.89s         Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 8-inner [3145s] screen: 8-inner-28-studies-more
+    t =   535.19s Added attachment named '8-inner-28-studies-more'
+    t =   535.21s     Checking existence of `Button (First Match)`
+    t =   535.56s     Tap Button (First Match)
+    t =   535.56s         Wait for com.example.olympusfitness to idle
+    t =   535.57s         Find the Button (First Match)
+    t =   535.93s         Check for interrupting elements affecting "BackButton" Button
+    t =   536.54s         Synthesize event
+    t =   536.93s         Wait for com.example.olympusfitness to idle
+    t =   539.15s     Waiting 5.0s for "Train" Button to exist
+    t =   540.20s         Checking `Expect predicate `existsNoRetry == 1` for object "Train" Button`
+    t =   540.21s             Checking existence of `"Train" Button`
+    t =   540.49s     Find the "Train" Button
+    t =   540.95s     Tap "dumbbell" Button
+    t =   540.95s         Wait for com.example.olympusfitness to idle
+    t =   540.97s         Find the "dumbbell" Button
+    t =   541.26s         Check for interrupting elements affecting "dumbbell" Button
+    t =   541.57s         Synthesize event
+    t =   541.95s         Wait for com.example.olympusfitness to idle
+    t =   543.91s     Waiting 30.0s for "Train" NavigationBar to exist
+    t =   544.95s         Checking `Expect predicate `existsNoRetry == 1` for object "Train" NavigationBar`
+    t =   544.96s             Checking existence of `"Train" NavigationBar`
+    t =   546.37s     Swipe down Target Application 'com.example.olympusfitness'
+    t =   546.37s         Wait for com.example.olympusfitness to idle
+    t =   546.39s         Find the Target Application 'com.example.olympusfitness'
+    t =   546.70s         Check for interrupting elements affecting "Olympus" Application
+    t =   546.96s         Synthesize event
+    t =   547.43s         Wait for com.example.olympusfitness to idle
+    t =   548.74s     Swipe down Target Application 'com.example.olympusfitness'
+    t =   548.74s         Wait for com.example.olympusfitness to idle
+    t =   548.90s         Find the Target Application 'com.example.olympusfitness'
+    t =   549.45s         Check for interrupting elements affecting "Olympus" Application
+    t =   550.13s         Synthesize event
+    t =   550.66s         Wait for com.example.olympusfitness to idle
+    t =   551.31s     Waiting 4.0s for Button (First Match) to exist
+    t =   552.36s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   552.36s             Checking existence of `Button (First Match)`
+    t =   554.31s     Checking existence of `Button (First Match)`
+    t =   555.39s     Find the Button (First Match)
+    t =   556.93s     Checking existence of `"Monday, Upper body 1 + cardio, Home · 60 min" Button`
+    t =   557.69s     Find the "Monday, Upper body 1 + cardio, Home · 60 min" Button
+    t =   558.78s     Tap "Monday, Upper body 1 + cardio, Home · 60 min" Button
+    t =   558.78s         Wait for com.example.olympusfitness to idle
+    t =   558.79s         Find the "Monday, Upper body 1 + cardio, Home · 60 min" Button
+    t =   559.55s         Check for interrupting elements affecting "Monday, Upper body 1 + cardio, Home · 60 min" Button
+    t =   559.89s         Synthesize event
+    t =   560.28s         Wait for com.example.olympusfitness to idle
+    t =   561.50s     Waiting 4.0s for "Start workout" Button to exist
+    t =   562.56s         Checking `Expect predicate `existsNoRetry == 1` for object "Start workout" Button`
+    t =   562.56s             Checking existence of `"Start workout" Button`
+    t =   563.77s     Checking existence of `"Start workout" Button`
+    t =   564.77s     Find the "Start workout" Button
+    t =   565.66s     Checking existence of `"Start workout" Button`
+    t =   566.41s     Find the "Start workout" Button
+    t =   567.56s     Find the "Start workout" Button
+    t =   568.40s     Tap "Start workout" Button
+    t =   568.40s         Wait for com.example.olympusfitness to idle
+    t =   568.42s         Find the "Start workout" Button
+    t =   569.90s         Check for interrupting elements affecting "Start workout" Button
+    t =   570.32s         Synthesize event
+    t =   570.83s         Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 8-inner [3188s] screen: 8-inner-29-workout-top
+    t =   577.29s Added attachment named '8-inner-29-workout-top'
+    t =   577.30s     Swipe up Target Application 'com.example.olympusfitness'
+    t =   577.30s         Wait for com.example.olympusfitness to idle
+    t =   577.31s         Find the Target Application 'com.example.olympusfitness'
+    t =   578.00s         Check for interrupting elements affecting "Olympus" Application
+    t =   578.63s         Synthesize event
+    t =   579.11s         Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 8-inner [3192s] screen: 8-inner-30-workout-middle
+    t =   581.72s Added attachment named '8-inner-30-workout-middle'
+    t =   581.73s     Swipe up Target Application 'com.example.olympusfitness'
+    t =   581.73s         Wait for com.example.olympusfitness to idle
+    t =   581.74s         Find the Target Application 'com.example.olympusfitness'
+    t =   582.34s         Check for interrupting elements affecting "Olympus" Application
+    t =   584.51s         Synthesize event
+    t =   585.00s         Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 8-inner [3197s] screen: 8-inner-31-workout-end
+    t =   588.13s Added attachment named '8-inner-31-workout-end'
+    t =   588.17s Tear Down
+    t =   588.17s         Setting appearance mode to Light
+    t =   588.18s             Wait for com.example.olympusfitness to idle
+    t =   588.19s     Added attachment of type 'public.plain-text'
+Test Case '-[OlympusUITests.WalkthroughTests test8InnerScreens]' passed (600.713 seconds).
+Test Case '-[OlympusUITests.WalkthroughTests test9RoutineImport]' started.
+    t =     0.00s Start Test at 2026-12-03 19:49:46.550
+    t =     0.04s Set Up
+    t =     0.05s     Open com.example.olympusfitness
+    t =     0.05s         Launch com.example.olympusfitness
+    t =     0.05s             Terminate com.example.olympusfitness:78821
+2026-12-03 19:49:51.827 xcodebuild[11868:41647] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+    t =    11.68s             Setting up automation session
+    t =    19.37s             Wait for com.example.olympusfitness to idle
+    t =    28.76s     Wait for com.example.olympusfitness to become Running Foreground
+    t =    30.77s     Waiting 5.0s for "Personalize" NavigationBar to exist
+    t =    31.77s         Checking `Expect predicate `existsNoRetry == 1` for object "Personalize" NavigationBar`
+    t =    31.77s             Checking existence of `"Personalize" NavigationBar`
+    t =    33.35s     Waiting 4.0s for "Close" Button to exist
+    t =    34.36s         Checking `Expect predicate `existsNoRetry == 1` for object "Close" Button`
+    t =    34.36s             Checking existence of `"Close" Button`
+    t =    35.67s     Checking existence of `"Close" Button`
+    t =    37.24s     Find the "Close" Button
+    t =    38.33s     Checking existence of `"Close" Button`
+    t =    39.64s     Find the "Close" Button
+    t =    40.65s     Find the "Close" Button
+    t =    41.64s     Tap "Close" Button
+    t =    41.64s         Wait for com.example.olympusfitness to idle
+    t =    41.65s         Find the "Close" Button
+    t =    42.96s         Check for interrupting elements affecting "Close" Button
+    t =    43.69s         Synthesize event
+    t =    44.09s         Wait for com.example.olympusfitness to idle
+    t =    45.91s     Waiting 5.0s for "Today" Button to exist
+    t =    46.91s         Checking `Expect predicate `existsNoRetry == 1` for object "Today" Button`
+    t =    46.92s             Checking existence of `"Today" Button`
+    t =    47.21s     Find the "Today" Button
+    t =    47.67s     Tap "sun.max" Button
+    t =    47.67s         Wait for com.example.olympusfitness to idle
+    t =    47.70s         Find the "sun.max" Button
+    t =    48.07s         Check for interrupting elements affecting "sun.max" Button
+    t =    48.42s         Synthesize event
+    t =    48.95s         Wait for com.example.olympusfitness to idle
+    t =    49.72s     Waiting 30.0s for "Today" NavigationBar to exist
+    t =    50.76s         Checking `Expect predicate `existsNoRetry == 1` for object "Today" NavigationBar`
+    t =    50.76s             Checking existence of `"Today" NavigationBar`
+    t =    52.00s     Waiting 4.0s for "Build or edit my own routine" Button to exist
+    t =    53.02s         Checking `Expect predicate `existsNoRetry == 1` for object "Build or edit my own routine" Button`
+    t =    53.02s             Checking existence of `"Build or edit my own routine" Button`
+    t =    54.32s     Checking existence of `"Build or edit my own routine" Button`
+    t =    55.60s     Find the "Build or edit my own routine" Button
+    t =    56.93s     Checking existence of `"Build or edit my own routine" Button`
+    t =    58.01s     Find the "Build or edit my own routine" Button
+    t =    59.36s     Find the "Build or edit my own routine" Button
+    t =    60.21s     Tap "Build or edit my own routine" Button
+    t =    60.21s         Wait for com.example.olympusfitness to idle
+    t =    60.22s         Find the "Build or edit my own routine" Button
+    t =    61.55s         Check for interrupting elements affecting "Build or edit my own routine" Button
+    t =    61.98s         Synthesize event
+    t =    62.47s         Wait for com.example.olympusfitness to idle
+    t =    65.25s     Waiting 4.0s for Button (First Match) to exist
+    t =    66.29s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.29s             Checking existence of `Button (First Match)`
+    t =    69.16s     Tap Button (First Match)
+    t =    69.16s         Wait for com.example.olympusfitness to idle
+    t =    69.17s         Find the Button (First Match)
+    t =    72.00s         Check for interrupting elements affecting "Paste a routine I already follow" Button
+    t =    72.53s         Synthesize event
+    t =    72.88s         Wait for com.example.olympusfitness to idle
+    t =    74.70s     Waiting 4.0s for TextView (First Match) to exist
+    t =    75.74s         Checking `Expect predicate `existsNoRetry == 1` for object TextView (First Match)`
+    t =    75.74s             Checking existence of `TextView (First Match)`
+    t =    78.47s     Tap TextView (First Match)
+    t =    78.47s         Wait for com.example.olympusfitness to idle
+    t =    78.56s         Find the TextView (First Match)
+    t =    80.50s         Check for interrupting elements affecting "Routine text" TextView
+    t =    80.79s         Synthesize event
+    t =    81.13s         Wait for com.example.olympusfitness to idle
+    t =    83.98s     Type 'Monday
+    t =    83.98s         Wait for com.example.olympusfitness to idle
+    t =    85.11s         Find the "Routine text" TextView
+    t =    88.90s         Check for interrupting elements affecting "Routine text" TextView
+    t =    89.60s         Synthesize event
+    t =    91.36s         Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 9-import [3305s] screen: 9-import-01-import-read
+    t =    93.73s Added attachment named '9-import-01-import-read'
+    t =    93.73s     Requesting snapshot of accessibility hierarchy for app with pid 92890
+    t =   103.23s     Requesting snapshot of accessibility hierarchy for app with pid 92890
+    t =   104.41s     Checking existence of `StaticText (First Match)`
+    t =   107.03s     Checking existence of `StaticText (First Match)`
+    t =   109.60s     Waiting 4.0s for "Use" Button to exist
+    t =   110.62s         Checking `Expect predicate `existsNoRetry == 1` for object "Use" Button`
+    t =   110.62s             Checking existence of `"Use" Button`
+    t =   112.65s     Checking existence of `"Use" Button`
+    t =   114.55s     Find the "Use" Button
+    t =   117.18s     Checking existence of `"Use" Button`
+    t =   119.02s     Find the "Use" Button
+    t =   121.53s     Find the "Use" Button
+    t =   123.62s     Tap "Use" Button
+    t =   123.62s         Wait for com.example.olympusfitness to idle
+    t =   123.63s         Find the "Use" Button
+    t =   125.38s         Check for interrupting elements affecting "Use" Button
+    t =   126.03s         Synthesize event
+    t =   126.65s         Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 9-import [3343s] screen: 9-import-02-import-draft
+    t =   131.47s Added attachment named '9-import-02-import-draft'
+    t =   131.48s     Checking existence of `"Save my routine" Button`
+    t =   133.62s     Swipe up Target Application 'com.example.olympusfitness'
+    t =   133.62s         Wait for com.example.olympusfitness to idle
+    t =   133.63s         Find the Target Application 'com.example.olympusfitness'
+    t =   133.97s         Check for interrupting elements affecting "Olympus" Application
+    t =   134.41s         Synthesize event
+    t =   134.90s         Wait for com.example.olympusfitness to idle
+    t =   138.04s     Checking existence of `"Save my routine" Button`
+    t =   141.60s     Swipe up Target Application 'com.example.olympusfitness'
+    t =   141.60s         Wait for com.example.olympusfitness to idle
+    t =   141.64s         Find the Target Application 'com.example.olympusfitness'
+    t =   141.97s         Check for interrupting elements affecting "Olympus" Application
+    t =   142.25s         Synthesize event
+    t =   142.72s         Wait for com.example.olympusfitness to idle
+    t =   143.53s     Checking existence of `"Save my routine" Button`
+    t =   145.27s     Waiting 4.0s for "Save my routine" Button to exist
+    t =   146.29s         Checking `Expect predicate `existsNoRetry == 1` for object "Save my routine" Button`
+    t =   146.29s             Checking existence of `"Save my routine" Button`
+    t =   147.45s     Checking existence of `"Save my routine" Button`
+    t =   149.15s     Find the "Save my routine" Button
+    t =   150.59s     Checking existence of `"Save my routine" Button`
+    t =   151.87s     Find the "Save my routine" Button
+    t =   152.62s     Find the "Save my routine" Button
+    t =   153.72s     Tap "Save my routine" Button
+    t =   153.72s         Wait for com.example.olympusfitness to idle
+    t =   153.73s         Find the "Save my routine" Button
+    t =   154.76s         Check for interrupting elements affecting "Save my routine" Button
+    t =   155.15s         Synthesize event
+    t =   155.55s         Wait for com.example.olympusfitness to idle
+    t =   158.77s     Waiting 5.0s for "Train" Button to exist
+    t =   159.79s         Checking `Expect predicate `existsNoRetry == 1` for object "Train" Button`
+    t =   159.79s             Checking existence of `"Train" Button`
+    t =   160.09s     Find the "Train" Button
+    t =   160.53s     Tap "dumbbell" Button
+    t =   160.53s         Wait for com.example.olympusfitness to idle
+    t =   160.55s         Find the "dumbbell" Button
+    t =   160.78s         Check for interrupting elements affecting "dumbbell" Button
+    t =   160.96s         Synthesize event
+    t =   161.35s         Wait for com.example.olympusfitness to idle
+    t =   164.33s     Waiting 30.0s for "Train" NavigationBar to exist
+    t =   165.36s         Checking `Expect predicate `existsNoRetry == 1` for object "Train" NavigationBar`
+    t =   165.36s             Checking existence of `"Train" NavigationBar`
+WALKTHROUGH: 9-import [3379s] screen: 9-import-03-import-train
+    t =   167.13s Added attachment named '9-import-03-import-train'
+    t =   167.14s     Requesting snapshot of accessibility hierarchy for app with pid 92890
+    t =   169.80s     Requesting snapshot of accessibility hierarchy for app with pid 92890
+    t =   170.16s     Waiting 4.0s for Button (First Match) to exist
+    t =   171.17s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   171.17s             Checking existence of `Button (First Match)`
+    t =   171.69s     Find the Button (First Match)
+    t =   172.33s     Find the "Monday, Workout, Home · 21 min" Button
+    t =   172.99s     Checking existence of `Button (First Match)`
+    t =   173.82s     Find the Button (First Match)
+    t =   174.57s Tear Down
+    t =   174.57s         Setting appearance mode to Light
+    t =   174.59s             Wait for com.example.olympusfitness to idle
+    t =   174.59s     Added attachment of type 'public.plain-text'
+Test Case '-[OlympusUITests.WalkthroughTests test9RoutineImport]' passed (177.291 seconds).
+Test Suite 'WalkthroughTests' failed at 2026-12-03 19:52:43.844.
+Test Suite 'OlympusUITests.xctest' failed at 2026-12-03 19:52:43.851.
+Test Suite 'All tests' failed at 2026-12-03 19:52:43.853.
+2026-12-03 19:58:05.463 xcodebuild[11868:41647] [MT] IDETestOperationsObserverDebug: 3776.305 elapsed -- Testing started completed.
+Test session results, code coverage, and logs:
+** TEST EXECUTE FAILED **
+Testing started

@@ -1,0 +1,15 @@
+[  55s] screen: 1-first-run-01-first-launch
+[  59s] onboarding shown on first launch
+[  74s] chose a primary goal
+[  77s] screen: 1-first-run-02-onboarding-1
+[ 121s] screen: 1-first-run-03-onboarding-2
+[ 140s] screen: 1-first-run-04-onboarding-3
+[ 162s] screen: 1-first-run-05-onboarding-4
+[ 183s] screen: 1-first-run-06-onboarding-build
+[ 195s] screen: 1-first-run-07-onboarding-preview
+[ 226s] program saved from onboarding
+[ 226s] screen: 1-first-run-08-after-onboarding
+[ 234s] screen: 1-first-run-09-tab-today
+[ 237s] screen: 1-first-run-10-tab-today-scrolled
+[ 260s] screen: 1-first-run-11-tab-train
+[ 272s] screen: 1-first-run-12-tab-train-scrolled
