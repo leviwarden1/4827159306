@@ -1,0 +1,85 @@
+# Olympus 2.3 — simpler screens, a coach that acts, and locked-phone logging
+
+Owner direction for this round: Apple-style UI, extremely easy and simple to use. Still **not** a shipping build:
+nothing here has run on a physical iPhone or Watch.
+
+## What is verified, and where
+| Check | Result | Where |
+|---|---|---|
+| Portable suite | 527 assertions pass (192 from 2.0 + 335) | Swift 6.2 on Linux; also run on the cloud Mac before each build |
+| Type-check of iPhone, Watch and Live Activity sources | 0 errors, 0 warnings each | Xcode 26.6, iOS/watchOS 26.5 SDKs |
+| Six UI tests in the iPhone 17 simulator (iOS 26.5) | 6 pass, 0 failures, 757 s | run 47128751899, commit e2d3007, Apple silicon |
+| Later commits (see "Verified by the second run" below) | see end of this file | |
+
+UI tests added this round (`UITests/WalkthroughTests.swift`):
+- **Simplicity** (in test 1): on Train, Nutrition and Coach the thing the tab is for must be on screen before any scrolling.
+- **Coach menu** (test 5): save a check-in and see it confirmed; reach nutrition targets, Apple Health, export and delete.
+- **Coach chat** (test 6): a question is answered with its source; "make today easier" produces a proposal that lists its
+  changes, is applied, and is undone; "my knee hurts, make it shorter" is declined with no plan change offered.
+
+## Simpler screens
+- **Train** opens on the week, with today marked. Customising, routines, gym equipment, on-demand workouts and sports
+  conditioning are one "More" menu underneath, replacing two promotional cards and four scattered links.
+- **Coach** is a settings-style menu: Ask, Today, You, Data. Check-in, Apple Health, nutrition targets, training
+  preferences, backup and storage each have their own short page. Nothing was removed.
+- **Nutrition** shows the day's meals directly after the totals; food logging, the planner, recipes and the grocery list
+  are a menu below.
+- **Today, Nutrition, Progress** lose their slogans; the large title is the heading. A rest day no longer shows
+  "0 min / 0 exercises". Heart-rate and sleep tiles appear only when Apple Health is on.
+- **Onboarding**: one step indicator instead of three; the last step has one primary button, "Build my program", which
+  uses on-device AI where available and the validated planner otherwise. The preview appears directly under it.
+- **Sample plan**: with no program built, Train says "Sample week" and Today's session is marked "Sample".
+- Workout: the effort control is labelled; the heart-rate tile appears only with a reading or Apple Health on.
+  A day no longer lists "Suggested: 0 bodyweight".
+- Shared pieces: `MenuCard` / `MenuRow` (`Olympus/MainTabs.swift`) and `MetricGrid` (one column at accessibility text sizes).
+
+## Coach actions (`Olympus/CoachActions.swift`, `Olympus/CoachChat.swift`)
+- `CoachParser` understands everyday wording with no AI: shorter, easier, at home, a rest day, swap an exercise, back to
+  my plan, more of a muscle group, and questions for the reviewed research library. Before, only four exact sentences
+  worked unless on-device AI was available.
+- Safety first, and final: pain, symptoms and medical conditions, aggressive dieting, and under-18s are declined before
+  anything else is considered. No wording, and no embedded instruction, turns them into a plan change. On-device AI is
+  asked only to classify text the parser did not recognise, and can only select one of the same fixed requests.
+- Every change is a `CoachProposal` with plain-language differences ("About 60 min → 30 min", "Leaves out: …",
+  "Push-up → Incline push-up"). Nothing is applied until approved.
+- An applied change can be undone. Undo restores only the three fields the coach can touch (today's override, the
+  program, the preferences) and leaves anything logged since.
+- Nothing can be proposed, applied or undone during a workout. A routine the person built is never rebuilt. A swap uses
+  only the reviewed catalog and the person's equipment; if nothing fits, nothing is invented.
+- Known limit: "more of a muscle" reorders that muscle's exercises earlier in the session; the planner does not add
+  sets. The preview says exactly that. Whether a priority should add volume is a training decision for qualified review.
+
+## Other changes
+- **Locked-phone logging (owner decision, 3 Dec 2026):** records are written with `completeUntilFirstUserAuthentication`
+  instead of `completeUnlessOpen`, so a set confirmed on the Watch can be saved while the iPhone is locked. They stay
+  encrypted until the first unlock after a restart; the "Unlock to load your data" state still covers that window.
+- **Onboarding audit (HANDOFF P0 item 4):** over 30,000 generated plans across every goal, 20–90 minute sessions, 0–6
+  lifting and cardio sessions, every cardio placement and equipment from none to everything, plus a third of all possible
+  exact-day weeks with no equipment and a 20-minute limit. No requested session is dropped, nothing needs equipment the
+  person lacks, recovery is kept or its absence warned about, hard practice on a lifting day is explained, and every
+  result can be saved. No defects found; the sweep is a permanent test (`Tests/PlannerTests.swift`).
+- **Personal bests** on Progress: the heaviest completed set in 1–5, 6–10, 11–15 and 16+ reps, with the date.
+- **Haptics** for a completed set, a logged meal and a saved workout.
+- **Privacy:** `Olympus/PrivacyInfo.xcprivacy` (no tracking, no collected data, file-timestamp reason C617.1) and
+  `PRIVACY.md`, which lists what is stored, what leaves the phone and when, checked against the source. No legal review.
+- Version numbers come from the build settings (the app still reported 1.9); now 2.3 (13).
+
+## Measured
+- Saving with three years of steady use (780 sessions, 5,460 exercise logs, 1,095 days of logged meals; 3.1 MB file):
+  validation 5 ms, encode and write 130 ms per change on Linux x86_64. Foundation's encoder is faster on Apple platforms,
+  but every change still writes the whole file on the main thread; measure on a device before deciding whether saving
+  needs to move off it.
+
+## Not verified
+- **No physical device.** Apple Health with real sensors, the Watch, Live Activities, on-device AI, camera, haptics and
+  audio have not been exercised. The locked-phone change in particular needs a real iPhone and Watch.
+- VoiceOver has not been driven by a person.
+- The privacy manifest has not been through App Store validation.
+- `Olympus.xcodeproj` is still the hand-edited legacy project; the cloud build uses the XcodeGen project.
+
+## Deliberately not done
+- Cup and spoon to gram conversions: the right source is USDA's own per-food household measures, and the USDA service
+  could not be reached from the build environment to confirm how search results report them. Volumes still need a
+  confirmed weight.
+- Warm-up set prescriptions and added volume for a prioritised muscle: training content that should be reviewed first.
+- Moving saves off the main thread: see "Measured".
