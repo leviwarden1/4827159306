@@ -384,4 +384,43 @@ final class WalkthroughTests: XCTestCase {
         found.forEach { note("AUDIT " + $0) }
         note("AUDIT total: \(found.count)")
     }
+
+    /// A tour of the screens one level down, for visual review. Every one must be reachable in a tap or two.
+    func test8InnerScreens() {
+        launch("8-inner", fresh: true)
+        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        let goal = button(startingWith: "Hybrid athlete")
+        if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
+        finishOnboarding(save: true)
+        func visit(_ tab: String, _ row: String, _ name: String, sheet: Bool = false) {
+            guard openTab(tab) else { return }
+            let link = button(startingWith: row)
+            guard link.waitForExistence(timeout: 3), reveal(link) else { XCTFail("\(tab): '\(row)' not reachable"); return }
+            link.tap(); sleep(2); snap(name); app.swipeUp(); snap(name + "-more")
+            if sheet {
+                let close = app.buttons.matching(NSPredicate(format: "label IN %@", ["Close", "Cancel", "Done"])).firstMatch
+                if close.waitForExistence(timeout: 2) { close.tap() } else { app.swipeDown(velocity: .fast) }
+            } else { let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap() } }
+            sleep(1)
+        }
+        visit("Nutrition", "Meal planner", "meal-planner")
+        visit("Nutrition", "My recipes", "recipes")
+        visit("Nutrition", "Scan or log food", "log-food")
+        visit("Nutrition", "Weekly grocery list", "groceries", sheet: true)
+        visit("Train", "Explore workouts", "explore", sheet: true)
+        visit("Train", "Build or edit my own routine", "manual-routine", sheet: true)
+        visit("Train", "Saved routines", "saved-routines")
+        visit("Train", "Gym equipment", "gym-equipment")
+        visit("Train", "Sports conditioning", "sports")
+        visit("Coach", "Profile & program", "profile")
+        visit("Coach", "Browse studies", "studies")
+        // The workout screen below the fold.
+        if openTab("Train") {
+            let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS %@)", " min", "Recovery")).firstMatch
+            if day.waitForExistence(timeout: 4), reveal(day) {
+                day.tap(); sleep(1)
+                if tap("Start workout") { sleep(2); snap("workout-top"); app.swipeUp(); snap("workout-middle"); app.swipeUp(); snap("workout-end") }
+            }
+        }
+    }
 }
