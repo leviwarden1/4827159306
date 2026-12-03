@@ -155,13 +155,13 @@ var previousData=AppData();previousData.logs=[ExerciseLog(exercise:custom.name,d
 verify(try! JSONDecoder().decode(AppData.self,from:JSONEncoder().encode(previousData)).logs==previousData.logs,"workout history retained with manual plan")
 print("16 manual routine and sport checks passed")
 
-var profile=FitnessProfile();profile.age=18;profile.heightInches=69;profile.weightPounds=137;profile.sex = .male
+var profile=FitnessProfile();profile.age=30;profile.heightInches=66;profile.weightPounds=160;profile.sex = .male
 verify(profile.valid,"valid profile")
 let trial=profile.trial(Plan.lateral);verify(trial>0 && trial<=Plan.lateral.weight,"conservative trial")
 profile.sex = .female;verify(profile.trial(Plan.lateral)==trial,"sex does not assume strength")
 profile.weightPounds=90;verify(profile.trial(Plan.incline)<=FitnessProfile().trial(Plan.incline),"lighter trial heuristic")
 profile.heightInches=999;verify(!profile.valid,"invalid profile rejected")
-profile.heightInches=69;verify(try! JSONDecoder().decode(FitnessProfile.self,from:JSONEncoder().encode(profile))==profile,"profile round trip")
+profile.heightInches=66;verify(try! JSONDecoder().decode(FitnessProfile.self,from:JSONEncoder().encode(profile))==profile,"profile round trip")
 verify(Progression.choice(.suggested,exercise:Plan.lateral,previous:5,suggested:7.5)==7.5,"accept progression")
 verify(Progression.choice(.smaller,exercise:Plan.lateral,previous:5,suggested:7.5)==6.25,"smaller progression")
 verify(Progression.choice(.hold,exercise:Plan.lateral,previous:5,suggested:7.5)==5,"hold load")

@@ -67,6 +67,7 @@ jobs:
           # Test-only launch arguments must not exist in a release binary.
           check "test-only launch arguments are compiled out" '! strings "$APP/Olympus" | grep -q -e "-olympus-reset" -e "-olympus-dark"'
           echo "ARCHIVE: warnings $(grep -c ' warning: ' archive.log || true), errors $(grep -c ' error: ' archive.log || true)"
+          grep ' warning: ' archive.log | sed -E 's/^.*( warning: )/ARCHIVE WARNING:\1/' | sort -u | head -20 || true
           exit $fail
 
       - name: Upload log
