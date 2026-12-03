@@ -442,6 +442,7 @@ final class WalkthroughTests: XCTestCase {
         visit("Coach", "Browse studies", "studies")
         // The workout screen below the fold.
         if openTab("Train") {
+            app.swipeDown(); app.swipeDown()   // earlier visits left the tab scrolled to its menu
             let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS %@)", " min", "Recovery")).firstMatch
             if day.waitForExistence(timeout: 4), reveal(day) {
                 day.tap(); sleep(1)
