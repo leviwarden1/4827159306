@@ -1,0 +1,79 @@
+name: Release archive check
+
+# Builds the Release configuration for real devices (iPhone, Watch, Live Activity extension) without signing,
+# then inspects the result. The simulator build in ios.yml is a Debug build; this is the only place the
+# optimised, non-debug app is compiled. It proves the app can be packaged, not that it runs on a device.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: archive-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    name: archive (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+
+      - name: Archive (Release, devices, unsigned)
+        timeout-minutes: 70
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Olympus.xcodeproj -scheme Olympus -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Olympus.xcarchive \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee archive.log \
+            | grep --line-buffered -E ' error: |error:|warning: .*(deprecated|unused)|ARCHIVE (SUCCEEDED|FAILED)|\*\* '
+
+      - name: Inspect the archive
+        run: |
+          set -e
+          APP=build/Olympus.xcarchive/Products/Applications/Olympus.app
+          fail=0
+          check() { if eval "$2"; then echo "ARCHIVE OK: $1"; else echo "ARCHIVE PROBLEM: $1"; fail=1; fi; }
+          plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null; }
+          echo "ARCHIVE: app $(plist "$APP/Info.plist" CFBundleIdentifier) version $(plist "$APP/Info.plist" CFBundleShortVersionString) ($(plist "$APP/Info.plist" CFBundleVersion))"
+          echo "ARCHIVE: size $(du -sh "$APP" | cut -f1)"
+          ls "$APP" | head -40
+          WATCH=$(ls -d "$APP"/Watch/*.app 2>/dev/null | head -1)
+          LIVE=$(ls -d "$APP"/PlugIns/*.appex 2>/dev/null | head -1)
+          check "Watch app is embedded" '[ -n "$WATCH" ]'
+          check "Live Activity extension is embedded" '[ -n "$LIVE" ]'
+          check "privacy manifest is in the app" '[ -f "$APP/PrivacyInfo.xcprivacy" ]'
+          check "iPhone icon is compiled in" 'xcrun assetutil --info "$APP/Assets.car" | grep -q AppIcon'
+          check "Watch icon is compiled in" '[ -n "$WATCH" ] && xcrun assetutil --info "$WATCH/Assets.car" | grep -q AppIcon'
+          check "all three share one version and build number" '[ "$(plist "$APP/Info.plist" CFBundleVersion)" = "$(plist "$WATCH/Info.plist" CFBundleVersion)" ] && [ "$(plist "$APP/Info.plist" CFBundleVersion)" = "$(plist "$LIVE/Info.plist" CFBundleVersion)" ] && [ "$(plist "$APP/Info.plist" CFBundleShortVersionString)" = "$(plist "$WATCH/Info.plist" CFBundleShortVersionString)" ] && [ "$(plist "$APP/Info.plist" CFBundleShortVersionString)" = "$(plist "$LIVE/Info.plist" CFBundleShortVersionString)" ]'
+          check "Watch app names its iPhone app" '[ "$(plist "$WATCH/Info.plist" WKCompanionAppBundleIdentifier)" = "$(plist "$APP/Info.plist" CFBundleIdentifier)" ]'
+          check "Watch and extension identifiers extend the app identifier" '[ "$(plist "$WATCH/Info.plist" CFBundleIdentifier)" = "$(plist "$APP/Info.plist" CFBundleIdentifier).watchkitapp" ] && [ "$(plist "$LIVE/Info.plist" CFBundleIdentifier)" = "$(plist "$APP/Info.plist" CFBundleIdentifier).live" ]'
+          check "extension has a display name" '[ -n "$(plist "$LIVE/Info.plist" CFBundleDisplayName)" ]'
+          check "export-compliance answer is declared" '[ "$(plist "$APP/Info.plist" ITSAppUsesNonExemptEncryption)" = "false" ]'
+          check "Health, camera and Live Activity declarations are present" '[ -n "$(plist "$APP/Info.plist" NSHealthShareUsageDescription)" ] && [ -n "$(plist "$APP/Info.plist" NSHealthUpdateUsageDescription)" ] && [ -n "$(plist "$APP/Info.plist" NSCameraUsageDescription)" ] && [ "$(plist "$APP/Info.plist" NSSupportsLiveActivities)" = "true" ]'
+          check "iPhone binary is arm64" 'lipo -archs "$APP/Olympus" | grep -q arm64'
+          # Test-only launch arguments must not exist in a release binary.
+          check "test-only launch arguments are compiled out" '! strings "$APP/Olympus" | grep -q -e "-olympus-reset" -e "-olympus-dark"'
+          echo "ARCHIVE: warnings $(grep -c ' warning: ' archive.log || true), errors $(grep -c ' error: ' archive.log || true)"
+          exit $fail
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-log-${{ matrix.mac }}
+          path: archive.log
+          if-no-files-found: ignore
+          retention-days: 7
