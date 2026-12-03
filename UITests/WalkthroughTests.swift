@@ -343,4 +343,45 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertFalse(app.buttons["Apply to today"].firstMatch.exists, "a pain report must not produce a plan change")
         snap("chat-declined")
     }
+
+    /// Apple's own accessibility audit (contrast, tap-target size, labels, Dynamic Type, clipped text, traits)
+    /// on every main screen, in light and dark appearance. Findings are written to the notes for review.
+    func test7AccessibilityAudit() {
+        var found: [String] = []
+        func audit(_ screen: String) {
+            do {
+                try app.performAccessibilityAudit(for: .all) { issue in
+                    var what = "no element"
+                    if let e = issue.element, e.exists { what = "\(e.elementType.rawValue) '\(e.label)' \(Int(e.frame.width))x\(Int(e.frame.height))" }
+                    found.append("\(screen): \(issue.compactDescription) [\(what)]")
+                    return true   // keep going, so one run lists everything
+                }
+            } catch { found.append("\(screen): audit could not run: \(error.localizedDescription)") }
+        }
+        launch("7-audit", fresh: true)
+        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        audit("onboarding step 1")
+        let goal = button(startingWith: "Aesthetic physique")
+        if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
+        finishOnboarding(save: true)
+        for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) { audit(name) }
+        if openTab("Coach") {
+            for row in ["Chat with Olympus", "Daily check-in", "Apple Health", "Storage & privacy"] {
+                let link = button(startingWith: row)
+                if link.waitForExistence(timeout: 3), reveal(link) { link.tap(); sleep(1); audit("Coach › " + row); let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap(); sleep(1) } }
+            }
+        }
+        if openTab("Train") {
+            let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS %@)", " min", "Recovery")).firstMatch
+            if day.waitForExistence(timeout: 4), reveal(day) {
+                day.tap(); sleep(1); audit("Day detail")
+                if tap("Start workout") { sleep(2); audit("Workout"); snap("workout") }
+            }
+        }
+        app.terminate()
+        launch("7-audit", fresh: false, extra: ["-olympus-dark"])
+        for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) { audit("Dark · " + name) }
+        found.forEach { note("AUDIT " + $0) }
+        note("AUDIT total: \(found.count)")
+    }
 }
