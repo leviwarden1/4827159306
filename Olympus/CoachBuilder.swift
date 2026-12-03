@@ -72,8 +72,8 @@ struct PlanBuilder:View {
     var gymDays:Int { p.schedule.values.filter{$0 == .gym}.count }
     var body:some View {
         Page {
-            HStack { Eyebrow(text:"Program builder · step \(step+1) of 5");Spacer();Text("\(Int(Double(step+1)/5*100))%").font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
-            ProgressView(value:Double(step+1),total:5).tint(accent)
+            Eyebrow(text:"Step \(step+1) of 5")
+            ProgressView(value:Double(step+1),total:5).tint(accent).accessibilityLabel("Step \(step+1) of 5")
             if step==0 { primary; Button {manualEditor=true} label:{Label("I already have a routine",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large) }
             if step==1 { goals }
             if step==2 { schedule }
@@ -90,7 +90,6 @@ struct PlanBuilder:View {
         .onAppear{if !initialized{p=store.data.trainingPreferences ?? TrainingPreferences();p.fitnessProfile=p.fitnessProfile ?? store.data.fitnessProfile ?? FitnessProfile();if store.data.trainingPreferences == nil {p.goals=[];p.home=[];p.gym=[]};initialized=true}}
     }
     var primary:some View { VStack(alignment:.leading,spacing:16) {
-        Eyebrow(text:"01 · Your outcome")
         Text("What do you want to achieve?").font(.largeTitle.bold()).tracking(-0.7)
         Text("Choose the one outcome you care about most. We’ll build everything else around it.").foregroundStyle(.secondary)
         ForEach(PrimaryGoal.allCases){goal in
@@ -105,7 +104,6 @@ struct PlanBuilder:View {
         Panel { Text("In your own words (optional)").font(.headline);TextField("E.g. balanced athletic physique and visible abs",text:Binding(get:{p.goalDescription ?? ""},set:{p.goalDescription=String($0.prefix(300))}),axis:.vertical).lineLimit(2...4);Text("Used as context by the optional on-device AI; the selected goal controls the local plan.").font(.caption).foregroundStyle(.secondary) }
     } }
     var goals:some View { VStack(alignment:.leading,spacing:16) {
-        Eyebrow(text:"02 · Your priorities")
         Text("What else matters to you?").font(.largeTitle.bold()).tracking(-0.7)
         Text("Your main goal stays first. Add optional supporting goals.").foregroundStyle(.secondary)
         if let goal=p.primaryGoal {Panel {Label(goal.rawValue,systemImage:goal.symbol).font(.headline).foregroundStyle(accent);Text("Primary goal · always included").font(.caption).foregroundStyle(.secondary)}}
@@ -129,7 +127,6 @@ struct PlanBuilder:View {
         }
     }
     var schedule:some View { VStack(alignment:.leading,spacing:16) {
-        Eyebrow(text:"03 · Your availability")
         Text("How often can you train?").font(.largeTitle.bold()).tracking(-0.7)
         Text("Cardio and strength can share a day. Choose how often you want each; Olympus handles the arrangement.").foregroundStyle(.secondary)
         if let goal=p.primaryGoal { Button("Use suggested frequency for \(goal.rawValue.lowercased())"){setSchedule(l:goal.suggestedLifts,c:goal.suggestedCardio,g:min(gymDays,goal.suggestedLifts),mode:.automatic)}.font(.subheadline) }
@@ -297,12 +294,6 @@ struct LoadDecisionPanel:View {
         Button{custom=current;show=true}label:{Label("Enter my own weight",systemImage:"slider.horizontal.3").frame(maxWidth:.infinity,minHeight:32)}.buttonStyle(.bordered)
         Text("Changes apply only to unfinished sets. Select a load your equipment actually supports.").font(.caption2).foregroundStyle(.secondary)
     }.padding(12).background(accent.opacity(0.07),in:RoundedRectangle(cornerRadius:16)).sheet(isPresented:$show){NavigationStack{Form{LabeledContent(exercise.unit){TextField("Weight",value:$custom,format:.number).keyboardType(.decimalPad).multilineTextAlignment(.trailing)};Button("Apply weight"){store.applyLoad(exercise,custom);show=false}.disabled(!custom.isFinite || custom<0)}.navigationTitle("Custom weight").toolbar{ToolbarItem(placement:.cancellationAction){Button("Cancel"){show=false}}}}.presentationDetents([.medium])}}}
-}
-struct WorkoutDiscoveryEntry:View {
-    @EnvironmentObject var store:Store
-    @Binding var player:Bool
-    @State private var show=false
-    var body:some View {Panel{Eyebrow(text:"Train on demand");Text("What do you want to do today?").font(.title2.bold());Text("Find a targeted workout or record a different activity without changing your weekly program.").foregroundStyle(.secondary);Primary(title:"Explore workouts",symbol:"magnifyingglass"){show=true}}.sheet(isPresented:$show,onDismiss:{if store.data.active?.adHoc==true{player=true}}){NavigationStack{WorkoutDiscoveryPage()}}}
 }
 struct WorkoutDiscoveryPage:View {
     @EnvironmentObject var store:Store

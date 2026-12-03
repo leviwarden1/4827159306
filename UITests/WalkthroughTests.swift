@@ -107,8 +107,15 @@ final class WalkthroughTests: XCTestCase {
         finishOnboarding(save: true)
         snap("after-onboarding")
 
+        // Simplicity: what each tab is for must be on screen when it opens, before any scrolling.
+        let firstThing: [String: (kind: String, label: String)] = [
+            "Train": ("button", "Monday,"), "Nutrition": ("button", "Toggle meal logged"), "Coach": ("button", "Daily check-in")]
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) {
-            snap("tab-\(name.lowercased())")
+            snap("tab-\(name.lowercased())", tree: name == "Train" || name == "Coach")
+            if let want = firstThing[name] {
+                let element = button(startingWith: want.label)
+                XCTAssertTrue(element.waitForExistence(timeout: 3) && element.isHittable, "\(name): '\(want.label)' should be visible without scrolling")
+            }
             app.swipeUp(); snap("tab-\(name.lowercased())-scrolled")
         }
 
@@ -247,5 +254,36 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(openTab("Today"), "the app was not usable after closing onboarding")
         snap("today-without-program", tree: true)
         XCTAssertTrue(app.buttons["Build my program"].firstMatch.exists, "Today should offer to build a program when none is saved")
+    }
+
+    /// Settings live one level down from Coach, each on its own short page, and still work.
+    func test5CoachMenu() {
+        launch("5-coach", fresh: true)
+        if app.navigationBars["Personalize"].waitForExistence(timeout: 5) { tap("Close"); sleep(1) }
+        XCTAssertTrue(openTab("Coach"), "Coach tab not reachable")
+        snap("coach")
+        func open(_ row: String) -> Bool {
+            let link = button(startingWith: row)
+            guard link.waitForExistence(timeout: 3), reveal(link) else { note("missing row: \(row)"); return false }
+            link.tap(); sleep(1); return true
+        }
+        func back() { let b = app.navigationBars.buttons.firstMatch; if b.exists { b.tap(); sleep(1) } }
+
+        XCTAssertTrue(open("Daily check-in"), "Daily check-in row missing")
+        snap("check-in")
+        XCTAssertTrue(tap("Save today’s check-in"), "the check-in could not be saved")
+        sleep(1)
+        XCTAssertTrue(app.buttons["Saved for today"].firstMatch.exists, "saving a check-in should confirm it")
+        back()
+        XCTAssertTrue(button(startingWith: "Daily check-in").label.contains("Saved today"), "Coach should show that today's check-in is saved")
+
+        XCTAssertTrue(open("Nutrition targets"), "Nutrition targets row missing"); snap("nutrition-targets"); back()
+        XCTAssertTrue(open("Apple Health"), "Apple Health row missing"); snap("apple-health")
+        XCTAssertTrue(app.switches["Use Apple Health"].firstMatch.exists, "Apple Health should be a single switch"); back()
+        XCTAssertTrue(open("Units, backup"), "backup row missing"); snap("backup")
+        XCTAssertTrue(app.buttons["Export my data"].firstMatch.exists, "export must stay available"); back()
+        XCTAssertTrue(open("Storage & privacy"), "storage row missing"); snap("storage", tree: true)
+        XCTAssertTrue(app.buttons["Delete all my data"].firstMatch.exists, "delete must stay available"); back()
+        snap("coach-end")
     }
 }

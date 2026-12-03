@@ -24,14 +24,6 @@ struct ResearchCard: View {
 @Generable struct ResearchTopicChoice {
     @Guide(description:"Return exactly one supplied research topic ID, or unsupported if no topic directly answers the question. Do not diagnose or give medical advice.") var topicID:String
 }
-struct ResearchCoachEntry: View {
-    var body:some View { Panel {
-        Label("Research coach",systemImage:"sparkles").font(.title2.bold()).foregroundStyle(accent)
-        Text("Ask about training science or browse the evidence behind your program. Answers come from a reviewed library, not invented references.").foregroundStyle(.secondary)
-        NavigationLink("Ask the research coach") { ResearchCoach() }.buttonStyle(.borderedProminent).controlSize(.large)
-        NavigationLink("Browse all studies") { ResearchLibrary(notes:Evidence.library) }
-    } }
-}
 struct ResearchCoach: View {
     @State private var question=""
     @State private var answer:ResearchNote?
