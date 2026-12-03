@@ -29,3 +29,17 @@ enum DebugOptions {
         return nil
     }
 }
+
+/// A light tap for the three moments that matter: a set completed, a meal logged, a workout saved.
+/// Kept out of `Root` so that view's body stays small enough for the compiler.
+struct LoggingHaptics: ViewModifier {
+    @EnvironmentObject var store: Store
+    private var setsDone: Int { store.data.active?.sets.values.joined().filter(\.done).count ?? 0 }
+    private var mealsLogged: Int { store.data.meals.values.reduce(0) { $0 + $1.count } }
+    func body(content: Content) -> some View {
+        content
+            .sensoryFeedback(.impact(weight: .medium), trigger: setsDone) { old, new in new > old }
+            .sensoryFeedback(.selection, trigger: mealsLogged) { old, new in new > old }
+            .sensoryFeedback(.success, trigger: store.data.sessions.count) { old, new in new > old }
+    }
+}
