@@ -402,6 +402,10 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(text(containing: "warm up well"), "a line that was not understood should be shown")
         XCTAssertTrue(tap("Use"), "the draft could not be used"); sleep(1)
         snap("import-draft")
+        // The editor is a long list; its Save button only exists once scrolled to.
+        let save = app.buttons["Save my routine"].firstMatch
+        var scrolls = 0
+        while !save.exists, scrolls < 8 { app.swipeUp(); scrolls += 1 }
         XCTAssertTrue(tap("Save my routine"), "the imported routine could not be saved"); sleep(2)
         XCTAssertTrue(openTab("Train"), "Train not reachable")
         snap("import-train", tree: true)

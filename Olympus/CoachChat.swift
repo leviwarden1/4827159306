@@ -84,7 +84,7 @@ struct CoachConversation: View {
                 }
             }
             Primary(title: proposal.scope == .today ? "Apply to today" : "Use this program", symbol: "checkmark") { apply(proposal) }
-            Button("Keep my plan") { self.proposal = nil; say("No change made.") }.frame(maxWidth: .infinity, minHeight: 44)
+            Button { self.proposal = nil; say("No change made.") } label: { Text("Keep my plan").frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()) }
             Text("Your logged history is never changed.").font(.caption).foregroundStyle(.secondary)
         }
     }
