@@ -11,6 +11,7 @@ nothing here has run on a physical iPhone or Watch.
 | Six UI tests in the iPhone 17 simulator (iOS 26.5) | 6 pass, 0 failures, 757 s | run 47128751899, commit e2d3007, Apple silicon |
 | Eight UI tests, adding the accessibility audit and the inner-screen tour | 8 pass, 0 failures, 1,323 s | run 47135729501, commit e1310af, Apple silicon. Covers exercise swapping, personal bests, sample-plan labels, haptics and the privacy manifest. |
 | Routine import, accessibility fixes, inner-screen cleanups | see "Verified last" at the end of this file | |
+| Release build for devices, unsigned, with 13 package checks | archive succeeded, 13 of 13 | run 47168866303, commit 0b0c690, Apple silicon |
 
 UI tests added this round (`UITests/WalkthroughTests.swift`):
 - **Simplicity** (in test 1): on Train, Nutrition and Coach the thing the tab is for must be on screen before any scrolling.
@@ -90,6 +91,21 @@ editor. Day names or "Day 1…" start a day; sets × reps, rep ranges, "3 sets o
 cardio minutes are read. Known exercises take their catalog entry; others keep their own name under "Other". Lines that
 are not understood are listed, not guessed at. The text is untrusted: size-limited, every number clamped to the editor's
 ranges, and nothing is saved until the draft is reviewed and saved in the editor.
+
+## Release packaging (`.github/workflows/archive.yml`, `TESTFLIGHT.md`)
+Until now only the Debug build for the simulator had been compiled. The archive check builds the **Release**
+configuration for real devices (iPhone, Watch, Live Activity extension), unsigned, and inspects the package.
+Run 47168866303, commit 0b0c690, Xcode 26.6, Apple silicon: archive succeeded with 0 errors, and all thirteen
+checks passed — Watch app and extension embedded, iPhone and Watch icons compiled in, privacy manifest present,
+one version and build number across the three, identifiers consistent, Health/camera/Live Activity
+declarations present, export-compliance answer declared, arm64 binary, and the test-only launch arguments
+absent from the release binary. Added for packaging: a Watch app icon (it had none), a display name for the
+extension, the export-compliance key, and an app identifier that can be replaced from the command line
+(`OLYMPUS_BUNDLE_ID`; the checked-in value is a placeholder).
+
+`testflight.yml` signs and uploads to TestFlight. **It has never run**: it needs the owner's Apple Developer
+Program membership and five repository secrets. `TESTFLIGHT.md` is the step-by-step guide. An unsigned archive
+says nothing about signing, App Store validation or behaviour on a device.
 
 ## Measured
 - Saving with three years of steady use (780 sessions, 5,460 exercise logs, 1,095 days of logged meals; 3.1 MB file):
