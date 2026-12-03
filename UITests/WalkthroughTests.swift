@@ -290,4 +290,55 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(app.buttons["Delete all my data"].firstMatch.exists, "delete must stay available"); back()
         snap("coach-end")
     }
+
+    /// The coach: ask in plain words, see what would change, approve it, undo it. Unsafe requests are declined.
+    func test6CoachChat() {
+        launch("6-chat", fresh: true)
+        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        let goal = button(startingWith: "Maximum muscle growth")
+        if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
+        finishOnboarding(save: true)
+        XCTAssertTrue(passed.contains("onboarding"), "a program is needed before chatting")
+        XCTAssertTrue(openTab("Coach"), "Coach tab not reachable")
+        let chat = button(startingWith: "Chat with Olympus")
+        XCTAssertTrue(chat.waitForExistence(timeout: 4), "chat row missing"); chat.tap(); sleep(1)
+        snap("chat-empty", tree: true)
+
+        // A question is answered from the reviewed library, with its source.
+        XCTAssertTrue(tap("Will cardio affect muscle growth?"), "suggestion not tappable"); sleep(2)
+        XCTAssertTrue(app.buttons["Source and limitations"].firstMatch.waitForExistence(timeout: 5), "a research answer should link its source")
+        snap("chat-answer")
+
+        // A request becomes a proposal; nothing changes until it is approved, and it can be undone.
+        func send(_ text: String) -> Bool {
+            let field = app.textViews["Message"].exists ? app.textViews["Message"] : app.textFields["Message"]
+            guard field.waitForExistence(timeout: 4) else { note("message field not found"); return false }
+            field.tap(); field.typeText(text)
+            let button = app.buttons["Send"].firstMatch
+            guard button.waitForExistence(timeout: 2), button.isEnabled else { note("send not enabled"); return false }
+            button.tap(); sleep(2); return true
+        }
+        XCTAssertTrue(send("make today easier"), "a message could not be sent")
+        snap("chat-proposal", tree: true)
+        if app.buttons["Apply to today"].firstMatch.waitForExistence(timeout: 4) {
+            XCTAssertTrue(text(containing: "sets"), "the proposal should list what changes")
+            XCTAssertTrue(tap("Apply to today"), "the proposal could not be applied"); sleep(1)
+            XCTAssertTrue(text(containing: "Done."), "applying should be confirmed")
+            let undo = button(startingWith: "Undo")
+            XCTAssertTrue(undo.waitForExistence(timeout: 4) && reveal(undo), "an applied change must offer undo")
+            snap("chat-applied")
+            undo.tap(); sleep(1)
+            XCTAssertTrue(text(containing: "Undone."), "undo should be confirmed")
+            note("proposal applied and undone")
+        } else {
+            XCTAssertTrue(text(containing: "already a rest day"), "on a rest day the coach should say there is nothing to ease")
+            note("today is a rest day; no proposal")
+        }
+
+        // Pain is never turned into a plan change.
+        XCTAssertTrue(send("my knee hurts, make it shorter"), "a message could not be sent")
+        XCTAssertTrue(text(containing: "qualified professional"), "a pain report should be referred to a professional")
+        XCTAssertFalse(app.buttons["Apply to today"].firstMatch.exists, "a pain report must not produce a plan change")
+        snap("chat-declined")
+    }
 }

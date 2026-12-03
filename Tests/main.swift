@@ -334,6 +334,7 @@ verify((try? BackupValidation.decode(JSONEncoder().encode(remember20)))==nil,"re
 print("17 handoff hardening checks passed")
 
 try runIntegrityTests()
+runCoachTests()
 try runPersistenceTests()
 try MainActor.assumeIsolated { try runStoreTests() }
 print("\(checksPassed) record-integrity and storage checks passed")

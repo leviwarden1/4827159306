@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 swiftc -swift-version 5 \
   Olympus/Models.swift Olympus/Plan.swift Olympus/Personalization.swift Olympus/Evidence.swift \
   Olympus/Experience.swift Olympus/ReleaseLogic.swift Olympus/PersonalRecipes.swift \
-  Olympus/Integrity.swift Olympus/Persistence.swift Olympus/Store.swift \
+  Olympus/Integrity.swift Olympus/Persistence.swift Olympus/Store.swift Olympus/CoachActions.swift \
   Tests/*.swift -o "$tmp/olympus-tests"
 "$tmp/olympus-tests"
 swiftc -frontend -parse Olympus/*.swift CompanionWatch/*.swift LiveWorkout/*.swift
