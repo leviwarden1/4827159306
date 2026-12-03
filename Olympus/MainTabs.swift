@@ -177,9 +177,33 @@ struct CheckInPage: View {
 }
 
 struct ProfileProgramPage: View {
+    @EnvironmentObject var store: Store
+    @State private var customize = false
+    @State private var manual = false
     var body: some View {
-        Page { BuilderEntry(); StoredFitnessProfilePanel() }
-            .navigationTitle("Profile & program").navigationBarTitleDisplayMode(.inline)
+        Page {
+            MenuCard(title: "Program") {
+                Button { customize = true } label: { MenuRow(title: store.data.customPlan == nil ? "Build my program" : "Customize my program", detail: store.data.customPlan?.origin, symbol: "slider.horizontal.3") }.buttonStyle(.plain)
+                MenuDivider()
+                Button { manual = true } label: { MenuRow(title: "Build or edit my own routine", symbol: "square.and.pencil") }.buttonStyle(.plain)
+            }
+            StoredFitnessProfilePanel()
+        }
+        .navigationTitle("Profile & program").navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $customize) { NavigationStack { PlanBuilder() } }
+        .sheet(isPresented: $manual) { NavigationStack { ManualRoutineEditor() } }
+    }
+}
+
+/// Choose the sports you play, from the Sports conditioning page.
+struct SportsChoicePage: View {
+    @EnvironmentObject var store: Store
+    var body: some View {
+        Page {
+            SportSelector(preferences: Binding(get: { store.data.trainingPreferences ?? TrainingPreferences() }, set: { store.data.trainingPreferences = $0 }))
+            Text("Support sessions use these straight away. Your weekly program takes practice days into account the next time you customize it.").font(.caption).foregroundStyle(.secondary)
+        }
+        .navigationTitle("My sports").navigationBarTitleDisplayMode(.inline)
     }
 }
 
