@@ -34,11 +34,23 @@ struct LocalFile {
         case blocked
     }
 
+    /// Owner decision (2.3): records are encrypted until the iPhone is first unlocked after a restart, and
+    /// readable after that even while it is locked. That is what lets a set confirmed on the Watch be saved
+    /// while the phone is locked in a pocket. The stricter class ("unless open") would refuse those saves.
     private static var writeOptions: Data.WritingOptions {
         #if os(iOS) || os(watchOS) || os(tvOS) || os(visionOS)
-        return [.atomic, .completeFileProtectionUnlessOpen]
+        return [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
         #else
         return [.atomic]
+        #endif
+    }
+    /// Move files written under the earlier, stricter class to the current one. Best effort; a file that
+    /// cannot be changed now is rewritten with the current class on the next save anyway.
+    private func applyProtection() {
+        #if os(iOS) || os(watchOS) || os(tvOS) || os(visionOS)
+        for file in [url, previous] where FileManager.default.fileExists(atPath: file.path) {
+            try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: file.path)
+        }
         #endif
     }
 
@@ -53,6 +65,7 @@ struct LocalFile {
         if let data = try? BackupValidation.decode(bytes) {
             // Best effort: a failed safety copy must never stop a good launch.
             try? bytes.write(to: previous, options: Self.writeOptions)
+            applyProtection()
             return .ok(data)
         }
         let name = Self.preservedPrefix + UUID().uuidString + ".json"

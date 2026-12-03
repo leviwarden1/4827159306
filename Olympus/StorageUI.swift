@@ -18,7 +18,7 @@ struct StorageNotice: View {
     private var notice: (title: String, detail: String)? {
         switch store.storage {
         case .waitingForUnlock:
-            return ("Unlock to load your data", "Olympus cannot open your saved records until this iPhone has been unlocked. Nothing has been changed or lost.")
+            return ("Unlock to load your data", "Olympus cannot open your saved records until this iPhone has been unlocked once after restarting. Nothing has been changed or lost.")
         case .blocked:
             return ("Saving is off", "Your saved file is damaged and could not be copied aside, so Olympus will not write over it. Restore a backup under Coach to continue.")
         case .ready:

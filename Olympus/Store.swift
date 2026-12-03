@@ -69,7 +69,7 @@ enum StorageState: Equatable {
         guard !adopting else { return }
         if storage == .waitingForUnlock {
             adopting = true; data = old; adopting = false
-            error = "Olympus cannot open your saved data until this iPhone has been unlocked. Nothing was changed."
+            error = "Olympus cannot open your saved data until this iPhone has been unlocked once after restarting. Nothing was changed."
             return
         }
         // Never keep a state that could not be loaded again after the next launch.

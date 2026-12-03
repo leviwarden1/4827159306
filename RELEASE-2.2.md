@@ -45,7 +45,7 @@ Screenshots, accessibility trees and the test log for the latest run are on the 
 - The Watch and Live Activity targets compile; they have not been launched.
 - VoiceOver has not been driven. The tests read the accessibility tree, which found two labelling problems, but that is not a VoiceOver pass.
 - HealthKit: a workout resumed after the app was killed starts a new Health session, and a session closed hours later ends in Health at the time it was closed rather than at the last set. Both need a device to fix safely.
-- File protection under a locked-phone background launch (see RELEASE-2.1.md) still needs a device and an owner decision.
+- File protection: the owner chose (3 Dec 2026) to allow Watch set logging while the iPhone is locked, so records are now written with `completeUntilFirstUserAuthentication` instead of `completeUnlessOpen`. They stay encrypted until the first unlock after a restart; the "Unlock to load your data" state still covers that window. Behaviour under a real locked-phone background launch still needs a device test.
 - `Olympus.xcodeproj` is still the hand-edited legacy project; the cloud build uses the XcodeGen project.
 - No signing, StoreKit, TestFlight or App Store work has been done.
 
