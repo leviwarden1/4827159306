@@ -89,7 +89,8 @@ final class WalkthroughTests: XCTestCase {
             next.tap(); sleep(1)
         }
         snap("onboarding-build")
-        if tap("Build without AI") { sleep(2); snap("onboarding-preview", tree: true) }
+        // "Build without AI" is offered only where on-device AI exists; otherwise the main button builds locally.
+        if tap("Build without AI") || tap("Build my program") { sleep(2); snap("onboarding-preview", tree: true) }
         if save, tap("Use this program") { sleep(2); note("program saved from onboarding"); passed.insert("onboarding") }
     }
 
