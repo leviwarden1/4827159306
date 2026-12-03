@@ -72,7 +72,10 @@ final class WalkthroughTests: XCTestCase {
     @discardableResult private func openTab(_ name: String) -> Bool {
         let tab = app.tabBars.buttons[name]
         guard tab.waitForExistence(timeout: 5), tab.isHittable else { note("tab not reachable: \(name)"); return false }
-        tab.tap(); sleep(1); return true
+        tab.tap()
+        // A slow simulator can take several seconds to draw the tab; wait for its title rather than a fixed second.
+        if !app.navigationBars[name].waitForExistence(timeout: 30) { note("tab title not shown yet: \(name)") }
+        sleep(1); return true
     }
 
     private func text(containing fragment: String) -> Bool {

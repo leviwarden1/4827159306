@@ -13,7 +13,7 @@ struct MenuRow: View {
     let symbol: String
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(accent).frame(width: 28).accessibilityHidden(true)
+            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(accent).frame(minWidth: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(.primary)
                 if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
@@ -97,7 +97,7 @@ struct TrainDayRow: View {
     let isToday: Bool
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: day.symbol).font(.title3).foregroundStyle(day.minutes > 0 ? accent : Color.secondary).frame(width: 28).accessibilityHidden(true)
+            Image(systemName: day.symbol).font(.title3).foregroundStyle(day.minutes > 0 ? accent : Color.secondary).frame(minWidth: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(Calendar.current.weekdaySymbols[day.weekday - 1]).font(.caption).foregroundStyle(.secondary)
