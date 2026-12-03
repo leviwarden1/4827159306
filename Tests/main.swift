@@ -336,6 +336,7 @@ print("17 handoff hardening checks passed")
 try runIntegrityTests()
 runCoachTests()
 runPlannerTests()
+runImportTests()
 try runPersistenceTests()
 try MainActor.assumeIsolated { try runStoreTests() }
 print("\(checksPassed) record-integrity and storage checks passed")

@@ -222,7 +222,7 @@ struct ManualRoutineEditor:View {
     @State private var confirmClear=false
     var body:some View {List {
         Section {Text("Build exactly the week you want. Start from an existing program or a blank week; edit any day, exercise and target.").foregroundStyle(.secondary)
-            if initial == nil {Button("Copy current program"){drafts=store.days.map(ManualDay.init)};Button("Start with a blank week",role:.destructive){confirmClear=true}}
+            if initial == nil {NavigationLink("Paste a routine I already follow"){RoutineImportPage{drafts=$0}};Button("Copy current program"){drafts=store.days.map(ManualDay.init)};Button("Start with a blank week",role:.destructive){confirmClear=true}}
         }
         Section("Your week") {ForEach($drafts){$day in NavigationLink {ManualDayEditor(day:$day)}label:{VStack(alignment:.leading,spacing:4){Text(Calendar.current.weekdaySymbols[day.weekday-1]).font(.headline);Text("\(day.exercises.isEmpty && day.cardio==0 ? "Recovery":day.name) · \(day.exercises.count) exercises · \(day.cardio) min cardio").font(.caption).foregroundStyle(.secondary)}}}}
         Section {FitnessProfilePanel(profile:Binding(get:{p.fitnessProfile ?? FitnessProfile()},set:{p.fitnessProfile=$0;p.beginner=$0.experience == .beginner}))}
