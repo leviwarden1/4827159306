@@ -10,7 +10,7 @@ nothing here has run on a physical iPhone or Watch.
 | Type-check of iPhone, Watch and Live Activity sources | 0 errors, 0 warnings each | Xcode 26.6, iOS/watchOS 26.5 SDKs |
 | Six UI tests in the iPhone 17 simulator (iOS 26.5) | 6 pass, 0 failures, 757 s | run 47128751899, commit e2d3007, Apple silicon |
 | Eight UI tests, adding the accessibility audit and the inner-screen tour | 8 pass, 0 failures, 1,323 s | run 47135729501, commit e1310af, Apple silicon. Covers exercise swapping, personal bests, sample-plan labels, haptics and the privacy manifest. |
-| Routine import, accessibility fixes, inner-screen cleanups | see "Verified last" at the end of this file | |
+| Nine UI tests: adds routine import and discarding an accidental start; includes the device-code review fixes | 9 pass, 0 failures, 1,512 s | run 47176352129, commit 2fe4c72, Apple silicon. See "Verified last". |
 | Release build for devices, unsigned, with 13 package checks | archive succeeded, 13 of 13 | run 47168866303, commit 0b0c690, Apple silicon |
 
 UI tests added this round (`UITests/WalkthroughTests.swift`):
@@ -162,4 +162,24 @@ Reported and left for a device, because the right fix depends on behaviour that 
 - Moving saves off the main thread: see "Measured".
 
 ## Verified last
-_To be filled in from the run that builds the routine import, accessibility fixes and inner-screen cleanups._
+Run 47176352129, commit 2fe4c72, Apple silicon, Xcode 26.6, iPhone 17 simulator on iOS 26.5:
+- Type-check of iPhone, Watch and Live Activity sources: 0 errors, 0 warnings each. 548 portable assertions pass.
+- **Nine UI tests, 0 failures, 1,512 s.** This is the build with the device-code review fixes in it.
+- Routine import (test 9): the pasted text is read, the draft is saved from the editor, and the routine appears on
+  Train.
+- Discarding an accidental start (in test 4): an untouched workout offers "Discard workout"; afterwards no workout
+  is running and Progress shows no session.
+- Accessibility audit: 107 findings, down from 131. No tap-area findings remain. What is left is system secondary
+  text ("contrast nearly passed", 53), text measured under the translucent tab bar or on tinted cards ("contrast
+  failed", 44) and ten text-size notes on system toolbar buttons and the Today tiles.
+- Release build for devices of the same code: archive succeeded, 13 of 13 package checks (run 47171849226,
+  commit fb64ab4).
+
+The slower Intel Mac ran the commit before the review fixes (run 47153047085, commit 4c579d7): six of nine tests
+passed there, and the first three failed with "timed out while evaluating UI query" and "failed to terminate"
+in the first minutes of the run. The same three pass on Apple silicon; the cause on Intel was not established.
+That run's audit also reported 128 findings, the extra ones being text-size notes across whole screens of
+system-styled text, which the Apple-silicon run does not report.
+
+What this run cannot show: the review fixes change audio, the Watch link, the Live Activity and Health recording,
+none of which the simulator exercises. The run shows they compile and that nothing visible regressed.
