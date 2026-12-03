@@ -22,7 +22,8 @@ Nothing is stored in iCloud by Olympus. If iPhone backup is on, iOS includes the
 |---|---|---|
 | You tap "Find ingredient matches" for a recipe | The ingredient search text and, if you entered one, your own USDA API key | USDA FoodData Central (`api.nal.usda.gov`) |
 | You look up a barcode | The barcode number | Open Food Facts (`world.openfoodfacts.org`) |
-| You open a research source or video link | A normal web request, in Safari | The site you opened |
+| You open a research source | A normal web request, in Safari | The journal or agency site |
+| You tap "Technique & video search" | The exercise name, as a search | YouTube, in Safari or the YouTube app |
 
 Your profile, logs and health readings are never included in these requests. Replies from these services are treated
 as untrusted: size-limited, range-checked, and never used without your confirmation.
@@ -34,9 +35,12 @@ Olympus file, except the active-energy total saved with a workout. They are neve
 model. Readings are context, not medical measurements. You can turn it off in the app or in the Health app at any time.
 
 ## On-device AI
-Where the iPhone supports Apple Intelligence, plan building, recipe tidying and unrecognised chat wording use Apple's
-on-device model. No request leaves the device, and no health readings are given to the model. Without it, the same
-features work using built-in rules.
+Where the iPhone supports Apple Intelligence, these use Apple's on-device model: building a program, adjusting today,
+suggesting meals, tidying an imported recipe, tailoring a recipe, matching a research question to a reviewed topic, and
+classifying chat wording the app did not recognise. The request stays on the device. Apple Health readings are never
+given to the model. Things you typed yourself may be: your goals, schedule, equipment, sex and experience if you
+entered them, food preferences, and the recipe or question text. Without Apple Intelligence the same features work
+using built-in rules.
 
 ## Camera and photos
 The camera is used only to scan a barcode when you ask. A label or recipe photo you choose is read on the device and is
