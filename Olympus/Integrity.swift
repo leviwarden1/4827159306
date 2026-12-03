@@ -213,6 +213,25 @@ enum ProgressSeries {
     }
 }
 
+/// The heaviest completed set in each repetition range, for one exercise.
+enum PersonalBests {
+    struct Best: Equatable, Identifiable { let range: String; let weight: Double; let reps: Int; let date: Date; var id: String { range } }
+    static let ranges: [(name: String, reps: ClosedRange<Int>)] = [("1–5 reps", 1...5), ("6–10 reps", 6...10), ("11–15 reps", 11...15), ("16+ reps", 16...Limits.maxReps)]
+    /// Only sets recorded in the same load convention as the most recent session are compared, so "lbs / hand"
+    /// is never ranked against "total lbs". Sets excluded from progression (for example an adjusted easy day) still
+    /// count: they were really lifted. An exercise that has never been loaded has no bests by weight.
+    static func make(_ logs: [ExerciseLog], key: String) -> [Best] {
+        let own = logs.filter { $0.historyKey == key }
+        guard let convention = own.max(by: { $0.date < $1.date })?.unit ?? own.compactMap(\.unit).last ?? Optional("") else { return [] }
+        let comparable = own.filter { $0.unit == nil || $0.unit == convention || convention.isEmpty }
+        return ranges.compactMap { range in
+            let sets = comparable.flatMap { log in log.sets.filter { $0.done && $0.weight > 0 && range.reps.contains($0.reps) }.map { (set: $0, date: log.date) } }
+            guard let top = sets.max(by: { a, b in (a.set.weight, a.set.reps, b.date) < (b.set.weight, b.set.reps, a.date) }) else { return nil }
+            return Best(range: range.name, weight: top.set.weight, reps: top.set.reps, date: top.date)
+        }
+    }
+}
+
 /// A "Confirm set" tap arriving from the Watch.
 ///
 /// Messages can be delivered late or more than once (a reply is lost and the Watch asks again), so the

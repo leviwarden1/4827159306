@@ -318,6 +318,21 @@ func runIntegrityTests() throws {
         check(SessionCommit.finish(closed, at: nextMorning, energy: nil) == nil, "finishing twice is a no-op")
     }
 
+    section("personal bests") {
+        func log(_ day: Double, _ sets: [(Double, Int, Bool)], unit: String? = "lbs / hand", name: String = "Dumbbell bench press") -> ExerciseLog {
+            var l = ExerciseLog(exercise: name, date: Date(timeIntervalSince1970: day * 86_400), sets: sets.map { var s = LiftSet(weight: $0.0, reps: $0.1); s.done = $0.2; return s }); l.unit = unit; return l
+        }
+        let key = Exercise.nameKey("Dumbbell bench press")
+        let logs = [log(1, [(40, 8, true), (40, 7, true)]), log(2, [(45, 6, true), (45, 5, true), (60, 3, false)]), log(3, [(45, 6, true), (30, 15, true)]), log(4, [(300, 5, true)], name: "Leg press")]
+        let bests = PersonalBests.make(logs, key: key)
+        check(bests.map(\.range) == ["1–5 reps", "6–10 reps", "11–15 reps"], "one best per rep range that has a completed set")
+        check(bests[0].weight == 45 && bests[0].reps == 5 && bests[1].weight == 45 && bests[1].reps == 6 && bests[2].weight == 30, "the heaviest completed set wins; an unfinished set never counts")
+        check(bests[1].date == Date(timeIntervalSince1970: 2 * 86_400), "an equal later set does not replace the first time it was done")
+        check(PersonalBests.make(logs + [log(5, [(90, 8, true)], unit: "total lbs")], key: key).map(\.weight) == [90], "after a change of load convention only matching sets are compared")
+        check(PersonalBests.make(logs + [log(5, [(50, 8, true)], unit: nil)], key: key).contains { $0.weight == 50 }, "sets saved before units were recorded still count")
+        check(PersonalBests.make([log(1, [(0, 12, true)], name: "Push-up")], key: Exercise.nameKey("Push-up")).isEmpty && PersonalBests.make([], key: key).isEmpty, "bodyweight exercises and empty history have no bests by weight")
+    }
+
     section("watch commands") {
         let day = Plan.days.first { !$0.exercises.isEmpty }!
         let first = day.exercises[0], began = Date(timeIntervalSince1970: 5_000_000)
