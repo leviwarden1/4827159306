@@ -48,7 +48,7 @@ struct BuilderEntry:View {
         Panel {
             HStack { Image(systemName:"sparkles").font(.title2).foregroundStyle(accent);Spacer();Text(store.data.customPlan == nil ? "GET STARTED":"PERSONALIZED").font(.caption2.bold()).foregroundStyle(.secondary) }
             Text("Your goals. Your routine.").font(.title2.bold())
-            Text("Build a program around your equipment, gym access, schedule and goals.").foregroundStyle(.secondary)
+            Text(store.data.customPlan == nil ? "The sessions shown are a sample. Build yours around your equipment, schedule and goals. It takes about three minutes.":"Rebuild your program around your equipment, schedule and goals.").foregroundStyle(.secondary)
             if let plan=store.data.customPlan { Text(plan.origin).font(.caption).foregroundStyle(accent) }
             Primary(title:store.data.customPlan == nil ? "Build my program":"Customize my program",symbol:"slider.horizontal.3"){show=true}
             Button {showManual=true} label:{Label("Build or edit my own routine",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large)

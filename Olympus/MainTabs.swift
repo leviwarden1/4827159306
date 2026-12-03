@@ -61,7 +61,7 @@ struct Train: View {
             } else {
                 BuilderEntry()
             }
-            MenuCard(title: "This week") {
+            MenuCard(title: store.data.customPlan == nil ? "Sample week" : "This week") {
                 ForEach(Array(store.days.enumerated()), id: \.element.id) { index, day in
                     if index > 0 { MenuDivider() }
                     NavigationLink { DayDetail(day: day, player: $player) } label: { TrainDayRow(day: day, isToday: day.weekday == todayWeekday) }
