@@ -15,6 +15,9 @@ enum CoachRequest: Equatable {
     case easier
     case rest
     case focus(MuscleFocus)
+    /// Replace one of today’s exercises with another for the same muscle. The value is the exercise’s name in
+    /// today’s session, or empty when the person did not say which.
+    case swap(String)
     /// Put today back to the planned session.
     case restore
     case declined(CoachDecline)
@@ -34,10 +37,10 @@ enum CoachDecline: Equatable {
 }
 
 enum CoachParser {
-    static let help = "I can change today’s workout (shorter, easier, at home, or a rest day), give a muscle group more attention, or answer training questions from the reviewed research library."
+    static let help = "I can change today’s workout (shorter, easier, at home, a rest day, or swap an exercise), give a muscle group more attention, or answer training questions from the reviewed research library."
 
     /// Understand a typed request. Free text is untrusted: it can only ever select one of the fixed requests above.
-    static func parse(_ raw: String) -> CoachRequest {
+    static func parse(_ raw: String, exercises: [String] = []) -> CoachRequest {
         let text = normalise(raw)
         guard !text.isEmpty else { return .unknown }
         let words = Set(text.split(separator: " ").map(String.init))
@@ -59,6 +62,9 @@ enum CoachParser {
 
         if has("undo", "revert", "restore", "original", "back to my plan", "back to normal", "reset today", "planned session") { return .restore }
         if has("rest day", "day off", "skip today", "skip my workout", "skip the workout", "no workout today", "take today off", "recovery day", "rest today") { return .rest }
+        if has("swap", "replace", "instead of", "dont like", "cant do", "different exercise", "alternative", "switch out", "substitute", "something else") {
+            return .swap(exercise(named: words, in: exercises) ?? "")
+        }
         let minutes = statedMinutes(text)
         if has("at home", "home workout", "from home", "no gym", "skip the gym", "without the gym", "cant get to the gym", "gym is closed", "train home", "home today") {
             return .home(minutes.map(clamp))
@@ -76,6 +82,18 @@ enum CoachParser {
     }
 
     static func clamp(_ minutes: Int) -> Int { max(20, min(90, minutes)) }
+
+    /// The exercise in today’s session that the words most plainly refer to ("the push-ups" → "Push-up").
+    static func exercise(named words: Set<String>, in exercises: [String]) -> String? {
+        func stem(_ w: String) -> String { w.count > 3 && w.hasSuffix("s") ? String(w.dropLast()) : w }
+        let said = Set(words.map(stem))
+        let scored = exercises.map { name -> (name: String, hit: Int, share: Double) in
+            let parts = normalise(name).split(separator: " ").map { stem(String($0)) }
+            let hit = parts.filter(said.contains).count
+            return (name, hit, parts.isEmpty ? 0 : Double(hit) / Double(parts.count))
+        }
+        return scored.filter { $0.hit > 0 && $0.share >= 0.5 }.max { ($0.share, $0.hit) < ($1.share, $1.hit) }?.name
+    }
 
     static func normalise(_ raw: String) -> String {
         let lowered = String(raw.prefix(500)).lowercased().replacingOccurrences(of: "’", with: "").replacingOccurrences(of: "'", with: "")
@@ -194,6 +212,16 @@ enum CoachActions {
             guard today.minutes > 0 else { return .message("Today is already a rest day.") }
             let rest = DayPlan(weekday: today.weekday, name: "Recovery", location: "Home", symbol: "moon", minutes: 0, exercises: [], cardio: 0, note: "Optional comfortable walk.")
             return proposal("Rest day today", from: today, to: rest)
+        case .swap(let name):
+            guard !today.exercises.isEmpty else { return .message("There are no exercises in today’s session to swap.") }
+            guard let old = today.exercises.first(where: { $0.name == name }) else {
+                return .message("Which exercise? Today has: " + today.exercises.map(\.name).joined(separator: ", ") + ". For example, say “swap \(today.exercises[0].name)”.")
+            }
+            guard let preferences = data.trainingPreferences else { return .message("Build your program first, so I know what equipment you have.") }
+            let gear = today.location == "Gym" ? preferences.gym : preferences.home
+            let options = QuickPlan.alternatives(old, gear: gear, avoid: preferences.avoid, existing: Set(today.exercises.map(\.name)))
+            guard let new = options.first, let day = QuickPlan.replace(today, old: old, new: new) else { return .message("I don’t have another \(old.muscle.lowercased()) exercise that fits your equipment. You can add your own under Train.") }
+            return .proposal(CoachProposal(scope: .today, title: "Swap \(old.name)", changes: ["\(old.name) → \(new.name)", "Same muscle (\(old.muscle.lowercased())), same number of sets."], day: day))
         case .restore:
             guard today != planned else { return .message("Today is already your planned session.") }
             let lines = dayChanges(from: today, to: planned)

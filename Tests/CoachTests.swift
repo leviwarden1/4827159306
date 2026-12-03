@@ -90,6 +90,25 @@ func runCoachTests() {
         check(message(CoachActions.respond(.focus(.abs), data: none, today: today, planned: today)) != nil && message(CoachActions.respond(.home(nil), data: none, today: today, planned: today)) != nil, "without a program the coach explains instead of guessing")
         none.active = nil
 
+        // Swapping one exercise.
+        let names = today.exercises.map(\.name)
+        check(CoachParser.parse("swap the " + names[0].lowercased() + "s", exercises: names) == .swap(names[0]) && CoachParser.parse("I don't like " + names[1], exercises: names) == .swap(names[1]), "the exercise is recognised from how a person would say it")
+        check(CoachParser.parse("swap something", exercises: names) == .swap("") && CoachParser.parse("replace it") == .swap(""), "an unclear swap asks which exercise")
+        check(CoachParser.parse("swap squats, my knee hurts", exercises: names) == .declined(.medical), "pain still comes first")
+        check(message(respond(.swap("")))?.contains(names[0]) == true && message(respond(.swap("Not in today")))?.hasPrefix("Which exercise?") == true, "asking which exercise lists today's")
+        var roomy = data; roomy.trainingPreferences?.home = Set(Equipment.allCases); roomy.trainingPreferences?.gym = Set(Equipment.allCases)
+        let swappable = today.exercises.first { e in !QuickPlan.alternatives(e, gear: Set(Equipment.allCases), avoid: [], existing: Set(names)).isEmpty }
+        if let old = swappable, let swap = proposal(respond(.swap(old.name), roomy)), let day = swap.day {
+            let new = day.exercises.first { e in !names.contains(e.name) }
+            check(day.exercises.count == today.exercises.count && !day.exercises.contains { $0.name == old.name } && new?.muscle == old.muscle && new?.sets == old.sets, "a swap replaces one exercise with another for the same muscle and sets")
+            check(swap.changes.first == "\(old.name) → \(new?.name ?? "")" && day.minutes == today.minutes, "the preview names both exercises")
+            let needs = CustomPlanner.catalog.values.joined().first { $0.exercise.name == new?.name }?.required
+            check(needs != nil, "the replacement comes from the reviewed catalog")
+        } else { check(false, "an exercise with alternatives can be swapped") }
+        var bare = data; bare.trainingPreferences?.home = []; bare.trainingPreferences?.gym = []
+        let stuck = today.exercises.first { e in QuickPlan.alternatives(e, gear: [], avoid: [], existing: Set(names)).isEmpty }
+        if let stuck { check(message(respond(.swap(stuck.name), bare))?.contains("fits your equipment") == true, "no swap is invented when nothing fits the equipment") }
+
         // Answers and refusals.
         check({ if case .answer(let n) = respond(.research("protein")) { return n.id == "protein" && !n.limitation.isEmpty }; return false }(), "a research answer carries its limitation")
         check(message(respond(.research("made-up"))) == CoachParser.help && message(respond(.unknown)) == CoachParser.help && message(respond(.declined(.medical))) == CoachDecline.medical.message, "unknown topics and declined requests get a plain explanation")

@@ -134,7 +134,7 @@ struct CoachConversation: View {
         input = ""; busy = true; proposal = nil
         defer { busy = false }
         messages.append(.init(user: true, text: String(text.prefix(4000))))
-        var request = CoachParser.parse(text)
+        var request = CoachParser.parse(text, exercises: store.today.exercises.map(\.name))
         // Safety refusals above are final. AI is asked only about wording the parser did not recognise,
         // and can only pick one of the same fixed requests.
         if request == .unknown, AIPlanner.available { request = await classify() }
