@@ -47,7 +47,7 @@ func runCoachTests() {
         check(message(respond(.shorter(today.minutes))) != nil && message(respond(.shorter(30), day: rest)) != nil, "nothing is proposed when a shorter session would change nothing")
 
         let easier = proposal(respond(.easier))
-        check(easier?.day?.exercises.allSatisfy { e in today.exercises.contains { $0.key == e.key && e.sets == max(1, $0.sets - 1) } } == true && easier?.changes.contains { $0.contains("sets") } == true, "an easier session removes one set per exercise and says so")
+        check(easier?.day?.exercises.allSatisfy { e in today.exercises.contains { $0.key == e.key && e.sets == max(1, $0.sets - 1) } } == true && easier?.changes.contains { $0.contains(" set") } == true, "an easier session removes one set per exercise and says so")
         let off = proposal(respond(.rest))
         check(off?.day?.minutes == 0 && off?.changes.first?.hasPrefix("No workout today.") == true && message(respond(.rest, day: rest)) != nil, "a rest day is proposed once")
 

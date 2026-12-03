@@ -125,8 +125,10 @@ final class WalkthroughTests: XCTestCase {
 
         // Log the first planned meal in one tap.
         if openTab("Nutrition") {
-            let meal = app.buttons["Toggle meal logged"].firstMatch
-            if meal.waitForExistence(timeout: 4), reveal(meal) { meal.tap(); sleep(1); note("logged a meal"); passed.insert("meal"); snap("meal-logged") } else { note("no meal toggle found") }
+            // The tab may already be scrolled, so take whichever meal's toggle is on screen.
+            _ = app.buttons["Toggle meal logged"].firstMatch.waitForExistence(timeout: 4)
+            let toggles = app.buttons.matching(identifier: "Toggle meal logged").allElementsBoundByIndex
+            if let meal = toggles.first(where: { $0.isHittable }) ?? toggles.first(where: { reveal($0) }) { meal.tap(); sleep(1); note("logged a meal"); passed.insert("meal"); snap("meal-logged") } else { note("no meal toggle found") }
         }
 
         // Start a workout, complete two sets, finish and save.
@@ -321,7 +323,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(send("make today easier"), "a message could not be sent")
         snap("chat-proposal", tree: true)
         if app.buttons["Apply to today"].firstMatch.waitForExistence(timeout: 4) {
-            XCTAssertTrue(text(containing: "sets"), "the proposal should list what changes")
+            XCTAssertTrue(text(containing: " set"), "the proposal should list what changes")
             XCTAssertTrue(tap("Apply to today"), "the proposal could not be applied"); sleep(1)
             XCTAssertTrue(text(containing: "Done."), "applying should be confirmed")
             let undo = button(startingWith: "Undo")

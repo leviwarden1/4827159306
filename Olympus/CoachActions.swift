@@ -229,7 +229,7 @@ enum CoachActions {
         let added = new.exercises.filter { before[$0.key] == nil }.map(\.name)
         if !removed.isEmpty { lines.append("Leaves out: " + removed.joined(separator: ", ")) }
         if !added.isEmpty { lines.append("Adds: " + added.joined(separator: ", ")) }
-        for e in new.exercises { if let was = before[e.key], was.sets != e.sets { lines.append("\(e.name): \(was.sets) → \(e.sets) sets") } }
+        for e in new.exercises { if let was = before[e.key], was.sets != e.sets { lines.append("\(e.name): \(was.sets) → \(e.sets) \(e.sets == 1 ? "set" : "sets")") } }
         if old.cardio != new.cardio { lines.append("Cardio: \(old.cardio) → \(new.cardio) min") }
         // The same exercises in a different order: a priority is trained earlier, while fresh.
         let shared = new.exercises.filter { before[$0.key] != nil }, sharedBefore = old.exercises.filter { after[$0.key] != nil }
