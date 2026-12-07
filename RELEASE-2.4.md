@@ -44,6 +44,14 @@ See "Verified" at the end of this file for the run that built this version.
   with a session planned, at a chosen time. Local notifications only; permission is asked when a switch is turned
   on, never at launch. The sample week sends none.
 
+## Fixed
+- **Building a program could get stuck.** With on-device AI available, "Build my program" showed "Building…" and
+  disabled Close, Back and "Build without AI" until the model answered. In the simulator the first build of a fresh
+  install did not answer, leaving no way out. Now Close and Back always work, the secondary button becomes "Stop
+  waiting and build without AI", and after 25 seconds the checked planner builds the program by itself and says so.
+- Session notes say "Stop each set with 2–3 good reps left" instead of "reps in reserve" (newly built programs).
+- Meal cards stack their name and Log button at the largest text sizes.
+
 ## Tests
 - Portable suite: 604 assertions (192 from 2.0 + 412). New sections: grocery totals 13, effort in plain words 4,
   plain wording 9, workout summary 8, optional body weight 13, reminders 9. Every built-in ingredient line is
