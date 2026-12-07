@@ -5,7 +5,13 @@ came from reading the 2.3 simulator screenshots as a first-time user. Still **no
 has run on a physical iPhone or Watch.
 
 ## What is verified, and where
-See "Verified" at the end of this file for the run that built this version.
+| Check | Result | Where |
+|---|---|---|
+| Portable suite | 604 assertions pass (192 from 2.0 + 412) | Swift 6.2 on Linux, and on the cloud Mac before each build |
+| Nine UI tests in the iPhone 17 simulator (iOS 26.5) | 9 pass, 0 failures | run 47846138237, commit 2fe4449, Apple silicon |
+| Release build for devices, unsigned, 13 package checks | archive succeeded, 13 of 13 | run 47856521217, commit f06d1d9 |
+
+Details and limits are under "Verified" at the end of this file.
 
 ## Easier to understand
 - **Welcome.** A first launch opens on one screen that says what Olympus is, with one "Get started" button. No
@@ -70,4 +76,19 @@ See "Verified" at the end of this file for the run that built this version.
 - Workout reminders use one time for every training day. Per-day times can follow if wanted.
 
 ## Verified
-_To be filled in from the run that builds this version._
+Xcode 26.6, iPhone 17 simulator on iOS 26.5, Apple silicon unless stated.
+- **Run 47846138237, commit 2fe4449: nine UI tests, 0 failures, 1,807 s.** Type-check of iPhone, Watch and Live
+  Activity sources: 0 errors, 0 warnings each. 604 portable assertions pass on the cloud Mac as well.
+- What the tests saw: the welcome with one "Get started" button; a saved program; a meal logged with "Log" and
+  shown as logged with its options menu; a workout saved, its summary shown and closed with "Done"; six strength
+  plus six cardio sessions kept using the quick equipment answers; reminders as two switches; a body-weight reading
+  added and displayed; every row of "Change my plan" reachable.
+- Accessibility audit: 121 findings, none about tap-target size. It now also covers the welcome and reminders
+  screens, which is why the count is above 2.3's 107; the findings are the same three kinds as before.
+- Release build for devices: archive succeeded, 13 of 13 package checks, version 2.4 (14) (run 47856521217,
+  commit f06d1d9, Intel Mac).
+- Earlier runs of this version: 47829610643 (commit cc4cd10) passed 9 of 9; 47838195332 (commit 162186b) passed
+  8 of 9, the failure being the stuck build described under "Fixed".
+
+Not shown by these runs: in run 47846138237 the build did not hang, so "Stop waiting and build without AI" and
+the 25-second fallback were not exercised. They compile; their behaviour with a slow model is unconfirmed.
