@@ -124,6 +124,9 @@ enum StorageState: Equatable {
     func update(_ exercise:String,_ set:LiftSet) { guard let set = Limits.set(set), var active = data.active, let index = active.sets[exercise]?.firstIndex(where:{$0.id == set.id}) else { return }; active.sets[exercise]?[index] = set; active.lastActivity = Date(); data.active = active }
     func finish(energy:Double?=nil) { guard let completed=SessionCommit.finish(data,at:Date(),energy:energy) else{return}; data=completed; speak("Workout saved. Great work.") }
     func setRest(_ date:Date?){if data.active != nil{data.active?.restUntil=date}}
+    /// Add an optional body-weight reading. False when the number cannot be real; nothing is changed then.
+    @discardableResult func logWeight(_ value:Double,on date:Date=Date())->Bool{guard let next=BodyWeight.adding(value,kg:data.unitKG == true,on:date,to:data.bodyWeights ?? [],now:Date(),calendar:.current) else{return false};data.bodyWeights=next;return data.bodyWeights==next}
+    func removeWeight(_ id:UUID){guard data.bodyWeights?.contains(where:{$0.id==id}) == true else{return};data.bodyWeights?.removeAll{$0.id==id}}
     /// Drop a session with nothing recorded in it (started by accident). One with a completed set or logged cardio has to be saved instead.
     @discardableResult func discardActive()->Bool{guard let a=data.active,SessionCommit.untouched(a) else{return false};data.active=nil;return data.active==nil}
     func portion(_ meal:Meal,_ date:Date)->Double {data.mealPortions?[key(date)]?[meal.id] ?? 1}

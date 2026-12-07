@@ -339,4 +339,5 @@ runPlannerTests()
 runImportTests()
 try runPersistenceTests()
 try MainActor.assumeIsolated { try runStoreTests() }
+MainActor.assumeIsolated { runEverydayTests() }
 print("\(checksPassed) record-integrity and storage checks passed")

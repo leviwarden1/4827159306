@@ -2,7 +2,7 @@ import Foundation
 
 // 2.1 storage suite: the on-device file and the real Store, exercised against a temporary folder.
 
-private func temporaryFolder() -> URL {
+func temporaryFolder() -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent("olympus-tests-" + UUID().uuidString)
     try! FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url

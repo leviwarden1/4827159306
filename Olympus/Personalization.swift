@@ -9,13 +9,13 @@ enum PrimaryGoal: String, Codable, CaseIterable, Identifiable {
     var id:String { rawValue }
     var symbol:String { switch self { case .aesthetic: "figure.strengthtraining.traditional"; case .muscle: "dumbbell.fill"; case .strength: "bolt.fill"; case .hybrid: "figure.run"; case .endurance: "heart.fill"; case .general: "figure.mind.and.body"; case .recomposition: "arrow.triangle.2.circlepath" } }
     var detail:String { switch self {
-        case .aesthetic: "Build balanced, athletic proportions and a strong, developed core. Choose your own muscle priorities."
-        case .muscle: "Prioritize overall muscle development with progressive resistance training."
-        case .strength: "Improve lifting strength with compound movements and longer rests. Power training is not yet specialized."
-        case .hybrid: "Build muscle and cardiovascular fitness together."
-        case .endurance: "Improve sustainable pace, aerobic fitness and stamina."
-        case .general: "Build strength, movement confidence and heart health."
-        case .recomposition: "Develop muscle and sustainable fitness habits; no automatic calorie restriction."
+        case .aesthetic: "A balanced, athletic look with a strong core. You choose which muscles get extra attention."
+        case .muscle: "Build as much muscle as you can, with weights that go up gradually."
+        case .strength: "Get stronger at the main lifts, with heavier sets and longer rests."
+        case .hybrid: "Build muscle and stamina together."
+        case .endurance: "Go further and faster, with better stamina and heart fitness."
+        case .general: "Feel stronger, move well and look after your heart."
+        case .recomposition: "Build muscle and steady habits. Olympus never cuts your food automatically."
     } }
     var baseGoals:Set<FitnessGoal> { switch self {
         case .aesthetic: [.muscle,.core]; case .muscle: [.muscle]; case .strength: [.strength]; case .hybrid: [.muscle,.endurance,.strength]; case .endurance: [.endurance]; case .general: [.general,.endurance]; case .recomposition: [.muscle,.general]
@@ -284,7 +284,7 @@ enum CustomPlanner {
         }
         return result
     }
-    static func build(_ p:TrainingPreferences, selections:[String:String]=[:], origin:String="Evidence-informed equipment-aware planner") -> PlanResult {
+    static func build(_ p:TrainingPreferences, selections:[String:String]=[:], origin:String="Built for your goal and equipment") -> PlanResult {
         let slots=slots(p); let lifts=weekdays.filter{p.schedule[$0] == .gym || p.schedule[$0] == .home}; var warnings:[String]=[]
         let days=weekdays.map { d -> DayPlan in
             let type=p.schedule[d] ?? .rest

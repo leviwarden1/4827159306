@@ -38,12 +38,20 @@ struct ActiveSession: Codable {
 struct Meal: Identifiable, Codable, Hashable {
     var id: String { customID ?? name }; let name: String; let slot: String; let calories: Int; let protein: Int; let ingredients: [String]; let method: String; var customID: String? = nil; var nutrition:RecipeNutrients? = nil
 }
+/// One optional body-weight reading, stored in pounds whatever unit it was entered in.
+struct WeightEntry: Identifiable, Codable, Hashable { var id = UUID(); let date: Date; let pounds: Double }
+/// Notification choices. Everything is off until the person turns it on.
+struct ReminderSettings: Codable, Equatable { var restAlerts = false; var workoutReminders = false; var hour = 17; var minute = 30 }
 struct CheckIn: Codable { var sleep = 8.0; var energy = 3; var soreness = 2 }
 struct Profile: Codable { var calories = 2600; var protein = 120; var audio = true; var health = false; var beginner = true; var checkIn = CheckIn() }
 struct AppData: Codable {
     var logs: [ExerciseLog] = []; var sessions: [SessionLog] = []; var active: ActiveSession?; var meals: [String:Set<String>] = [:]; var grocery: Set<String> = []; var profile = Profile(); var swaps: [String:Int] = [:]; var trainingPreferences: TrainingPreferences?; var customPlan: PlanResult?; var supplementChecks: [String:Set<String>]?; var fitnessProfile: FitnessProfile?; var startingLoads: [String:Double]?; var savedRoutines:[SavedRoutine]?; var mealPortions:[String:[String:Double]]?; var extraFoods:[String:[ExtraFood]]?; var dayOverrides:[String:DayPlan]?; var unitKG:Bool?; var gymInventories:[GymInventory]?; var selectedGym:UUID?; var foodPreferences:FoodPreferences?; var mealPlans:[String:[String]]?; var savedFoods:[ExtraFood]?; var personalRecipes:[PersonalRecipe]?; var recipeSelections:[String:[String:Meal]]?; var checkInDate:Date?; var rememberCoach:Bool?; var coachMessages:[LocalCoachMessage]?
     /// Meals exactly as they were when logged, by day key then meal id. History never depends on the current catalog, plan or preferences.
     var mealSnapshots:[String:[String:Meal]]?
+    /// Optional body-weight log (2.4). Nil until the person adds a reading.
+    var bodyWeights:[WeightEntry]?
+    /// Notification choices (2.4). Nil means everything is off.
+    var reminders:ReminderSettings?
 }
 enum Progression {
     static func next(exercise: Exercise, previous: [LiftSet]?) -> Double {

@@ -145,6 +145,7 @@ enum BackupValidation {
         guard MealLog.validSnapshots(d.mealSnapshots ?? [:]), d.logs.allSatisfy({ ($0.unit?.count ?? 0) <= 60 && ($0.key.map { !$0.isEmpty && $0.count <= 400 } ?? true) }) else {throw Failure.invalid}
         // Session summaries are totalled on the Progress tab; bound them so a crafted file cannot overflow.
         guard d.sessions.allSatisfy({ (0...Limits.maxSessionSeconds).contains($0.duration) && (0...100_000).contains($0.completed) && (0...100_000).contains($0.total) && (0...100_000).contains($0.cardio) && ($0.activeCalories.map { $0.isFinite && (0...Limits.maxEnergy).contains($0) } ?? true) }), (0...100_000).contains(d.active?.cardio ?? 0) else {throw Failure.invalid}
+        guard BodyWeight.valid(d.bodyWeights ?? []), d.reminders.map(Reminders.valid) ?? true else {throw Failure.invalid}
         let sets=d.logs.flatMap(\.sets)+(d.active?.sets.values.flatMap{$0} ?? [])
         guard sets.allSatisfy({$0.weight.isFinite && (0...100000).contains($0.weight) && (0...600).contains($0.reps) && (0...5).contains($0.reserve)}),d.active?.snapshot.map(validDay) ?? true else{throw Failure.invalid}
     }
