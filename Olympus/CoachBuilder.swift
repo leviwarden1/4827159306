@@ -68,6 +68,10 @@ struct PlanBuilder:View {
     @State private var manualSchedule=false
     @State private var manualEditor=false
     @State private var editGenerated=false
+    /// The AI build that is still wanted. Cleared when it finishes, runs out of time or the person stops waiting,
+    /// so a slow or stuck on-device model can never trap anyone on this screen.
+    @State private var attempt:UUID?
+    static let aiPatience:Duration = .seconds(25)
     @State private var exactHome=false
     @State private var exactGym=false
     /// True on a first launch, where the welcome comes before the first question.
@@ -88,10 +92,10 @@ struct PlanBuilder:View {
             if step<4 {
                 Primary(title:"Continue",symbol:"arrow.right"){step+=1}.disabled(p.primaryGoal == nil || (step==2 && lifts+cardioDays==0) || (step==1 && !(p.fitnessProfile?.valid ?? true)))
             }
-            if step>0 { Button("Back"){step-=1;result=nil;error=nil}.frame(maxWidth:.infinity).disabled(loading) }
+            if step>0 { Button("Back"){attempt=nil;loading=false;step-=1;result=nil;error=nil}.frame(maxWidth:.infinity) }
             } }
         }.id(welcome ? -1:step).navigationTitle(welcome ? "":"Personalize").navigationBarTitleDisplayMode(.inline)
-        .toolbar{ToolbarItem(placement:.cancellationAction){Button("Close"){dismiss()}.disabled(loading)}}
+        .toolbar{ToolbarItem(placement:.cancellationAction){Button("Close"){attempt=nil;dismiss()}}}
         .sheet(isPresented:$editGenerated,onDismiss:{if store.data.customPlan?.manual == true {dismiss()}}){NavigationStack{ManualRoutineEditor(initial:result?.days, preferences:p)}}
         .sheet(isPresented:$manualEditor,onDismiss:{if store.data.customPlan?.manual == true {dismiss()}}){NavigationStack{ManualRoutineEditor()}}
         .onAppear{if !initialized{p=store.data.trainingPreferences ?? TrainingPreferences();p.fitnessProfile=p.fitnessProfile ?? store.data.fitnessProfile ?? FitnessProfile();if store.data.trainingPreferences == nil {p.goals=[];p.home=[];p.gym=[]};initialized=true}}
@@ -170,6 +174,23 @@ struct PlanBuilder:View {
         if p.schedule.values.contains(.gym) { equipmentPanel(title:"At the gym",selection:$p.gym) }
         Panel { DisclosureGroup("Exclude specific exercises",isExpanded:$showAvoid){Text("Exclude anything uncomfortable or unsuitable. This is not injury rehabilitation.").font(.caption).foregroundStyle(.secondary);ForEach(Array(Set(CustomPlanner.catalog.values.flatMap{$0.map{$0.exercise.name}})).sorted(),id:\.self){name in Toggle(name,isOn:Binding(get:{p.avoid.contains(name)},set:{v in if v{p.avoid.insert(name)}else{p.avoid.remove(name)}}))}} }
     } }
+    /// Ask the on-device model, but never wait on it for long: after `aiPatience`, or if it fails, the checked
+    /// planner builds the program instead. Whichever answers first wins; the other is ignored.
+    func buildWithAI(){
+        let token=UUID();attempt=token;loading=true;error=nil;let wanted=p
+        Task{
+            let built=try? await AIPlanner.generate(wanted)
+            guard attempt==token else{return}
+            attempt=nil;loading=false
+            if let built{result=built}else{result=CustomPlanner.build(wanted,origin:"Equipment-aware fallback");error="On-device AI could not finish, so Olympus built a checked plan instead."}
+        }
+        Task{
+            try? await Task.sleep(for:PlanBuilder.aiPatience)
+            guard attempt==token else{return}
+            attempt=nil;loading=false
+            result=CustomPlanner.build(wanted,origin:"Equipment-aware fallback");error="On-device AI was taking too long, so Olympus built a checked plan instead."
+        }
+    }
     func equipmentPanel(title:String,selection:Binding<Set<Equipment>>) -> some View { let gym=title=="At the gym";let chosen=EquipmentPreset.matching(selection.wrappedValue);return Panel {
         Text(title).font(.title2.bold())
         // Three quick answers; a gym is never assumed to be empty or fully equipped.
@@ -186,7 +207,7 @@ struct PlanBuilder:View {
         Text("Build your program.").font(.largeTitle.bold()).tracking(-0.7)
         Panel {Eyebrow(text:"Your main goal");Text(p.goalTitle).font(.title2.bold());if !p.selectedSports.isEmpty {Text(p.selectedSports.map{$0.sport.rawValue}.joined(separator:" · ")).font(.caption).foregroundStyle(accent)};Text("\(lifts) strength days · \(gymDays) gym · \(cardioDays) cardio · \(p.minutes) min per session").font(.subheadline).foregroundStyle(.secondary)}
         Panel { DisclosureGroup("Supplement guide (optional)") { Toggle("Show supplement guide",isOn:$p.supplements);if p.supplements { Toggle("I am 18 or older",isOn:$p.adultConfirmed);Toggle("Medical condition, medication, pregnancy, or unsure",isOn:$p.healthConcerns);Toggle("Poor sleep or stimulant sensitivity",isOn:$p.stimulantSensitive);Toggle("Often fall short on dietary protein",isOn:$p.dietaryProteinGap);Toggle("Long or very sweaty endurance sessions",isOn:$p.longSweatySessions);Text("Optional education, not prescriptions. No AI-generated supplement doses.").font(.caption).foregroundStyle(.secondary) } } }.disabled(loading)
-        Panel { Primary(title:loading ? "Building…":"Build my program",symbol:"sparkles"){guard AIPlanner.available else{result=CustomPlanner.build(p);error=nil;return};loading=true;error=nil;Task{do{result=try await AIPlanner.generate(p)}catch{result=CustomPlanner.build(p,origin:"Equipment-aware fallback");self.error="On-device AI could not finish, so Olympus built a validated plan instead."};loading=false}}.disabled(loading);if loading{ProgressView().frame(maxWidth:.infinity)};if AIPlanner.available{Button{result=CustomPlanner.build(p);error=nil}label:{Text("Build without AI").frame(maxWidth:.infinity,minHeight:44).contentShape(Rectangle())}.disabled(loading)};Text(AIPlanner.available ? "Uses Apple Intelligence on this iPhone to choose among safe options. Olympus checks every choice, and no health data leaves your iPhone. You review the week before it is saved.":"Built on this iPhone from your answers. You review the week before it is saved.").font(.caption).foregroundStyle(.secondary);if let error{Text(error).font(.caption).foregroundStyle(.secondary)} }
+        Panel { Primary(title:loading ? "Building…":"Build my program",symbol:"sparkles"){guard AIPlanner.available else{result=CustomPlanner.build(p);error=nil;return};buildWithAI()}.disabled(loading);if loading{ProgressView().frame(maxWidth:.infinity)};if AIPlanner.available{Button{attempt=nil;loading=false;result=CustomPlanner.build(p);error=nil}label:{Text(loading ? "Stop waiting and build without AI":"Build without AI").frame(maxWidth:.infinity,minHeight:44).contentShape(Rectangle())}};Text(AIPlanner.available ? "Uses Apple Intelligence on this iPhone to choose among safe options. Olympus checks every choice, and no health data leaves your iPhone. You review the week before it is saved.":"Built on this iPhone from your answers. You review the week before it is saved.").font(.caption).foregroundStyle(.secondary);if let error{Text(error).font(.caption).foregroundStyle(.secondary)} }
         if let result {
             Panel { Eyebrow(text:PlanLabel.plain(result.origin));Text("Your weekly preview").font(.title2.bold());NavigationLink("Research behind this plan"){ResearchLibrary(notes:Evidence.forPlan(result.days))};ForEach(result.days){d in DisclosureGroup{ForEach(d.exercises){e in VStack(alignment:.leading){Text(e.name);Text("\(e.target) · \(e.muscle)").font(.caption).foregroundStyle(.secondary)}};if d.cardio>0{Text("\(d.cardio) min cardio").font(.caption)};Text(d.note).font(.caption).foregroundStyle(.secondary)}label:{VStack(alignment:.leading){Text(Calendar.current.weekdaySymbols[d.weekday-1]).font(.caption).foregroundStyle(.secondary);Text("\(d.name) · \(d.location)").font(.headline)}}};ForEach(result.warnings,id:\.self){w in Label(w,systemImage:"info.circle").font(.caption).foregroundStyle(.secondary)} }
             Button {editGenerated=true} label:{Label("Edit this routine before saving",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large).disabled(loading || store.data.active != nil)

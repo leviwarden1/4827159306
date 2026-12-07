@@ -99,7 +99,12 @@ final class WalkthroughTests: XCTestCase {
         }
         snap("onboarding-build")
         // "Build without AI" is offered only where on-device AI exists; otherwise the main button builds locally.
-        if tap("Build without AI") || tap("Build my program") { sleep(2); snap("onboarding-preview", tree: true) }
+        if tap("Build without AI") || tap("Build my program") {
+            // If the main button went to on-device AI, the app falls back by itself after a short wait; a person can also stop waiting.
+            if !app.buttons["Use this program"].firstMatch.waitForExistence(timeout: 8) { note("AI build still running; stopping the wait"); tap("Stop waiting and build without AI") }
+            _ = app.buttons["Use this program"].firstMatch.waitForExistence(timeout: 40)
+            snap("onboarding-preview", tree: true)
+        }
         if save, tap("Use this program") { sleep(2); note("program saved from onboarding"); passed.insert("onboarding") }
     }
 
