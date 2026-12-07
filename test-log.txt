@@ -1,0 +1,250 @@
+    t =   286.32s     Synthesize event
+    t =   286.66s     Wait for com.example.olympusfitness to idle
+    t =   299.40s Waiting 30.0s for "Nutrition" NavigationBar to exist
+    t =   300.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Nutrition" NavigationBar`
+    t =   300.41s         Checking existence of `"Nutrition" NavigationBar`
+WALKTHROUGH: 1-first-run [ 303s] screen: 1-first-run-13-tab-nutrition
+    t =   303.37s Added attachment named '1-first-run-13-tab-nutrition'
+    t =   303.38s Waiting 3.0s for Button (First Match) to exist
+    t =   304.40s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   304.41s         Checking existence of `Button (First Match)`
+    t =   304.70s Find the Button (First Match)
+    t =   305.12s Swipe up Target Application 'com.example.olympusfitness'
+    t =   305.12s     Wait for com.example.olympusfitness to idle
+    t =   305.13s     Find the Target Application 'com.example.olympusfitness'
+    t =   305.33s     Check for interrupting elements affecting "Olympus" Application
+    t =   305.69s     Synthesize event
+    t =   306.16s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 309s] screen: 1-first-run-14-tab-nutrition-scrolled
+    t =   309.00s Added attachment named '1-first-run-14-tab-nutrition-scrolled'
+    t =   309.01s Waiting 5.0s for "Progress" Button to exist
+    t =   310.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Progress" Button`
+    t =   310.03s         Checking existence of `"Progress" Button`
+    t =   310.33s Find the "Progress" Button
+    t =   310.71s Tap "chart.xyaxis.line" Button
+    t =   310.71s     Wait for com.example.olympusfitness to idle
+    t =   310.72s     Find the "chart.xyaxis.line" Button
+    t =   311.16s     Check for interrupting elements affecting "chart.xyaxis.line" Button
+    t =   311.47s     Synthesize event
+    t =   311.90s     Wait for com.example.olympusfitness to idle
+    t =   314.76s Waiting 30.0s for "Progress" NavigationBar to exist
+    t =   315.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Progress" NavigationBar`
+    t =   315.77s         Checking existence of `"Progress" NavigationBar`
+WALKTHROUGH: 1-first-run [ 317s] screen: 1-first-run-15-tab-progress
+    t =   317.77s Added attachment named '1-first-run-15-tab-progress'
+    t =   317.78s Swipe up Target Application 'com.example.olympusfitness'
+    t =   317.78s     Wait for com.example.olympusfitness to idle
+    t =   317.79s     Find the Target Application 'com.example.olympusfitness'
+    t =   318.09s     Check for interrupting elements affecting "Olympus" Application
+    t =   318.30s     Synthesize event
+    t =   318.78s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 320s] screen: 1-first-run-16-tab-progress-scrolled
+    t =   320.22s Added attachment named '1-first-run-16-tab-progress-scrolled'
+    t =   320.23s Waiting 5.0s for "Coach" Button to exist
+    t =   321.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Coach" Button`
+    t =   321.25s         Checking existence of `"Coach" Button`
+    t =   321.41s Find the "Coach" Button
+    t =   321.67s Tap "person.crop.circle" Button
+    t =   321.67s     Wait for com.example.olympusfitness to idle
+    t =   321.68s     Find the "person.crop.circle" Button
+    t =   321.86s     Check for interrupting elements affecting "person.crop.circle" Button
+    t =   322.04s     Synthesize event
+    t =   322.39s     Wait for com.example.olympusfitness to idle
+    t =   325.85s Waiting 30.0s for "Coach" NavigationBar to exist
+    t =   326.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Coach" NavigationBar`
+    t =   326.85s         Checking existence of `"Coach" NavigationBar`
+WALKTHROUGH: 1-first-run [ 328s] screen: 1-first-run-17-tab-coach
+    t =   328.62s Added attachment named '1-first-run-17-tab-coach'
+    t =   328.62s Requesting snapshot of accessibility hierarchy for app with pid 14317
+    t =   330.63s Requesting snapshot of accessibility hierarchy for app with pid 14317
+    t =   330.92s Waiting 3.0s for Button (First Match) to exist
+    t =   331.94s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   331.94s         Checking existence of `Button (First Match)`
+    t =   332.42s Find the Button (First Match)
+    t =   333.10s Swipe up Target Application 'com.example.olympusfitness'
+    t =   333.10s     Wait for com.example.olympusfitness to idle
+    t =   333.12s     Find the Target Application 'com.example.olympusfitness'
+    t =   333.31s     Check for interrupting elements affecting "Olympus" Application
+    t =   333.45s     Synthesize event
+    t =   333.97s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 335s] screen: 1-first-run-18-tab-coach-scrolled
+    t =   335.22s Added attachment named '1-first-run-18-tab-coach-scrolled'
+    t =   335.23s Waiting 5.0s for "Nutrition" Button to exist
+    t =   336.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Nutrition" Button`
+    t =   336.25s         Checking existence of `"Nutrition" Button`
+    t =   336.49s Find the "Nutrition" Button
+    t =   336.82s Tap "fork.knife" Button
+    t =   336.82s     Wait for com.example.olympusfitness to idle
+    t =   336.83s     Find the "fork.knife" Button
+    t =   337.14s     Check for interrupting elements affecting "fork.knife" Button
+    t =   337.40s     Synthesize event
+    t =   337.84s     Wait for com.example.olympusfitness to idle
+    t =   339.79s Waiting 30.0s for "Nutrition" NavigationBar to exist
+    t =   340.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Nutrition" NavigationBar`
+    t =   340.81s         Checking existence of `"Nutrition" NavigationBar`
+    t =   342.15s Waiting 4.0s for Button (First Match) to exist
+    t =   343.18s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   343.18s         Checking existence of `Button (First Match)`
+    t =   343.84s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "Log "'
+    t =   344.10s Find the Button (Element at index 0)
+    t =   344.48s Find the Button (Element at index 1)
+    t =   345.00s Find the Button (Element at index 2)
+    t =   345.54s Tap "Log Greek yogurt & granola" Button
+    t =   345.54s     Wait for com.example.olympusfitness to idle
+    t =   345.55s     Find the "Log Greek yogurt & granola" Button
+    t =   345.99s     Check for interrupting elements affecting "Log Greek yogurt & granola" Button
+    t =   346.25s     Synthesize event
+    t =   346.61s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 348s] logged a meal
+WALKTHROUGH: 1-first-run [ 348s] screen: 1-first-run-19-meal-logged
+    t =   348.27s Added attachment named '1-first-run-19-meal-logged'
+    t =   348.28s Waiting 3.0s for Button (First Match) to exist
+    t =   349.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   349.29s         Checking existence of `Button (First Match)`
+    t =   349.66s Checking existence of `Button (First Match)`
+    t =   350.08s Waiting 5.0s for "Today" Button to exist
+    t =   351.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Today" Button`
+    t =   351.12s         Checking existence of `"Today" Button`
+    t =   351.63s Find the "Today" Button
+    t =   352.26s Tap "sun.max" Button
+    t =   352.26s     Wait for com.example.olympusfitness to idle
+    t =   352.27s     Find the "sun.max" Button
+    t =   352.59s     Check for interrupting elements affecting "sun.max" Button
+    t =   352.88s     Synthesize event
+    t =   353.27s     Wait for com.example.olympusfitness to idle
+    t =   410.10s Waiting 30.0s for "Today" NavigationBar to exist
+    t =   411.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Today" NavigationBar`
+    t =   411.12s         Checking existence of `"Today" NavigationBar`
+    t =   412.57s Waiting 2.0s for "Start session" Button to exist
+    t =   413.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Start session" Button`
+    t =   413.59s         Checking existence of `"Start session" Button`
+    t =   414.05s Checking existence of `"Start session" Button`
+    t =   414.47s Find the "Start session" Button
+    t =   415.01s Checking existence of `"Start session" Button`
+    t =   415.49s Find the "Start session" Button
+    t =   415.96s Find the "Start session" Button
+    t =   416.33s Tap "Start session" Button
+    t =   416.33s     Wait for com.example.olympusfitness to idle
+    t =   416.34s     Find the "Start session" Button
+    t =   416.74s     Check for interrupting elements affecting "Start session" Button
+    t =   417.07s     Synthesize event
+    t =   417.45s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 464s] workout started
+WALKTHROUGH: 1-first-run [ 464s] screen: 1-first-run-20-workout-player
+    t =   470.25s Added attachment named '1-first-run-20-workout-player'
+    t =   470.25s Waiting 4.0s for "Complete set" Button to exist
+    t =   471.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Complete set" Button`
+    t =   471.32s         Checking existence of `"Complete set" Button`
+    t =   472.70s Checking existence of `"Complete set" Button`
+    t =   475.22s Find the "Complete set" Button
+    t =   476.94s Checking existence of `"Complete set" Button`
+    t =   478.81s Find the "Complete set" Button
+    t =   480.27s Find the "Complete set" Button
+    t =   481.28s Tap "Complete set" Button
+    t =   481.29s     Wait for com.example.olympusfitness to idle
+    t =   481.30s     Find the "Complete set" Button
+    t =   482.49s     Check for interrupting elements affecting "Complete set" Button
+    t =   482.94s     Synthesize event
+    t =   483.38s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 485s] completed set 1
+WALKTHROUGH: 1-first-run [ 485s] screen: 1-first-run-21-workout-set-1-done
+    t =   485.75s Added attachment named '1-first-run-21-workout-set-1-done'
+    t =   485.76s Waiting 2.0s for "Skip rest" Button to exist
+    t =   486.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Skip rest" Button`
+    t =   486.77s         Checking existence of `"Skip rest" Button`
+    t =   487.76s     Checking existence of `"Skip rest" Button`
+    t =   488.52s Find the "Skip rest" Button
+    t =   489.17s Tap "Skip rest" Button
+    t =   489.17s     Wait for com.example.olympusfitness to idle
+    t =   489.18s     Find the "Skip rest" Button
+    t =   489.78s     Check for interrupting elements affecting "Skip rest" Button
+    t =   490.22s     Synthesize event
+    t =   490.60s     Wait for com.example.olympusfitness to idle
+    t =   492.01s Waiting 4.0s for "Complete set" Button to exist
+    t =   493.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Complete set" Button`
+    t =   493.02s         Checking existence of `"Complete set" Button`
+    t =   493.67s Checking existence of `"Complete set" Button`
+    t =   494.51s Find the "Complete set" Button
+    t =   495.40s Checking existence of `"Complete set" Button`
+    t =   496.07s Find the "Complete set" Button
+    t =   497.03s Find the "Complete set" Button
+    t =   497.66s Tap "Complete set" Button
+    t =   497.66s     Wait for com.example.olympusfitness to idle
+    t =   497.67s     Find the "Complete set" Button
+    t =   498.28s     Check for interrupting elements affecting "Complete set" Button
+    t =   498.73s     Synthesize event
+    t =   499.15s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 501s] completed set 2
+WALKTHROUGH: 1-first-run [ 501s] screen: 1-first-run-22-workout-set-2-done
+    t =   501.07s Added attachment named '1-first-run-22-workout-set-2-done'
+    t =   501.07s Waiting 2.0s for "Skip rest" Button to exist
+    t =   502.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Skip rest" Button`
+    t =   502.10s         Checking existence of `"Skip rest" Button`
+    t =   502.61s Find the "Skip rest" Button
+    t =   503.68s Tap "Skip rest" Button
+    t =   503.68s     Wait for com.example.olympusfitness to idle
+    t =   503.69s     Find the "Skip rest" Button
+    t =   504.87s     Check for interrupting elements affecting "Skip rest" Button
+    t =   505.25s     Synthesize event
+    t =   505.70s     Wait for com.example.olympusfitness to idle
+    t =   506.99s Waiting 4.0s for "Finish & save" Button to exist
+    t =   508.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Finish & save" Button`
+    t =   508.00s         Checking existence of `"Finish & save" Button`
+    t =   508.71s Checking existence of `"Finish & save" Button`
+    t =   509.46s Find the "Finish & save" Button
+    t =   510.61s Swipe up Target Application 'com.example.olympusfitness'
+    t =   510.62s     Wait for com.example.olympusfitness to idle
+    t =   510.63s     Find the Target Application 'com.example.olympusfitness'
+    t =   511.06s     Check for interrupting elements affecting "Olympus" Application
+    t =   511.49s     Synthesize event
+    t =   511.95s     Wait for com.example.olympusfitness to idle
+    t =   513.27s Checking existence of `"Finish & save" Button`
+    t =   515.39s Find the "Finish & save" Button
+    t =   516.28s Checking existence of `"Finish & save" Button`
+    t =   516.91s Find the "Finish & save" Button
+    t =   517.40s Find the "Finish & save" Button
+    t =   518.04s Tap "Finish & save" Button
+    t =   518.04s     Wait for com.example.olympusfitness to idle
+    t =   518.05s     Find the "Finish & save" Button
+    t =   518.62s     Check for interrupting elements affecting "Finish & save" Button
+    t =   519.02s     Synthesize event
+    t =   519.38s     Wait for com.example.olympusfitness to idle
+WALKTHROUGH: 1-first-run [ 524s] screen: 1-first-run-23-workout-finish-dialog
+/Users/runner/work/4827159306/4827159306/UITests/WalkthroughTests.swift:38: error: -[OlympusUITests.WalkthroughTests test1FirstRun] : Failed to get screenshot: Timed out while requesting screenshot.
+    t =   556.20s Tear Down
+    t =   556.20s     Setting appearance mode to Light
+/Users/runner/work/4827159306/4827159306/UITests/WalkthroughTests.swift:17: error: -[OlympusUITests.WalkthroughTests test1FirstRun] : Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout from AXUIElementCopyMultipleAttributeValues for 1102
+Test Case '-[OlympusUITests.WalkthroughTests test1FirstRun]' failed (624.059 seconds).
+Test Case '-[OlympusUITests.WalkthroughTests test2DarkModeLargeText]' started.
+    t =     0.00s Start Test at 2026-12-07 15:14:41.068
+    t =     0.08s Set Up
+    t =     0.08s     Setting appearance mode to Dark
+/Users/runner/work/4827159306/4827159306/UITests/WalkthroughTests.swift:207: error: -[OlympusUITests.WalkthroughTests test2DarkModeLargeText] : Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout from AXUIElementCopyMultipleAttributeValues for 1102
+    t =    62.12s Tear Down
+    t =    62.13s             Setting appearance mode to Light
+/Users/runner/work/4827159306/4827159306/UITests/WalkthroughTests.swift:17: error: -[OlympusUITests.WalkthroughTests test2DarkModeLargeText] : Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout from AXUIElementCopyMultipleAttributeValues for 1102
+Test Case '-[OlympusUITests.WalkthroughTests test2DarkModeLargeText]' failed (124.278 seconds).
+Test Case '-[OlympusUITests.WalkthroughTests test3SixStrengthSixCardio]' started.
+    t =     0.00s Start Test at 2026-12-07 15:16:45.347
+    t =     0.04s Set Up
+    t =     0.04s             Open com.example.olympusfitness
+    t =     0.04s                 Launch com.example.olympusfitness
+    t =     0.04s                     Terminate com.example.olympusfitness:14317
+2026-12-07 15:16:46.439 xcodebuild[11823:42186] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+Test Case '-[OlympusUITests.WalkthroughTests test3SixStrengthSixCardio]' exceeded execution time allowance of 25 minutes. The test may have hung; check Xcode's test report for additional diagnostics. If the test requires additional time, use -[XCTestCase executionTimeAllowance] or one of xcodebuild's command-line overrides.
+/Users/runner/work/4827159306/4827159306/UITests/WalkthroughTests.swift:49: error: -[OlympusUITests.WalkthroughTests test3SixStrengthSixCardio] : Failed to get launch progress for <XCUIApplicationImpl: 0x600001749bc0 com.example.olympusfitness at /Users/runner/work/4827159306/4827159306/build/Build/Products/Debug-iphonesimulator/Olympus.app>: No failure details provided
+    t =  1501.85s Tear Down
+    t =  1501.86s                         Setting appearance mode to Light
+/Users/runner/work/4827159306/4827159306/UITests/WalkthroughTests.swift:17: error: -[OlympusUITests.WalkthroughTests test3SixStrengthSixCardio] : Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout from AXUIElementCopyMultipleAttributeValues for 1102
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/4827159306/4827159306/walkthrough.xcresult
+    environment =     {
+    stdout = "/dev/ttys001";
+} (error = Error Domain=com.apple.CoreSimulator.SimError Code=405 "Invalid device state" UserInfo={SimCallingSelector=launchApplicationWithID:options:pid:error:, NSLocalizedDescription=Invalid device state, NSUnderlyingError=0x60000bd76760 {Error Domain=NSMachErrorDomain Code=-308 "(ipc/mig) server died"}})
+2026-12-07 15:43:45.821 xcodebuild[11823:42186] [MT] IDELaunchReport: 9dfcec91dcb512c0:9dfcec91dcb512c0: Finished with error: Invalid device state
+    SimCallingSelector = "launchApplicationWithID:options:pid:error:";
+The operation couldn’t be completed. (Mach error -308 - (ipc/mig) server died)
+    "operation_errorCode" = 405;
+    "operation_errorDomain" = "com.apple.CoreSimulator.SimError";
+    "operation_errorWorker" = IDELaunchiPhoneSimulatorLauncher;
+    "operation_error_reportable" = 1;
+    "param_testing_launchedForTesting" = 1;

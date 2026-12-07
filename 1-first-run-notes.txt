@@ -1,0 +1,30 @@
+[  44s] screen: 1-first-run-01-first-launch
+[  57s] onboarding shown on first launch
+[  64s] chose a primary goal
+[  67s] screen: 1-first-run-02-onboarding-1
+[  86s] screen: 1-first-run-03-onboarding-2
+[ 106s] screen: 1-first-run-04-onboarding-3
+[ 128s] screen: 1-first-run-05-onboarding-4
+[ 141s] screen: 1-first-run-06-onboarding-build
+[ 155s] screen: 1-first-run-07-onboarding-preview
+[ 254s] program saved from onboarding
+[ 254s] screen: 1-first-run-08-after-onboarding
+[ 261s] screen: 1-first-run-09-tab-today
+[ 266s] screen: 1-first-run-10-tab-today-scrolled
+[ 277s] screen: 1-first-run-11-tab-train
+[ 284s] screen: 1-first-run-12-tab-train-scrolled
+[ 303s] screen: 1-first-run-13-tab-nutrition
+[ 309s] screen: 1-first-run-14-tab-nutrition-scrolled
+[ 317s] screen: 1-first-run-15-tab-progress
+[ 320s] screen: 1-first-run-16-tab-progress-scrolled
+[ 328s] screen: 1-first-run-17-tab-coach
+[ 335s] screen: 1-first-run-18-tab-coach-scrolled
+[ 348s] logged a meal
+[ 348s] screen: 1-first-run-19-meal-logged
+[ 464s] workout started
+[ 464s] screen: 1-first-run-20-workout-player
+[ 485s] completed set 1
+[ 485s] screen: 1-first-run-21-workout-set-1-done
+[ 501s] completed set 2
+[ 501s] screen: 1-first-run-22-workout-set-2-done
+[ 524s] screen: 1-first-run-23-workout-finish-dialog
