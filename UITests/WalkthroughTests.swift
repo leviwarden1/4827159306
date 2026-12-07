@@ -229,10 +229,10 @@ final class WalkthroughTests: XCTestCase {
         snap("schedule", tree: true)
         tap("Continue"); sleep(1)          // step 3 → 4
         // Quick answers first: dumbbells at home, a full gym at the gym. The exact list stays one tap away.
-        for answer in ["Dumbbells", "Full gym"] {
-            let choice = button(startingWith: answer)
-            if choice.waitForExistence(timeout: 3), reveal(choice) { choice.tap() } else { note("missing equipment answer: \(answer)"); XCTFail("equipment answer '\(answer)' not reachable") }
-        }
+        // "Dumbbells" in the first card (home), "Full gym" in the last (the gym).
+        let dumbbells = button(startingWith: "Dumbbells")
+        if dumbbells.waitForExistence(timeout: 3), reveal(dumbbells) { dumbbells.tap() } else { XCTFail("equipment answer 'Dumbbells' not reachable") }
+        if let fullGym = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Full gym")).allElementsBoundByIndex.last, fullGym.exists, reveal(fullGym) { fullGym.tap() } else { XCTFail("equipment answer 'Full gym' not reachable") }
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Choose exactly", "Chosen exactly")).firstMatch.exists, "the full equipment list should stay available")
         snap("equipment", tree: true)
         finishOnboarding(save: true)

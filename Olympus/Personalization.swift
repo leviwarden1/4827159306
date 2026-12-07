@@ -305,7 +305,7 @@ enum CustomPlanner {
             let i=lifts.firstIndex(of:d) ?? 0
             let name=lifts.count>=4 ? (i%2==0 ? "Upper body":"Lower body") : "Full body"
             let cardio=cardioMinutes(p,day:d)
-            return DayPlan(weekday:d,name:name+" \(i+1)"+(cardio>0 ? " + cardio":""),location:type == .gym ? "Gym":"Home",symbol:"dumbbell.fill",minutes:p.minutes,exercises:exercises,cardio:cardio,note:"Warm up and test each load. Keep 2–3 good reps in reserve. \(cardio>0 ? "Finish with \(cardio) min of conversational \(mode), or separate the sessions if preferred.":"")")
+            return DayPlan(weekday:d,name:name+" \(i+1)"+(cardio>0 ? " + cardio":""),location:type == .gym ? "Gym":"Home",symbol:"dumbbell.fill",minutes:p.minutes,exercises:exercises,cardio:cardio,note:"Warm up and test each load. Stop each set with 2–3 good reps left. \(cardio>0 ? "Finish with \(cardio) min of conversational \(mode), or separate the sessions if preferred.":"")")
         }
         if lifts.isEmpty { warnings.append("No lifting days selected. Add resistance training days if muscle or strength is a goal.") }
         if lifts.count==1 { warnings.append("One lifting day is a useful start; two or more may improve full-body training coverage.") }

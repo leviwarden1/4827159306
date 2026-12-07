@@ -71,6 +71,7 @@ struct WorkoutSummaryView: View {
 /// One planned meal: its name, a clear Log button, and everything else (portions, swap) under "…".
 struct MealCard: View {
     @EnvironmentObject var store: Store
+    @Environment(\.dynamicTypeSize) private var textSize
     let meal: Meal
     let date: Date
     private var logged: Bool { store.data.meals[store.key(date), default: []].contains(meal.id) }
@@ -96,7 +97,9 @@ struct MealCard: View {
             if !logged, let notice = RecipeRules.exclusionNotice(for: meal, prefs: store.data.foodPreferences ?? FoodPreferences()) {
                 Label(notice, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
             }
-            HStack(alignment: .center, spacing: 12) {
+            // Side by side normally; stacked at the largest text sizes so neither the name nor the button is squeezed.
+            let row = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            row {
                 NavigationLink { MealDetail(meal: meal) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(meal.name).font(.headline).foregroundStyle(.primary).multilineTextAlignment(.leading)

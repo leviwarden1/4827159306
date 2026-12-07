@@ -12,7 +12,7 @@ enum QuickPlan {
     }
     static func easier(_ day:DayPlan) -> DayPlan {
         guard day.minutes>0 else{return day};let list=day.exercises.map{e in Exercise(name:e.name,muscle:e.muscle,sets:max(1,e.sets-1),low:e.low,high:e.high,weight:e.weight,increment:e.increment,unit:e.unit,rest:e.rest,cues:e.cues,uid:e.uid)}
-        return DayPlan(weekday:day.weekday,name:day.name+" · Easy",location:day.location,symbol:day.symbol,minutes:day.minutes,exercises:list,cardio:day.cardio/2,note:"Keep 3–4 reps in reserve; reduce load as needed. Stop for pain or unusual symptoms.")
+        return DayPlan(weekday:day.weekday,name:day.name+" · Easy",location:day.location,symbol:day.symbol,minutes:day.minutes,exercises:list,cardio:day.cardio/2,note:"Stop each set with 3–4 reps left; reduce the load as needed. Stop for pain or unusual symptoms.")
     }
     static func alternatives(_ e:Exercise,gear:Set<Equipment>,avoid:Set<String>,existing:Set<String>)->[Exercise] {
         let groups=CustomPlanner.catalog.keys.sorted().compactMap{CustomPlanner.catalog[$0]}.filter{$0.contains(where:{$0.exercise.name==e.name || $0.exercise.muscle==e.muscle})}

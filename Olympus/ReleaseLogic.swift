@@ -168,6 +168,6 @@ enum SportSupport {
             let e=candidate.exercise;used.insert(e.name);exercises.append(Exercise(name:e.name,muscle:e.muscle,sets:2,low:e.low,high:e.high,weight:e.weight,increment:e.increment,unit:e.unit,rest:max(90,e.rest),cues:e.cues));if exercises.count==4{break}
         }
         guard !exercises.isEmpty else{return nil}
-        return DayPlan(weekday:weekday,name:sport.sport.rawValue+" · Support · Easy",location:location,symbol:"sportscourt",minutes:30,exercises:exercises,cardio:0,note:"Supplemental strength only. Keep 3–4 good reps in reserve; coordinate with practice and competition. "+sport.conditioning)
+        return DayPlan(weekday:weekday,name:sport.sport.rawValue+" · Support · Easy",location:location,symbol:"sportscourt",minutes:30,exercises:exercises,cardio:0,note:"Supplemental strength only. Stop each set with 3–4 good reps left; coordinate with practice and competition. "+sport.conditioning)
     }
 }
