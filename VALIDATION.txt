@@ -2,12 +2,14 @@ Olympus — validation record. Two separate things are checked; neither replaces
 
 1. Portable suite (Swift 6.2, Linux x86_64; also run on the cloud Mac before each build)
 192 assertions carried over from 2.0: all pass
-356 record-integrity and storage assertions: all pass
+412 record-integrity and storage assertions: all pass
   day key 15, dietary filter 39, meal planning 14, meal log snapshots 15, meal log migration 10,
   meal swap 9, snapshot validation 6, exercise history 7, exercise identity 21, progress series 3,
   abandoned session 8, watch commands 11, coach requests 20, coach proposals 33, planner sweeps 4, routine import 14, personal bests 6, local file 17, store lifecycle 15, store safety 15,
   store recovery 11, manual routine and recipe bounds 7, personal recipes and exclusions 20,
-  logged foods and barcode replies 15, recipe ingredient amounts 11, watch confirmation through the store 3
+  logged foods and barcode replies 15, recipe ingredient amounts 11, watch confirmation through the store 3,
+  discarding an accidental start 7, grocery totals 13, effort in plain words 4, plain wording 9, workout summary 8,
+  optional body weight 13, reminders 9
 
 2. Cloud build (.github/workflows/ios.yml, GitHub-hosted macOS 26, Xcode 26)
 iPhone, Watch and Live Activity sources are type-checked against the Apple SDKs, the XcodeGen project

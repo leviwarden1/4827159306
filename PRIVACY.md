@@ -11,7 +11,7 @@ for the App Store privacy answers and a published policy; it is not legal advice
 ## What is stored, and where
 | What | Where | Protection |
 |---|---|---|
-| Workouts, sets, meals, recipes, plans, preferences, check-ins, optional body details, optional chat history | One file in the app's private storage on this iPhone (`Application Support/Olympus/local.json`), plus one safety copy | Encrypted by iOS until the first unlock after a restart (owner decision, so a set confirmed on the Watch can be saved while the phone is locked) |
+| Workouts, sets, meals, recipes, plans, preferences, check-ins, optional body details, optional body-weight readings, reminder choices, optional chat history | One file in the app's private storage on this iPhone (`Application Support/Olympus/local.json`), plus one safety copy | Encrypted by iOS until the first unlock after a restart (owner decision, so a set confirmed on the Watch can be saved while the phone is locked) |
 | Damaged files that could not be loaded | Same folder, kept so they can be exported or sent for recovery | Same |
 | Backups you export | Wherever you choose to save them | Not encrypted by Olympus. They contain everything above. |
 
@@ -33,6 +33,11 @@ Off until you turn it on under Coach. With your permission Olympus reads heart r
 HRV, VO₂ max and sleep to show context, and writes workouts you record. Health readings are shown, not stored in the
 Olympus file, except the active-energy total saved with a workout. They are never sent to any service or to a language
 model. Readings are context, not medical measurements. You can turn it off in the app or in the Health app at any time.
+
+## Reminders
+Off until you turn one on under Coach. A reminder is a notification created on this iPhone by iOS: when your rest
+ends, or at the time you choose on days with a session planned. It contains the name of the session or the next
+exercise. Nothing is sent to a server, and there are no marketing notifications.
 
 ## On-device AI
 Where the iPhone supports Apple Intelligence, these use Apple's on-device model: building a program, adjusting today,

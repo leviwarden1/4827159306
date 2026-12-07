@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '2.3'
-    CURRENT_PROJECT_VERSION: '13'
+    MARKETING_VERSION: '2.4'
+    CURRENT_PROJECT_VERSION: '14'
     CODE_SIGN_STYLE: Automatic
     # Placeholder. The owner's real identifier is passed in by the TestFlight workflow (see TESTFLIGHT.md);
     # the Watch app and Live Activity extension derive theirs from it.
