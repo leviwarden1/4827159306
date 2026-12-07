@@ -82,6 +82,12 @@ final class WalkthroughTests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch.exists
     }
 
+    /// A fresh install opens on the welcome; "Get started" leads to the first question.
+    @discardableResult private func startSetup() -> Bool {
+        if app.buttons["Get started"].firstMatch.waitForExistence(timeout: 6) { passed.insert("welcome"); tap("Get started"); sleep(1) }
+        return app.navigationBars["Personalize"].waitForExistence(timeout: 5)
+    }
+
     /// Tap Continue through the remaining onboarding steps, then build without AI.
     private func finishOnboarding(save: Bool) {
         for step in 1...8 {
@@ -104,7 +110,8 @@ final class WalkthroughTests: XCTestCase {
     func test1FirstRun() {
         launch("1-first-run", fresh: true)
         snap("first-launch")
-        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown on a fresh install"); return }
+        guard startSetup() else { XCTFail("onboarding was not shown on a fresh install"); return }
+        XCTAssertTrue(passed.contains("welcome"), "a fresh install should open on the welcome, with one Get started button")
         note("onboarding shown on first launch")
         let goal = button(startingWith: "Aesthetic physique")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap(); note("chose a primary goal") } else { note("goal option not found") }
@@ -113,7 +120,7 @@ final class WalkthroughTests: XCTestCase {
 
         // Simplicity: what each tab is for must be on screen when it opens, before any scrolling.
         let firstThing: [String: (kind: String, label: String)] = [
-            "Train": ("button", "Monday,"), "Nutrition": ("button", "Toggle meal logged"), "Coach": ("button", "Daily check-in")]
+            "Train": ("button", "Monday,"), "Nutrition": ("button", "Log "), "Coach": ("button", "Daily check-in")]
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) {
             snap("tab-\(name.lowercased())", tree: name == "Train" || name == "Coach")
             if let want = firstThing[name] {
@@ -126,9 +133,12 @@ final class WalkthroughTests: XCTestCase {
         // Log the first planned meal in one tap.
         if openTab("Nutrition") {
             // The tab may already be scrolled, so take whichever meal's toggle is on screen.
-            _ = app.buttons["Toggle meal logged"].firstMatch.waitForExistence(timeout: 4)
-            let toggles = app.buttons.matching(identifier: "Toggle meal logged").allElementsBoundByIndex
+            let logButtons = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log "))
+            _ = logButtons.firstMatch.waitForExistence(timeout: 4)
+            let toggles = logButtons.allElementsBoundByIndex
             if let meal = toggles.first(where: { $0.isHittable }) ?? toggles.first(where: { reveal($0) }) { meal.tap(); sleep(1); note("logged a meal"); passed.insert("meal"); snap("meal-logged") } else { note("no meal toggle found") }
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Unlog ")).firstMatch.waitForExistence(timeout: 3), "a logged meal should say so and offer to undo")
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Options for ")).firstMatch.exists, "portions and swap should stay reachable from each meal")
         }
 
         // Start a workout, complete two sets, finish and save.
@@ -155,7 +165,14 @@ final class WalkthroughTests: XCTestCase {
                 }
                 if tap("Finish & save") {
                     sleep(1); snap("workout-finish-dialog")
-                    if tap("Save completed sets") { sleep(2); savedWorkout = true; note("workout saved") }
+                    if tap("Save completed sets") {
+                        sleep(2); savedWorkout = true; note("workout saved")
+                        // The summary appears once, names what was saved, and closes with one tap.
+                        XCTAssertTrue(app.staticTexts["Workout saved"].waitForExistence(timeout: 4), "a summary should follow Finish & save")
+                        snap("workout-summary")
+                        XCTAssertTrue(tap("Done"), "the summary should close with Done")
+                        sleep(1)
+                    }
                 }
                 snap("after-workout")
             }
@@ -166,7 +183,7 @@ final class WalkthroughTests: XCTestCase {
         app.terminate()
         launch("1-first-run", fresh: false)
         snap("relaunch")
-        if app.navigationBars["Personalize"].exists { note("onboarding reappeared after relaunch") } else { note("no onboarding after relaunch"); passed.insert("relaunch") }
+        if app.navigationBars["Personalize"].exists || app.buttons["Get started"].exists { note("onboarding reappeared after relaunch") } else { note("no onboarding after relaunch"); passed.insert("relaunch") }
         if openTab("Progress") {
             snap("progress-after-relaunch")
             if savedWorkout, !app.staticTexts["Log your first workout to start a real progress chart."].exists { note("saved workout present after relaunch"); passed.insert("workout") } else { note("saved workout missing after relaunch") }
@@ -184,7 +201,7 @@ final class WalkthroughTests: XCTestCase {
     func test2DarkModeLargeText() {
         XCUIDevice.shared.appearance = .dark
         launch("2-dark-large", fresh: false, extra: ["-olympus-dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
-        if app.navigationBars["Personalize"].exists { note("onboarding shown (no saved program from test1)"); tap("Close") }
+        if app.navigationBars["Personalize"].exists || app.buttons["Get started"].exists { note("onboarding shown (no saved program from test1)"); tap("Close") }
         var reached = 0
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) {
             reached += 1
@@ -197,13 +214,13 @@ final class WalkthroughTests: XCTestCase {
     /// An advanced schedule: six strength and six cardio sessions with gym access. Nothing requested may be dropped.
     func test3SixStrengthSixCardio() {
         launch("3-six-six", fresh: true)
-        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        guard startSetup() else { XCTFail("onboarding was not shown after reset"); return }
         let goal = button(startingWith: "Hybrid athlete")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() } else { note("goal option not found") }
         tap("Continue"); sleep(1)          // step 1 → 2
         snap("about-you", tree: true)
         tap("Continue"); sleep(1)          // step 2 → 3
-        for (control, taps) in [("Increase Strength workouts", 4), ("Increase Gym visits", 3), ("Increase Cardio sessions", 6)] {
+        for (control, taps) in [("Increase Strength workouts", 4), ("Increase Gym workouts", 3), ("Increase Cardio sessions", 6)] {
             let plus = app.buttons[control].firstMatch
             guard plus.waitForExistence(timeout: 3), reveal(plus) else { note("missing control: \(control)"); XCTFail("\(control) could not be reached"); continue }
             for _ in 0..<taps where plus.isEnabled { plus.tap() }
@@ -211,10 +228,12 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(tap("With lifting"), "cardio could not be placed on lifting days")
         snap("schedule", tree: true)
         tap("Continue"); sleep(1)          // step 3 → 4
-        for gear in ["Dumbbells", "Bench"] {
-            let toggle = app.switches[gear].firstMatch
-            if toggle.waitForExistence(timeout: 3), reveal(toggle) { toggle.tap() } else { note("missing equipment switch: \(gear)") }
+        // Quick answers first: dumbbells at home, a full gym at the gym. The exact list stays one tap away.
+        for answer in ["Dumbbells", "Full gym"] {
+            let choice = button(startingWith: answer)
+            if choice.waitForExistence(timeout: 3), reveal(choice) { choice.tap() } else { note("missing equipment answer: \(answer)"); XCTFail("equipment answer '\(answer)' not reachable") }
         }
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Choose exactly", "Chosen exactly")).firstMatch.exists, "the full equipment list should stay available")
         snap("equipment", tree: true)
         finishOnboarding(save: true)
         XCTAssertTrue(passed.contains("onboarding"), "a six-plus-six program could not be built and saved")
@@ -240,7 +259,7 @@ final class WalkthroughTests: XCTestCase {
     /// Changing your mind: go back a step, leave onboarding without a program, and open the manual routine builder.
     func test4BackCloseAndManualRoutine() {
         launch("4-manual", fresh: true)
-        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        guard startSetup() else { XCTFail("onboarding was not shown after reset"); return }
         let goal = button(startingWith: "General health")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
         tap("Continue"); sleep(1)
@@ -283,7 +302,7 @@ final class WalkthroughTests: XCTestCase {
     /// Settings live one level down from Coach, each on its own short page, and still work.
     func test5CoachMenu() {
         launch("5-coach", fresh: true)
-        if app.navigationBars["Personalize"].waitForExistence(timeout: 5) { tap("Close"); sleep(1) }
+        if app.buttons["Get started"].firstMatch.waitForExistence(timeout: 6) { tap("Close"); sleep(1) }
         XCTAssertTrue(openTab("Coach"), "Coach tab not reachable")
         snap("coach")
         func open(_ row: String) -> Bool {
@@ -308,19 +327,32 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(app.buttons["Export my data"].firstMatch.exists, "export must stay available"); back()
         XCTAssertTrue(open("Storage & privacy"), "storage row missing"); snap("storage", tree: true)
         XCTAssertTrue(app.buttons["Delete all my data"].firstMatch.exists, "delete must stay available"); back()
+        XCTAssertTrue(open("Reminders"), "Reminders row missing"); snap("reminders")
+        XCTAssertTrue(app.switches["Tell me when rest is over"].firstMatch.exists && app.switches["Remind me on training days"].firstMatch.exists, "reminders should be two plain switches, both optional"); back()
         snap("coach-end")
+
+        // Optional body weight: add one reading and see it, with nothing asked for beforehand.
+        XCTAssertTrue(openTab("Progress"), "Progress not reachable")
+        XCTAssertTrue(tap("Add a reading"), "the optional body-weight log should offer to add a reading")
+        let field = app.textFields["Weight in lb"].firstMatch
+        if field.waitForExistence(timeout: 3) {
+            field.tap(); field.typeText("165")
+            XCTAssertTrue(tap("Save"), "the reading could not be saved"); sleep(1)
+            XCTAssertTrue(app.staticTexts["165 lb"].firstMatch.waitForExistence(timeout: 3), "the saved reading should be shown")
+            snap("body-weight")
+        } else { XCTFail("the weight field did not appear") }
     }
 
     /// The coach: ask in plain words, see what would change, approve it, undo it. Unsafe requests are declined.
     func test6CoachChat() {
         launch("6-chat", fresh: true)
-        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        guard startSetup() else { XCTFail("onboarding was not shown after reset"); return }
         let goal = button(startingWith: "Maximum muscle growth")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
         finishOnboarding(save: true)
         XCTAssertTrue(passed.contains("onboarding"), "a program is needed before chatting")
         XCTAssertTrue(openTab("Coach"), "Coach tab not reachable")
-        let chat = button(startingWith: "Chat with Olympus")
+        let chat = button(startingWith: "Ask Olympus")
         XCTAssertTrue(chat.waitForExistence(timeout: 4), "chat row missing"); chat.tap(); sleep(1)
         snap("chat-empty", tree: true)
 
@@ -377,14 +409,15 @@ final class WalkthroughTests: XCTestCase {
             } catch { found.append("\(screen): audit could not run: \(error.localizedDescription)") }
         }
         launch("7-audit", fresh: true)
-        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        if app.buttons["Get started"].firstMatch.waitForExistence(timeout: 6) { audit("Welcome") }
+        guard startSetup() else { XCTFail("onboarding was not shown after reset"); return }
         audit("onboarding step 1")
         let goal = button(startingWith: "Aesthetic physique")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
         finishOnboarding(save: true)
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) { audit(name) }
         if openTab("Coach") {
-            for row in ["Chat with Olympus", "Daily check-in", "Apple Health", "Storage & privacy"] {
+            for row in ["Ask Olympus", "Daily check-in", "Reminders", "Apple Health", "Storage & privacy"] {
                 let link = button(startingWith: row)
                 if link.waitForExistence(timeout: 3), reveal(link) { link.tap(); sleep(1); audit("Coach › " + row); let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap(); sleep(1) } }
             }
@@ -406,7 +439,7 @@ final class WalkthroughTests: XCTestCase {
     /// Paste a routine you already follow, review what was read, save it, and find it on Train.
     func test9RoutineImport() {
         launch("9-import", fresh: true)
-        if app.navigationBars["Personalize"].waitForExistence(timeout: 5) { tap("Close"); sleep(1) }
+        if app.buttons["Get started"].firstMatch.waitForExistence(timeout: 6) { tap("Close"); sleep(1) }
         XCTAssertTrue(openTab("Today"), "Today not reachable")
         XCTAssertTrue(tap("Build or edit my own routine"), "the routine builder was not reachable from Today"); sleep(1)
         let paste = button(startingWith: "Paste a routine")
@@ -436,7 +469,7 @@ final class WalkthroughTests: XCTestCase {
     /// A tour of the screens one level down, for visual review. Every one must be reachable in a tap or two.
     func test8InnerScreens() {
         launch("8-inner", fresh: true)
-        guard app.navigationBars["Personalize"].waitForExistence(timeout: 5) else { XCTFail("onboarding was not shown after reset"); return }
+        guard startSetup() else { XCTFail("onboarding was not shown after reset"); return }
         let goal = button(startingWith: "Hybrid athlete")
         if goal.waitForExistence(timeout: 4), reveal(goal) { goal.tap() }
         finishOnboarding(save: true)
@@ -456,12 +489,31 @@ final class WalkthroughTests: XCTestCase {
         visit("Nutrition", "Scan or log food", "log-food")
         visit("Nutrition", "Weekly grocery list", "groceries", sheet: true)
         visit("Train", "Explore workouts", "explore", sheet: true)
-        visit("Train", "Build or edit my own routine", "manual-routine", sheet: true)
-        visit("Train", "Saved routines", "saved-routines")
-        visit("Train", "Gym equipment", "gym-equipment")
+        visit("Train", "Change my plan", "change-plan")
+        // One level further down: each way of changing the plan opens from that page.
+        func viaPlan(_ row: String, _ name: String, sheet: Bool = false) {
+            guard openTab("Train") else { return }
+            app.swipeDown()
+            let plan = button(startingWith: "Change my plan")
+            guard plan.waitForExistence(timeout: 3), reveal(plan) else { XCTFail("Change my plan not reachable"); return }
+            plan.tap(); sleep(1)
+            let link = button(startingWith: row)
+            guard link.waitForExistence(timeout: 3), reveal(link) else { XCTFail("Change my plan: '\(row)' not reachable"); return }
+            link.tap(); sleep(2); snap(name); app.swipeUp(); snap(name + "-more")
+            if sheet {
+                let close = app.buttons.matching(NSPredicate(format: "label IN %@", ["Close", "Cancel", "Done"])).firstMatch
+                if close.waitForExistence(timeout: 2) { close.tap() } else { app.swipeDown(velocity: .fast) }
+                sleep(1)
+            } else { let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap(); sleep(1) } }
+            let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap(); sleep(1) }
+        }
+        viaPlan("Edit exercises and days myself", "manual-routine", sheet: true)
+        viaPlan("Saved routines", "saved-routines")
+        viaPlan("Gym equipment", "gym-equipment")
         visit("Train", "Sports conditioning", "sports")
         visit("Coach", "Profile & program", "profile")
-        visit("Coach", "Browse studies", "studies")
+        visit("Coach", "Research library", "studies")
+        visit("Coach", "Reminders", "reminders")
         // The workout screen below the fold.
         if openTab("Train") {
             app.swipeDown(); app.swipeDown()   // earlier visits left the tab scrolled to its menu

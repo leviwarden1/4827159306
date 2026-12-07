@@ -47,8 +47,6 @@ struct Train: View {
     @EnvironmentObject var store: Store
     @Binding var player: Bool
     @State private var explore = false
-    @State private var customize = false
-    @State private var manual = false
     private var todayWeekday: Int { Calendar.current.component(.weekday, from: Date()) }
 
     var body: some View {
@@ -56,7 +54,7 @@ struct Train: View {
             if let plan = store.data.customPlan {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.data.trainingPreferences?.goalTitle ?? "My program").font(.title2.bold())
-                    Text(plan.origin).font(.caption).foregroundStyle(.secondary)
+                    Text(PlanLabel.plain(plan.origin)).font(.caption).foregroundStyle(.secondary)
                 }
             } else {
                 BuilderEntry()
@@ -70,24 +68,14 @@ struct Train: View {
             }
             MenuCard(title: "More") {
                 Button { explore = true } label: { MenuRow(title: "Explore workouts", detail: "A one-off session. Your plan stays as it is.", symbol: "magnifyingglass") }.buttonStyle(.plain)
-                if store.data.customPlan != nil {
-                    MenuDivider()
-                    Button { customize = true } label: { MenuRow(title: "Customize my program", symbol: "slider.horizontal.3") }.buttonStyle(.plain)
-                    MenuDivider()
-                    Button { manual = true } label: { MenuRow(title: "Build or edit my own routine", symbol: "square.and.pencil") }.buttonStyle(.plain)
-                }
                 MenuDivider()
-                NavigationLink { RoutineLibrary() } label: { MenuRow(title: "Saved routines & reschedule", symbol: "bookmark") }.buttonStyle(.plain)
-                MenuDivider()
-                NavigationLink { GymProfilesPage() } label: { MenuRow(title: "Gym equipment", symbol: "building.2") }.buttonStyle(.plain)
+                NavigationLink { ChangePlanPage() } label: { MenuRow(title: "Change my plan", detail: "Rebuild it, edit it yourself, or set your equipment", symbol: "slider.horizontal.3") }.buttonStyle(.plain)
                 MenuDivider()
                 NavigationLink { SportSupportPage(player: $player) } label: { MenuRow(title: "Sports conditioning", symbol: "sportscourt") }.buttonStyle(.plain)
             }
         }
         .navigationTitle("Train")
         .sheet(isPresented: $explore, onDismiss: { if store.data.active?.adHoc == true { player = true } }) { NavigationStack { WorkoutDiscoveryPage() } }
-        .sheet(isPresented: $customize) { NavigationStack { PlanBuilder() } }
-        .sheet(isPresented: $manual) { NavigationStack { ManualRoutineEditor() } }
     }
 }
 
@@ -122,11 +110,9 @@ struct Coach: View {
     var body: some View {
         Page {
             MenuCard(title: "Ask") {
-                NavigationLink { CoachConversation() } label: { MenuRow(title: "Chat with Olympus", symbol: "bubble.left.and.bubble.right") }.buttonStyle(.plain)
+                NavigationLink { CoachConversation() } label: { MenuRow(title: "Ask Olympus", detail: "Change today’s plan or ask a training question", symbol: "bubble.left.and.bubble.right") }.buttonStyle(.plain)
                 MenuDivider()
-                NavigationLink { ResearchCoach() } label: { MenuRow(title: "Ask the research coach", detail: "Answers from a reviewed library", symbol: "sparkles") }.buttonStyle(.plain)
-                MenuDivider()
-                NavigationLink { ResearchLibrary(notes: Evidence.library) } label: { MenuRow(title: "Browse studies", symbol: "books.vertical") }.buttonStyle(.plain)
+                NavigationLink { ResearchLibrary(notes: Evidence.library) } label: { MenuRow(title: "Research library", detail: "The studies behind the advice", symbol: "books.vertical") }.buttonStyle(.plain)
             }
             MenuCard(title: "Today") {
                 NavigationLink { CheckInPage() } label: { MenuRow(title: "Daily check-in", detail: checkedInToday ? "Saved today" : "Sleep, energy and soreness", symbol: "heart.text.square") }.buttonStyle(.plain)
@@ -138,6 +124,8 @@ struct Coach: View {
                 NavigationLink { ProfileProgramPage() } label: { MenuRow(title: "Profile & program", symbol: "person.crop.circle") }.buttonStyle(.plain)
                 MenuDivider()
                 NavigationLink { TrainingPreferencesPage() } label: { MenuRow(title: "Training preferences", symbol: "dumbbell") }.buttonStyle(.plain)
+                MenuDivider()
+                NavigationLink { RemindersPage() } label: { MenuRow(title: "Reminders", detail: (store.data.reminders?.restAlerts == true || store.data.reminders?.workoutReminders == true) ? "On" : "Off", symbol: "bell") }.buttonStyle(.plain)
                 MenuDivider()
                 NavigationLink { NutritionTargetsPage() } label: { MenuRow(title: "Nutrition targets", detail: "\(store.data.profile.calories) kcal · \(store.data.profile.protein) g protein", symbol: "fork.knife") }.buttonStyle(.plain)
             }
@@ -178,20 +166,14 @@ struct CheckInPage: View {
 
 struct ProfileProgramPage: View {
     @EnvironmentObject var store: Store
-    @State private var customize = false
-    @State private var manual = false
     var body: some View {
         Page {
             MenuCard(title: "Program") {
-                Button { customize = true } label: { MenuRow(title: store.data.customPlan == nil ? "Build my program" : "Customize my program", detail: store.data.customPlan?.origin, symbol: "slider.horizontal.3") }.buttonStyle(.plain)
-                MenuDivider()
-                Button { manual = true } label: { MenuRow(title: "Build or edit my own routine", symbol: "square.and.pencil") }.buttonStyle(.plain)
+                NavigationLink { ChangePlanPage() } label: { MenuRow(title: "Change my plan", detail: store.data.customPlan.map { PlanLabel.plain($0.origin) }, symbol: "slider.horizontal.3") }.buttonStyle(.plain)
             }
             StoredFitnessProfilePanel()
         }
         .navigationTitle("Profile & program").navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $customize) { NavigationStack { PlanBuilder() } }
-        .sheet(isPresented: $manual) { NavigationStack { ManualRoutineEditor() } }
     }
 }
 

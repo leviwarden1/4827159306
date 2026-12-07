@@ -49,7 +49,7 @@ struct BuilderEntry:View {
             HStack { Image(systemName:"sparkles").font(.title2).foregroundStyle(accent);Spacer();Text(store.data.customPlan == nil ? "GET STARTED":"PERSONALIZED").font(.caption2.bold()).foregroundStyle(.secondary) }
             Text("Your goals. Your routine.").font(.title2.bold())
             Text(store.data.customPlan == nil ? "The sessions shown are a sample. Build yours around your equipment, schedule and goals. It takes about three minutes.":"Rebuild your program around your equipment, schedule and goals.").foregroundStyle(.secondary)
-            if let plan=store.data.customPlan { Text(plan.origin).font(.caption).foregroundStyle(accent) }
+            if let plan=store.data.customPlan { Text(PlanLabel.plain(plan.origin)).font(.caption).foregroundStyle(accent) }
             Primary(title:store.data.customPlan == nil ? "Build my program":"Customize my program",symbol:"slider.horizontal.3"){show=true}
             Button {showManual=true} label:{Label("Build or edit my own routine",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large)
         }.sheet(isPresented:$show){NavigationStack{PlanBuilder()}}.sheet(isPresented:$showManual){NavigationStack{ManualRoutineEditor()}}
@@ -68,10 +68,16 @@ struct PlanBuilder:View {
     @State private var manualSchedule=false
     @State private var manualEditor=false
     @State private var editGenerated=false
+    @State private var exactHome=false
+    @State private var exactGym=false
+    /// True on a first launch, where the welcome comes before the first question.
+    @State private var welcome=false
+    init(welcome:Bool=false){_welcome=State(initialValue:welcome)}
     var lifts:Int { p.schedule.values.filter{$0 == .home || $0 == .gym}.count }
     var gymDays:Int { p.schedule.values.filter{$0 == .gym}.count }
     var body:some View {
         Page {
+            if welcome { WelcomeView{welcome=false} } else { Group {
             Eyebrow(text:"Step \(step+1) of 5")
             ProgressView(value:Double(step+1),total:5).tint(accent).accessibilityHidden(true)
             if step==0 { primary; Button {manualEditor=true} label:{Label("I already have a routine",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large) }
@@ -83,7 +89,8 @@ struct PlanBuilder:View {
                 Primary(title:"Continue",symbol:"arrow.right"){step+=1}.disabled(p.primaryGoal == nil || (step==2 && lifts+cardioDays==0) || (step==1 && !(p.fitnessProfile?.valid ?? true)))
             }
             if step>0 { Button("Back"){step-=1;result=nil;error=nil}.frame(maxWidth:.infinity).disabled(loading) }
-        }.id(step).navigationTitle("Personalize").navigationBarTitleDisplayMode(.inline)
+            } }
+        }.id(welcome ? -1:step).navigationTitle(welcome ? "":"Personalize").navigationBarTitleDisplayMode(.inline)
         .toolbar{ToolbarItem(placement:.cancellationAction){Button("Close"){dismiss()}.disabled(loading)}}
         .sheet(isPresented:$editGenerated,onDismiss:{if store.data.customPlan?.manual == true {dismiss()}}){NavigationStack{ManualRoutineEditor(initial:result?.days, preferences:p)}}
         .sheet(isPresented:$manualEditor,onDismiss:{if store.data.customPlan?.manual == true {dismiss()}}){NavigationStack{ManualRoutineEditor()}}
@@ -133,19 +140,18 @@ struct PlanBuilder:View {
         Panel {
             counter("Strength workouts","Lifting sessions per week",lifts,6){setSchedule(l:$0,c:cardioDays,g:min(gymDays,$0))}
             Divider()
-            counter("Gym visits","Of your strength workouts",gymDays,lifts){setSchedule(l:lifts,c:cardioDays,g:$0)}
+            counter("Gym workouts","How many of the strength workouts are at a gym",gymDays,lifts){setSchedule(l:lifts,c:cardioDays,g:$0)}
             Divider()
-            counter("Cardio sessions","May be on lifting or separate days",cardioDays,6){setSchedule(l:lifts,c:$0,g:gymDays)}
+            counter("Cardio sessions","Can share a day with strength",cardioDays,6){setSchedule(l:lifts,c:$0,g:gymDays)}
         }
         if cardioDays>0 { Panel {
             Text("When should cardio happen?").font(.headline)
             ForEach([CardioPlacement.automatic,.together,.separate],id:\.self){mode in
-                Button{setSchedule(l:lifts,c:cardioDays,g:gymDays,mode:mode)}label:{HStack{Text(mode.rawValue).foregroundStyle(.primary);Spacer();Image(systemName:placement==mode ? "checkmark.circle.fill":"circle").foregroundStyle(accent)}.frame(minHeight:44).contentShape(Rectangle())}.buttonStyle(.plain).accessibilityAddTraits(placement==mode ? .isSelected:[])
+                Button{setSchedule(l:lifts,c:cardioDays,g:gymDays,mode:mode)}label:{HStack{Text(mode == .automatic ? "Let Olympus decide":mode.rawValue).foregroundStyle(.primary);Spacer();Image(systemName:placement==mode ? "checkmark.circle.fill":"circle").foregroundStyle(accent)}.frame(minHeight:44).contentShape(Rectangle())}.buttonStyle(.plain).accessibilityAddTraits(placement==mode ? .isSelected:[])
             }
-            Text("AI can choose among safe schedule options. If separate days are limited, cardio shares a lifting day to preserve recovery. Combined sessions reserve time for cardio.").font(.caption).foregroundStyle(.secondary)
+            Text("If there are not enough free days, cardio shares a strength day so you keep a rest day.").font(.caption).foregroundStyle(.secondary)
         } }
-        HStack { Metric(name:"Home lifts",value:"\(lifts-gymDays)",symbol:"house.fill");Metric(name:"Gym lifts",value:"\(gymDays)",symbol:"building.2") }
-        Panel { Text("Your proposed week").font(.headline);Text(placement == .automatic ? "A starting schedule. AI may rearrange cardio when you generate your program." : "Cardio can share a lifting day. Editing exact days locks your choices.").font(.caption).foregroundStyle(.secondary)
+        Panel { Text("Your proposed week").font(.headline);Text(placement == .automatic ? "A starting week. Olympus may move cardio when it builds your program." : "Cardio can share a strength day. Choosing exact days keeps them as you set them.").font(.caption).foregroundStyle(.secondary)
             ForEach(CustomPlanner.weekdays,id:\.self){d in
                 HStack{Text(Calendar.current.weekdaySymbols[d-1]);Spacer();Text((p.schedule[d] ?? .rest).rawValue+(p.liftingWeekdays.contains(d) && p.cardioWeekdays.contains(d) ? " + cardio":"")).font(.subheadline).foregroundStyle(.secondary)};if d != 1{Divider()}
             }
@@ -159,14 +165,22 @@ struct PlanBuilder:View {
     } }
     var equipment:some View { VStack(alignment:.leading,spacing:16) {
         Text("What can you train with?").font(.largeTitle.bold()).tracking(-0.7)
-        Text("Only select equipment that is actually available. Leave home equipment empty for bodyweight-only workouts.").foregroundStyle(.secondary)
+        Text("Choose what you really have. You can change this at any time.").foregroundStyle(.secondary)
         if p.schedule.values.contains(.home) || p.schedule.values.contains(.cardio) || (cardioDays>0 && placement == .automatic && lifts<6) { equipmentPanel(title:"At home",selection:$p.home) }
         if p.schedule.values.contains(.gym) { equipmentPanel(title:"At the gym",selection:$p.gym) }
         Panel { DisclosureGroup("Exclude specific exercises",isExpanded:$showAvoid){Text("Exclude anything uncomfortable or unsuitable. This is not injury rehabilitation.").font(.caption).foregroundStyle(.secondary);ForEach(Array(Set(CustomPlanner.catalog.values.flatMap{$0.map{$0.exercise.name}})).sorted(),id:\.self){name in Toggle(name,isOn:Binding(get:{p.avoid.contains(name)},set:{v in if v{p.avoid.insert(name)}else{p.avoid.remove(name)}}))}} }
     } }
-    func equipmentPanel(title:String,selection:Binding<Set<Equipment>>) -> some View { Panel {
-        HStack{Text(title).font(.title2.bold());Spacer();if title=="At the gym" {Button("Select all"){selection.wrappedValue=Set(Equipment.allCases)}.font(.caption)};Button("Clear"){selection.wrappedValue=[]}.font(.caption)}
-        ForEach(Equipment.allCases){item in Toggle(item.rawValue,isOn:Binding(get:{selection.wrappedValue.contains(item)},set:{v in if v{selection.wrappedValue.insert(item)}else{selection.wrappedValue.remove(item)}}))}
+    func equipmentPanel(title:String,selection:Binding<Set<Equipment>>) -> some View { let gym=title=="At the gym";let chosen=EquipmentPreset.matching(selection.wrappedValue);return Panel {
+        Text(title).font(.title2.bold())
+        // Three quick answers; a gym is never assumed to be empty or fully equipped.
+        ForEach(EquipmentPreset.allCases.filter{!gym || $0 != .none}){preset in let on=chosen==preset && !(gym && preset == .none)
+            Button{selection.wrappedValue=preset.equipment}label:{HStack{VStack(alignment:.leading,spacing:2){Text(preset.rawValue).foregroundStyle(.primary);Text(preset.detail).font(.caption).foregroundStyle(.secondary)};Spacer();Image(systemName:on ? "checkmark.circle.fill":"circle").font(.title3).foregroundStyle(on ? accent:.secondary)}.frame(minHeight:52).contentShape(Rectangle())}.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected:[])
+            Divider()
+        }
+        DisclosureGroup(chosen == nil ? "Chosen exactly · \(selection.wrappedValue.count) selected":"Choose exactly",isExpanded:gym ? $exactGym:$exactHome){
+            ForEach(Equipment.allCases){item in Toggle(item.rawValue,isOn:Binding(get:{selection.wrappedValue.contains(item)},set:{v in if v{selection.wrappedValue.insert(item)}else{selection.wrappedValue.remove(item)}}))}
+        }
+        if gym && selection.wrappedValue.isEmpty {Text("Nothing chosen yet, so gym days would use bodyweight exercises only.").font(.caption).foregroundStyle(.secondary)}
     } }
     var review:some View { VStack(alignment:.leading,spacing:16) {
         Text("Build your program.").font(.largeTitle.bold()).tracking(-0.7)
@@ -174,7 +188,7 @@ struct PlanBuilder:View {
         Panel { DisclosureGroup("Supplement guide (optional)") { Toggle("Show supplement guide",isOn:$p.supplements);if p.supplements { Toggle("I am 18 or older",isOn:$p.adultConfirmed);Toggle("Medical condition, medication, pregnancy, or unsure",isOn:$p.healthConcerns);Toggle("Poor sleep or stimulant sensitivity",isOn:$p.stimulantSensitive);Toggle("Often fall short on dietary protein",isOn:$p.dietaryProteinGap);Toggle("Long or very sweaty endurance sessions",isOn:$p.longSweatySessions);Text("Optional education, not prescriptions. No AI-generated supplement doses.").font(.caption).foregroundStyle(.secondary) } } }.disabled(loading)
         Panel { Primary(title:loading ? "Building…":"Build my program",symbol:"sparkles"){guard AIPlanner.available else{result=CustomPlanner.build(p);error=nil;return};loading=true;error=nil;Task{do{result=try await AIPlanner.generate(p)}catch{result=CustomPlanner.build(p,origin:"Equipment-aware fallback");self.error="On-device AI could not finish, so Olympus built a validated plan instead."};loading=false}}.disabled(loading);if loading{ProgressView().frame(maxWidth:.infinity)};if AIPlanner.available{Button{result=CustomPlanner.build(p);error=nil}label:{Text("Build without AI").frame(maxWidth:.infinity,minHeight:44).contentShape(Rectangle())}.disabled(loading)};Text(AIPlanner.available ? "Uses Apple Intelligence on this iPhone to choose among safe options. Olympus checks every choice, and no health data leaves your iPhone. You review the week before it is saved.":"Built on this iPhone from your answers. You review the week before it is saved.").font(.caption).foregroundStyle(.secondary);if let error{Text(error).font(.caption).foregroundStyle(.secondary)} }
         if let result {
-            Panel { Eyebrow(text:result.origin);Text("Your weekly preview").font(.title2.bold());NavigationLink("Research behind this plan"){ResearchLibrary(notes:Evidence.forPlan(result.days))};ForEach(result.days){d in DisclosureGroup{ForEach(d.exercises){e in VStack(alignment:.leading){Text(e.name);Text("\(e.target) · \(e.muscle)").font(.caption).foregroundStyle(.secondary)}};if d.cardio>0{Text("\(d.cardio) min cardio").font(.caption)};Text(d.note).font(.caption).foregroundStyle(.secondary)}label:{VStack(alignment:.leading){Text(Calendar.current.weekdaySymbols[d.weekday-1]).font(.caption).foregroundStyle(.secondary);Text("\(d.name) · \(d.location)").font(.headline)}}};ForEach(result.warnings,id:\.self){w in Label(w,systemImage:"info.circle").font(.caption).foregroundStyle(.secondary)} }
+            Panel { Eyebrow(text:PlanLabel.plain(result.origin));Text("Your weekly preview").font(.title2.bold());NavigationLink("Research behind this plan"){ResearchLibrary(notes:Evidence.forPlan(result.days))};ForEach(result.days){d in DisclosureGroup{ForEach(d.exercises){e in VStack(alignment:.leading){Text(e.name);Text("\(e.target) · \(e.muscle)").font(.caption).foregroundStyle(.secondary)}};if d.cardio>0{Text("\(d.cardio) min cardio").font(.caption)};Text(d.note).font(.caption).foregroundStyle(.secondary)}label:{VStack(alignment:.leading){Text(Calendar.current.weekdaySymbols[d.weekday-1]).font(.caption).foregroundStyle(.secondary);Text("\(d.name) · \(d.location)").font(.headline)}}};ForEach(result.warnings,id:\.self){w in Label(w,systemImage:"info.circle").font(.caption).foregroundStyle(.secondary)} }
             Button {editGenerated=true} label:{Label("Edit this routine before saving",systemImage:"square.and.pencil").frame(maxWidth:.infinity)}.buttonStyle(.bordered).controlSize(.large).disabled(loading || store.data.active != nil)
             Primary(title:"Use this program",symbol:"checkmark.circle.fill"){guard store.data.active == nil else{return};var data=store.data;data.customPlan=result;var saved=p;if let schedule=result.resolvedSchedule{saved.schedule=schedule;saved.mixedCardioDays=result.resolvedMixedCardioDays};data.trainingPreferences=saved;data.profile.beginner=p.beginner;data.fitnessProfile=p.fitnessProfile;store.data=data;dismiss()}.disabled(store.data.active != nil || loading)
             if store.data.active != nil { Text("Finish or save your current workout before changing programs.").font(.caption).foregroundStyle(.secondary) }
