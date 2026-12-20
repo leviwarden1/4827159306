@@ -1,0 +1,27 @@
+name: Vision labels
+
+# Prints the labels Apple's on-device image classifier can return. Olympus's list of food labels for
+# "photo of a meal" (MealPhoto.foods in Olympus/Everyday.swift) is taken from this output, so that it
+# only ever names labels the classifier really has. Run by hand after a new Xcode to see what changed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  labels:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: List classifier labels
+        run: |
+          xcodebuild -version
+          cat > "$RUNNER_TEMP/labels.swift" <<'SWIFT'
+          import Vision
+          let request = VNClassifyImageRequest()
+          let ids = try request.supportedIdentifiers()
+          print("LABELCOUNT \(ids.count) revision \(request.revision)")
+          for id in ids.sorted() { print("LABEL " + id) }
+          SWIFT
+          swift "$RUNNER_TEMP/labels.swift"
