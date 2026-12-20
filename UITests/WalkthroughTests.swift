@@ -442,6 +442,30 @@ final class WalkthroughTests: XCTestCase {
         note("AUDIT total: \(found.count)")
     }
 
+    /// "Build muscle, lose fat": the goal by its plain name, and a food starting point that is offered, never imposed.
+    func test92BuildMuscleLoseFat() {
+        launch("92-recomposition", fresh: true)
+        guard startSetup() else { XCTFail("onboarding was not shown after reset"); return }
+        let goal = button(startingWith: "Build muscle, lose fat")
+        XCTAssertTrue(goal.waitForExistence(timeout: 4) && reveal(goal), "the goal should be offered by its plain name")
+        goal.tap()
+        finishOnboarding(save: true)
+        XCTAssertTrue(passed.contains("onboarding"), "a program for this goal could not be built and saved")
+        XCTAssertTrue(openTab("Train"), "Train not reachable"); snap("train")
+        XCTAssertTrue(openTab("Coach"), "Coach not reachable")
+        let before = button(startingWith: "Nutrition targets").label
+        let row = button(startingWith: "Nutrition targets")
+        XCTAssertTrue(row.waitForExistence(timeout: 3) && reveal(row), "Nutrition targets row missing"); row.tap(); sleep(1)
+        XCTAssertTrue(app.staticTexts["For building muscle and losing fat"].firstMatch.waitForExistence(timeout: 3), "this goal should offer a food starting point")
+        XCTAssertTrue(tap("Work out a starting point"), "the starting point should be worked out only when asked"); sleep(1)
+        // No age, height or weight was given in this run, so nothing is suggested and nothing changes.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "This needs an adult profile")).firstMatch.waitForExistence(timeout: 3), "without a full adult profile it should explain what is needed instead of guessing")
+        XCTAssertFalse(app.buttons["Use these targets"].exists, "no targets should be offered without a profile")
+        snap("recomposition-targets")
+        let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap(); sleep(1) }
+        XCTAssertEqual(button(startingWith: "Nutrition targets").label, before, "targets must not change unless the person chooses to use a suggestion")
+    }
+
     /// Everyday movement, with sample step history (the simulator has none): the tile, the calm note, and dismissing it.
     func test91Movement() {
         launch("91-movement", fresh: true, extra: ["-olympus-steps-demo"])
@@ -520,6 +544,7 @@ final class WalkthroughTests: XCTestCase {
                 row.tap(); sleep(1)
                 let field = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", "Search by name")).firstMatch
                 if field.waitForExistence(timeout: 3) {
+                    XCTAssertTrue(app.buttons["Choose a photo"].firstMatch.exists, "a photo of a meal should be offered beside the search")
                     field.tap(); field.typeText("greek yogurt")
                     if tap("Search") {
                         let answered = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", "Choose one", "Nothing with usable", "The food database", "Search is unavailable")).firstMatch

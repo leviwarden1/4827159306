@@ -66,6 +66,23 @@ struct NutritionEstimate: Equatable {
         guard (1800...5000).contains(energy) else{return nil}
         return NutritionEstimate(calories:energy,protein:max(80,min(200,Int((kg*1.6/5).rounded())*5)))
     }
+
+    /// The largest reduction Olympus will ever suggest, as a share of estimated maintenance.
+    static let gentleReduction = 0.10
+    /// Below this body-mass index no reduction is suggested at all.
+    static let reductionFromBMI = 23.0
+    /// A starting point for building muscle while losing fat, for the same screened adults as `make`.
+    /// Protein is set higher (about 2 g per kg, within the app's limits). Energy is the maintenance estimate,
+    /// reduced by a tenth only for someone who is not already lean, and never below the app's lower limit.
+    /// It is a suggestion the person approves, not a prescription, and it is never applied automatically.
+    static func recomposition(_ f:FitnessProfile, activity:Double) -> (targets:NutritionEstimate, maintenance:Int, reduced:Bool)? {
+        guard let base=make(f,activity:activity), let w=f.weightPounds, let h=f.heightInches else{return nil}
+        let kg=w/2.2046226218; let bmi=kg/pow(h*2.54/100,2)
+        let protein=max(80,min(200,Int((kg*2.0/5).rounded())*5))
+        guard bmi >= reductionFromBMI else{return (NutritionEstimate(calories:base.calories,protein:protein),base.calories,false)}
+        let lower=max(1800,Int((Double(base.calories)*(1-gentleReduction)/50).rounded())*50)
+        return (NutritionEstimate(calories:lower,protein:protein),base.calories,lower<base.calories)
+    }
 }
 enum MealPlanner {
     static let extra:[Meal] = [

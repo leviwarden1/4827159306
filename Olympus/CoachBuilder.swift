@@ -107,7 +107,7 @@ struct PlanBuilder:View {
             Button { let first=p.primaryGoal == nil && store.data.trainingPreferences == nil; p.primaryGoal=goal;p.goals.subtract(goal.baseGoals);if first {p=CustomPlanner.frequency(p,lifts:goal.suggestedLifts,cardio:goal.suggestedCardio,gym:0,placement:.automatic)} } label: {
                 HStack(alignment:.center,spacing:14){
                     Image(systemName:goal.symbol).font(.title2).foregroundStyle(accent).frame(width:44,height:44).background(accent.opacity(0.10),in:RoundedRectangle(cornerRadius:14))
-                    VStack(alignment:.leading,spacing:5){Text(goal.rawValue).font(.headline).foregroundStyle(.primary);Text(goal.detail).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)}
+                    VStack(alignment:.leading,spacing:5){Text(goal.title).font(.headline).foregroundStyle(.primary);Text(goal.detail).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)}
                     Spacer(minLength:4);Image(systemName:p.primaryGoal==goal ? "checkmark.circle.fill":"circle").font(.title2).foregroundStyle(p.primaryGoal==goal ? accent:.secondary)
                 }.padding(15).background(.background,in:RoundedRectangle(cornerRadius:22)).overlay{RoundedRectangle(cornerRadius:22).strokeBorder(p.primaryGoal==goal ? accent:.primary.opacity(0.06),lineWidth:p.primaryGoal==goal ? 2:1)}
             }.buttonStyle(.plain).accessibilityAddTraits(p.primaryGoal==goal ? .isSelected:[])
@@ -117,7 +117,7 @@ struct PlanBuilder:View {
     var goals:some View { VStack(alignment:.leading,spacing:16) {
         Text("What else matters to you?").font(.largeTitle.bold()).tracking(-0.7)
         Text("Your main goal stays first. Add optional supporting goals.").foregroundStyle(.secondary)
-        if let goal=p.primaryGoal {Panel {Label(goal.rawValue,systemImage:goal.symbol).font(.headline).foregroundStyle(accent);Text("Primary goal · always included").font(.caption).foregroundStyle(.secondary)}}
+        if let goal=p.primaryGoal {Panel {Label(goal.title,systemImage:goal.symbol).font(.headline).foregroundStyle(accent);Text("Primary goal · always included").font(.caption).foregroundStyle(.secondary)}}
         Panel { ForEach(FitnessGoal.allCases.filter{!(p.primaryGoal?.baseGoals.contains($0) ?? false)}){g in Toggle(g.rawValue,isOn:Binding(get:{p.goals.contains(g)},set:{v in if v{p.goals.insert(g)}else{p.goals.remove(g)}}))} }
         DisclosureGroup("Optional muscle priorities") {Panel {Text("Muscle priorities").font(.title2.bold());Text("Optional. Want more defined abs, fuller glutes, broader shoulders or bigger arms? Select the muscles to emphasize. Training cannot spot-reduce fat.").font(.caption).foregroundStyle(.secondary);ForEach(MuscleFocus.allCases){m in Toggle(m.rawValue,isOn:Binding(get:{p.focusMuscles?.contains(m) ?? false},set:{v in var f=p.focusMuscles ?? [];if v{f.insert(m)}else{f.remove(m)};p.focusMuscles=f}))}}}
         FitnessProfilePanel(profile:Binding(get:{p.fitnessProfile ?? FitnessProfile()},set:{p.fitnessProfile=$0;p.beginner=$0.experience == .beginner}))
@@ -140,7 +140,7 @@ struct PlanBuilder:View {
     var schedule:some View { VStack(alignment:.leading,spacing:16) {
         Text("How often can you train?").font(.largeTitle.bold()).tracking(-0.7)
         Text("Cardio and strength can share a day. Choose how often you want each; Olympus handles the arrangement.").foregroundStyle(.secondary)
-        if let goal=p.primaryGoal { Button("Use suggested frequency for \(goal.rawValue.lowercased())"){setSchedule(l:goal.suggestedLifts,c:goal.suggestedCardio,g:min(gymDays,goal.suggestedLifts),mode:.automatic)}.font(.subheadline) }
+        if let goal=p.primaryGoal { Button("Use suggested frequency for \(goal.title.lowercased())"){setSchedule(l:goal.suggestedLifts,c:goal.suggestedCardio,g:min(gymDays,goal.suggestedLifts),mode:.automatic)}.font(.subheadline) }
         Panel {
             counter("Strength workouts","Lifting sessions per week",lifts,6){setSchedule(l:$0,c:cardioDays,g:min(gymDays,$0))}
             Divider()

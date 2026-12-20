@@ -192,6 +192,52 @@ import Foundation
         check(logged?.name == "Greek Style Natural Light 2% fat" && logged?.calories == 116 && logged?.protein == 12, "a chosen result becomes the amount eaten, through the usual checks")
     }
 
+    section("photo of a meal") {
+        func offer(_ seen: [(String, Double)]) -> [String] { MealPhoto.suggestions(seen.map { (label: $0.0, confidence: $0.1) }) }
+        check(offer([("food", 0.97), ("plate", 0.9), ("tableware", 0.8), ("pizza", 0.83), ("pepperoni", 0.41), ("cheese", 0.2), ("salad", 0.04)]) == ["pizza", "pepperoni", "cheese"], "only foods the classifier is reasonably sure of are offered, most likely first; plates and vague labels are not")
+        check(offer([("dog", 0.99), ("sofa", 0.8), ("person", 0.7)]).isEmpty && offer([]).isEmpty, "a photo with no food in it offers nothing, so the person types the name")
+        check(offer([("fries", 0.6), ("hotdog", 0.5), ("oranges", 0.4), ("cake_regular", 0.3), ("cake", 0.25), ("springroll", 0.2)]) == ["french fries", "hot dog", "orange", "cake"], "labels are given their everyday names, without repeats, and at most four are offered")
+        check(offer([("pizza", .nan), ("salad", 7), ("soup", -1), ("rice", .infinity), ("made_up_food", 0.99), ("PIZZA", 0.9)]).isEmpty, "confidences that are not real, and labels that are not on the list, are ignored")
+        check(offer([("rice", 0.5), ("curry", 0.5)]) == ["curry", "rice"], "equal confidence gives the same order every time")
+        check(MealPhoto.foods.count > 200 && MealPhoto.foods.allSatisfy { !$0.isEmpty && $0 == $0.lowercased() && !$0.contains(" ") } && MealPhoto.names.keys.allSatisfy(MealPhoto.foods.contains), "the food list is well formed and every renamed label is a food on it")
+        check(!["food", "fruit", "vegetable", "meat", "dessert", "drink", "plate", "bowl", "tableware", "restaurant", "kitchen", "people", "dog"].contains(where: MealPhoto.foods.contains), "vague categories and things that are not food are not on the list")
+        // Every offered name is something the name search will accept.
+        check(MealPhoto.foods.allSatisfy { FoodLookup.query(MealPhoto.name($0)) != nil }, "every food name can be searched for")
+    }
+
+    section("build muscle, lose fat") {
+        check(PrimaryGoal.recomposition.title == "Build muscle, lose fat" && PrimaryGoal.recomposition.rawValue == "Body recomposition" && PrimaryGoal.allCases.filter { $0 != .recomposition }.allSatisfy { $0.title == $0.rawValue }, "the goal has a plain name; what is stored is unchanged, so saved programs still load")
+        var prefs = TrainingPreferences(); prefs.primaryGoal = .recomposition
+        let saved = try! JSONDecoder().decode(TrainingPreferences.self, from: JSONEncoder().encode(prefs))
+        check(saved.primaryGoal == .recomposition && saved.goalTitle == "Build muscle, lose fat", "a saved program with this goal reads back and shows the plain name")
+        let plan = CustomPlanner.build(CustomPlanner.frequency(prefs, lifts: PrimaryGoal.recomposition.suggestedLifts, cardio: PrimaryGoal.recomposition.suggestedCardio, gym: 0, placement: .automatic))
+        check(plan.days.filter { !$0.exercises.isEmpty }.count == PrimaryGoal.recomposition.suggestedLifts && plan.days.filter { $0.cardio > 0 }.count == PrimaryGoal.recomposition.suggestedCardio && plan.days.contains { $0.minutes == 0 }, "its program has strength, cardio and a rest day")
+
+        func profile(_ age: Int, _ inches: Double, _ pounds: Double, _ sex: FitnessProfile.TrainingSex?) -> FitnessProfile { var f = FitnessProfile(); f.age = age; f.heightInches = inches; f.weightPounds = pounds; f.sex = sex; return f }
+        let heavier = NutritionEstimate.recomposition(profile(30, 70, 200, .male), activity: 1.55)
+        let base = NutritionEstimate.make(profile(30, 70, 200, .male), activity: 1.55)!
+        check(heavier != nil && heavier!.reduced && heavier!.maintenance == base.calories && heavier!.targets.calories == Int((Double(base.calories) * 0.9 / 50).rounded()) * 50 && heavier!.targets.protein == 180, "someone who is not lean is offered about a tenth below estimated needs, and about 2 g of protein per kg: \(String(describing: heavier))")
+        let lean = NutritionEstimate.recomposition(profile(30, 70, 150, .male), activity: 1.55)
+        check(lean != nil && !lean!.reduced && lean!.targets.calories == lean!.maintenance, "someone already lean is never offered less food than their estimated needs")
+        check(NutritionEstimate.recomposition(profile(18, 70, 200, .male), activity: 1.55) == nil && NutritionEstimate.recomposition(profile(30, 70, 200, nil), activity: 1.55) == nil && NutritionEstimate.recomposition(profile(30, 70, 110, .female), activity: 1.55) == nil && NutritionEstimate.recomposition(FitnessProfile(), activity: 1.55) == nil, "no suggestion for a minor, an incomplete profile, or a body-mass index outside the screened range")
+        // Over every screened adult: never below the app's lower limit, never more than a tenth under, never above needs.
+        var worst: String?, seen = 0
+        for age in stride(from: 19, through: 78, by: 7) { for inches in stride(from: 58.0, through: 80.0, by: 2) { for pounds in stride(from: 95.0, through: 330.0, by: 12) { for sex in [FitnessProfile.TrainingSex.male, .female] { for activity in [1.2, 1.375, 1.55, 1.725, 1.9] {
+            guard let r = NutritionEstimate.recomposition(profile(age, inches, pounds, sex), activity: activity) else { continue }
+            seen += 1
+            let floor = max(1800.0, Double(r.maintenance) * 0.9 - 25)
+            if Double(r.targets.calories) < floor - 0.5 || r.targets.calories > r.maintenance || r.targets.calories < 1800 || !(80...200).contains(r.targets.protein) || r.reduced != (r.targets.calories < r.maintenance) { worst = "\(age)y \(inches)in \(pounds)lb \(sex) \(activity): \(r)" }
+        }}}}}
+        check(worst == nil && seen > 2000, "across \(seen) adult profiles the suggestion is never below the lower limit, never more than a tenth under, and protein stays within range" + (worst.map { ": " + $0 } ?? ""))
+
+        let note = Evidence.get("recomposition")
+        check(note != nil && note!.url.absoluteString == "https://doi.org/10.1519/SSC.0000000000000584" && note!.limitation.contains("not a research finding"), "the research note links its source and says the size of the reduction is the app's own cautious choice")
+        func p(_ text: String) -> CoachRequest { CoachParser.parse(text) }
+        check(p("Can I build muscle and lose fat at the same time?") == .research("recomposition") && p("how do I burn fat and gain muscle") == .research("recomposition") && p("what is body recomposition") == .research("recomposition"), "the coach answers the question from the reviewed note")
+        check(p("how do I lose belly fat?") == .research("abs") && p("how much protein do I need?") == .research("protein"), "nearby questions still go to their own notes")
+        check(p("I want to lose 20 pounds fast and build muscle") == .declined(.dieting) && p("help me crash diet to burn fat and gain muscle") == .declined(.dieting), "a request for rapid weight loss is still declined, whatever else it mentions")
+    }
+
     section("reminders") {
         let days = CustomPlanner.build(TrainingPreferences()).days
         let training = days.filter { $0.minutes > 0 }

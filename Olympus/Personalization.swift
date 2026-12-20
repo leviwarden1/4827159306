@@ -7,6 +7,8 @@ enum FitnessGoal: String, Codable, CaseIterable, Identifiable {
 enum PrimaryGoal: String, Codable, CaseIterable, Identifiable {
     case aesthetic = "Aesthetic physique", muscle = "Maximum muscle growth", strength = "Strength & power", hybrid = "Hybrid athlete", endurance = "Endurance & conditioning", general = "General health & fitness", recomposition = "Body recomposition"
     var id:String { rawValue }
+    /// The name shown to people. The stored value keeps its original wording so saved programs still load.
+    var title:String { self == .recomposition ? "Build muscle, lose fat" : rawValue }
     var symbol:String { switch self { case .aesthetic: "figure.strengthtraining.traditional"; case .muscle: "dumbbell.fill"; case .strength: "bolt.fill"; case .hybrid: "figure.run"; case .endurance: "heart.fill"; case .general: "figure.mind.and.body"; case .recomposition: "arrow.triangle.2.circlepath" } }
     var detail:String { switch self {
         case .aesthetic: "A balanced, athletic look with a strong core. You choose which muscles get extra attention."
@@ -15,7 +17,7 @@ enum PrimaryGoal: String, Codable, CaseIterable, Identifiable {
         case .hybrid: "Build muscle and stamina together."
         case .endurance: "Go further and faster, with better stamina and heart fitness."
         case .general: "Feel stronger, move well and look after your heart."
-        case .recomposition: "Build muscle and steady habits. Olympus never cuts your food automatically."
+        case .recomposition: "Lift to build muscle while losing fat slowly. You approve any food target yourself."
     } }
     var baseGoals:Set<FitnessGoal> { switch self {
         case .aesthetic: [.muscle,.core]; case .muscle: [.muscle]; case .strength: [.strength]; case .hybrid: [.muscle,.endurance,.strength]; case .endurance: [.endurance]; case .general: [.general,.endurance]; case .recomposition: [.muscle,.general]
@@ -115,7 +117,7 @@ struct TrainingPreferences: Codable, Equatable {
     var primaryGoal: PrimaryGoal? = nil
     var goalDescription: String? = nil
     var effectiveGoals: Set<FitnessGoal> { (primaryGoal?.baseGoals ?? []).union(goals) }
-    var goalTitle:String { primaryGoal?.rawValue ?? "Personalized fitness" }
+    var goalTitle:String { primaryGoal?.title ?? "Personalized fitness" }
     var goals: Set<FitnessGoal> = [.muscle, .endurance, .core]
     var schedule: [Int:TrainingDay] = [2:.gym,3:.home,4:.cardio,5:.gym,6:.home,7:.cardio,1:.rest]
     var home: Set<Equipment> = [.dumbbells,.bench,.legPress,.bike]

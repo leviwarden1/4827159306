@@ -1,8 +1,8 @@
 name: Vision labels
 
-# Prints the labels Apple's on-device image classifier can return. Olympus's list of food labels for
-# "photo of a meal" (MealPhoto.foods in Olympus/Everyday.swift) is taken from this output, so that it
-# only ever names labels the classifier really has. Run by hand after a new Xcode to see what changed.
+# Prints the labels Apple's on-device image classifier can return, and what it says about a few real food
+# photos. Olympus's list of food labels for "photo of a meal" (MealPhoto.foods in Olympus/Everyday.swift) is
+# taken from this output, so it only ever names labels the classifier really has. Run by hand after a new Xcode.
 on:
   workflow_dispatch:
 
@@ -12,7 +12,7 @@ permissions:
 jobs:
   labels:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: List classifier labels
         run: |
@@ -25,3 +25,39 @@ jobs:
           for id in ids.sorted() { print("LABEL " + id) }
           SWIFT
           swift "$RUNNER_TEMP/labels.swift"
+
+      # A rough look at accuracy: freely licensed photos found by a search of Wikimedia Commons.
+      - name: Classify some real food photos
+        run: |
+          mkdir -p "$RUNNER_TEMP/meals"; cd "$RUNNER_TEMP/meals"
+          for q in "pizza margherita" "caesar salad" "bunch of bananas" "sushi platter" "scrambled eggs plate" "bowl of oatmeal" "hamburger" "spaghetti bolognese" "grilled chicken breast" "fried rice" "avocado toast" "greek yogurt bowl"; do
+            enc=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "$q")
+            url=$(curl -s -A "olympus-ci/1.0 (build check)" "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${enc}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json" | python3 -c '
+          import json,sys
+          try:
+              d=json.load(sys.stdin)
+          except Exception:
+              sys.exit(0)
+          pages=sorted(d.get("query",{}).get("pages",{}).values(), key=lambda p:p.get("index",99))
+          for p in pages:
+              u=((p.get("imageinfo") or [{}])[0]).get("thumburl") or ""
+              if u.lower().split("?")[0].endswith((".jpg",".jpeg",".png")):
+                  print(u); break
+          ')
+            name=$(echo "$q" | tr ' ' '_').jpg
+            if [ -n "$url" ] && curl -s -f -A "olympus-ci/1.0 (build check)" -o "$name" "$url"; then echo "PHOTO $q <- $url"; else echo "PHOTO $q: none found"; rm -f "$name"; fi
+            sleep 1
+          done
+          cat > "$RUNNER_TEMP/classify.swift" <<'SWIFT'
+          import Foundation
+          import Vision
+          for path in CommandLine.arguments.dropFirst() {
+              let request = VNClassifyImageRequest()
+              do {
+                  try VNImageRequestHandler(url: URL(fileURLWithPath: path), options: [:]).perform([request])
+                  let top = (request.results ?? []).filter { $0.confidence >= 0.05 }.sorted { $0.confidence > $1.confidence }.prefix(14)
+                  print("SEEN " + URL(fileURLWithPath: path).lastPathComponent + ": " + top.map { "\($0.identifier)=" + String(format: "%.2f", $0.confidence) }.joined(separator: " "))
+              } catch { print("SEEN " + path + ": failed \(error)") }
+          }
+          SWIFT
+          ls *.jpg >/dev/null 2>&1 && swift "$RUNNER_TEMP/classify.swift" *.jpg || echo "SEEN: no photos were downloaded"

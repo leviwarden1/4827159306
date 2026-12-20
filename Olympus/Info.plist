@@ -32,7 +32,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan a product barcode to look up its nutrition label.</string>
+	<string>Scan a barcode, or photograph a meal so Olympus can suggest what it is. Photos are read on this iPhone and are not saved or sent.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Olympus reads heart rate, active energy, sleep and fitness measurements to display workout and recovery context.</string>
 	<key>NSHealthUpdateUsageDescription</key>

@@ -2,6 +2,8 @@ import SwiftUI
 import Charts
 import Combine
 import UserNotifications
+import PhotosUI
+import Vision
 
 // Screens added in 2.4 to make the first ten minutes simpler: a welcome, a workout summary, shorter meal cards,
 // one page for changing the plan, an optional body-weight log and reminders. Their rules are in Everyday.swift.
@@ -351,12 +353,30 @@ struct FoodSearchPanel: View {
     @State private var results: [FoodLookup.Found] = []
     @State private var loading = false
     @State private var message = ""
+    @State private var photo: PhotosPickerItem?
+    @State private var camera = false
+    @State private var looks: [String] = []
+    @State private var photoNote = ""
 
     var body: some View {
         Panel {
             Text("Find a food").font(.title2.bold())
             TextField("Search by name, such as Greek yogurt", text: $text).textInputAutocapitalization(.never).submitLabel(.search).onSubmit { Task { await search() } }
             Primary(title: loading ? "Searching…" : "Search", symbol: "magnifyingglass") { Task { await search() } }.disabled(loading || FoodLookup.query(text) == nil)
+            Divider()
+            Text("Or use a photo of your meal").font(.headline)
+            HStack(spacing: 18) {
+                if UIImagePickerController.isSourceTypeAvailable(.camera) { Button { camera = true } label: { Label("Take a photo", systemImage: "camera").frame(minHeight: 44).contentShape(Rectangle()) } }
+                PhotosPicker(selection: $photo, matching: .images) { Label("Choose a photo", systemImage: "photo").frame(minHeight: 44).contentShape(Rectangle()) }
+            }
+            if !looks.isEmpty {
+                Text("Looks like").font(.caption).foregroundStyle(.secondary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) { ForEach(looks, id: \.self) { name in Button { text = name; Task { await search() } } label: { Text(name.prefix(1).uppercased() + name.dropFirst()).frame(minHeight: 44) }.buttonStyle(.bordered).tint(accent) } }
+                }
+            }
+            if !photoNote.isEmpty { Text(photoNote).font(.caption).foregroundStyle(.secondary) }
+            Text("The photo is looked at on this iPhone and is not saved or sent. It can suggest what the food is, not how much is on the plate, so you always set the amount.").font(.caption).foregroundStyle(.secondary)
             if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary) }
             ForEach(results) { food in
                 Divider()
@@ -375,6 +395,21 @@ struct FoodSearchPanel: View {
             }
             Text("Sends only your search words to Open Food Facts. Entries are added by the public and can be wrong or incomplete, so check the numbers against the pack.").font(.caption).foregroundStyle(.secondary)
         }
+        .onChange(of: photo) { _, item in Task { await look(try? await item?.loadTransferable(type: Data.self)) } }
+        .fullScreenCover(isPresented: $camera) { CameraCapture { bytes in camera = false; Task { await look(bytes) } }.ignoresSafeArea() }
+    }
+
+    /// Ask the iPhone's own image classifier what is in the photo. Nothing is uploaded and the photo is not kept.
+    @MainActor private func look(_ bytes: Data?) async {
+        guard let bytes else { return }
+        looks = []; photoNote = "Looking at the photo…"
+        let seen = await Task.detached { () -> [(String, Double)]? in
+            let request = VNClassifyImageRequest()
+            do { try VNImageRequestHandler(data: bytes, options: [:]).perform([request]); return (request.results ?? []).map { ($0.identifier, Double($0.confidence)) } } catch { return nil }
+        }.value
+        guard let seen else { photoNote = "This photo could not be read on this iPhone. Type the food’s name instead."; return }
+        looks = MealPhoto.suggestions(seen.map { (label: $0.0, confidence: $0.1) })
+        photoNote = looks.isEmpty ? "Olympus could not tell what this is. Type the food’s name instead." : "Tap what it is, then choose the closest match and set how much you ate."
     }
 
     @MainActor private func search() async {
@@ -389,5 +424,52 @@ struct FoodSearchPanel: View {
             results = FoodLookup.search(bytes)
             message = results.isEmpty ? "Nothing with usable nutrition was found. Try other words, or enter the values yourself below." : "Choose one, then check the numbers and the amount before logging."
         } catch { message = "Search is unavailable. Enter the values yourself below." }
+    }
+}
+
+/// The system camera, for one photo. The picture is handed back as data and is not written anywhere.
+struct CameraCapture: UIViewControllerRepresentable {
+    let done: (Data?) -> Void
+    func makeCoordinator() -> Coordinator { Coordinator(done: done) }
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController(); picker.sourceType = .camera; picker.delegate = context.coordinator; return picker
+    }
+    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let done: (Data?) -> Void
+        init(done: @escaping (Data?) -> Void) { self.done = done }
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) { done((info[.originalImage] as? UIImage)?.jpegData(compressionQuality: 0.8)) }
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { done(nil) }
+    }
+}
+
+// MARK: - Build muscle, lose fat
+
+/// A food starting point for the "Build muscle, lose fat" goal. Shown only for that goal, worked out only when asked,
+/// and used only when the person taps to use it.
+struct RecompositionTargets: View {
+    @EnvironmentObject var store: Store
+    @State private var activity = 1.55
+    @State private var asked = false
+    var body: some View {
+        let found = asked ? NutritionEstimate.recomposition(store.data.fitnessProfile ?? FitnessProfile(), activity: activity) : nil
+        Panel {
+            Text("For building muscle and losing fat").font(.title3.bold())
+            Text("Training does most of the work. Enough protein helps you keep and build muscle, and eating a little under what you burn lets fat come down slowly.").font(.subheadline).foregroundStyle(.secondary)
+            Picker("Typical activity", selection: $activity) { Text("Light").tag(1.375); Text("Moderate").tag(1.55); Text("Very active").tag(1.725) }
+            Button { asked = true } label: { Text("Work out a starting point").frame(minHeight: 44).contentShape(Rectangle()) }
+            if asked {
+                if let found {
+                    Text("\(found.targets.calories) kcal · \(found.targets.protein) g protein").font(.title3.bold())
+                    Text(found.reduced ? "About a tenth below your estimated \(found.maintenance) kcal. Olympus never suggests a bigger cut than that." : "The same as your estimated needs. At your current weight, training and protein are the levers, not eating less.").font(.caption).foregroundStyle(.secondary)
+                    Primary(title: "Use these targets", symbol: "checkmark") { store.data.profile.calories = found.targets.calories; store.data.profile.protein = found.targets.protein }
+                        .disabled(store.data.profile.calories == found.targets.calories && store.data.profile.protein == found.targets.protein)
+                } else {
+                    Text("This needs an adult profile (age 19 to 78) with age, height, weight and sex, under Coach, Profile & program. Some people need individual advice instead of an estimate.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            NavigationLink("What the research says") { ResearchLibrary(notes: ["recomposition", "protein", "energy"].compactMap { Evidence.get($0) }) }
+            Text("An estimate to start from, not medical or dietary advice. If you feel weak, unwell or preoccupied with food, eat more and talk to a doctor or dietitian.").font(.caption).foregroundStyle(.secondary)
+        }
     }
 }

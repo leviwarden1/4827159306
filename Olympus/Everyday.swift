@@ -331,3 +331,47 @@ enum Movement {
         return "About \(week.formatted()) steps a day, against your usual \(usual.formatted()). A ten-minute walk after a meal is an easy way back."
     }
 }
+
+// MARK: - Photo of a meal
+
+/// Turns what the iPhone's own image classifier sees into food names to offer. The photo never leaves the phone.
+/// A photo can suggest what a food is; it cannot show how much is on the plate, so the amount is always the person's.
+enum MealPhoto {
+    /// The classifier's labels that name a food or drink. Taken from the real label list (1,303 labels, classifier
+    /// revision 2, Xcode 26.6), printed by `.github/workflows/vision-labels.yml`; a label not in that list is never used.
+    static let foods: Set<String> = [
+        "almond", "anchovy", "antipasti", "apple", "apricot", "artichoke", "arugula", "asparagus", "avocado", "bacon", "bagel", "baklava", "banana", "bean", "beef", "beer", "beet", "bell_pepper",
+        "berry", "birthday_cake", "biryani", "biscotti", "biscuit", "blackberry", "blueberry", "bread", "broccoli", "brownie", "bruschetta", "bubble_tea", "burrito", "butter", "cake",
+        "cake_regular", "candy", "candy_cane", "candy_other", "cantaloupe", "caprese", "caramel", "carrot", "cashew", "casserole", "cauliflower", "celery", "cereal", "cheese", "cheesecake",
+        "cherry", "chestnut", "chocolate", "chocolate_chip", "clam", "cocktail", "coconut", "coffee", "coleslaw", "cookie", "corn", "crab", "cranberry", "crepe", "croissant", "cucumber", "cupcake",
+        "curry", "daikon", "donut", "dumpling", "durian", "edamame", "egg", "eggplant", "falafel", "fig", "flan", "fondue", "fried_chicken", "fried_egg", "fries", "frozen_dessert", "fruitcake",
+        "gingerbread", "grape", "grapefruit", "green_beans", "grilled_chicken", "guacamole", "guava", "gyoza", "ham", "hamburger", "honey", "honeydew", "hotdog", "hummus", "ice_cream", "jello",
+        "jelly", "juice", "kebab", "kiwi", "kohlrabi", "leek", "lemon", "lettuce", "lime", "lobster", "lollipop", "lychee", "macadamia", "mackerel", "mandarine", "mango", "mangosteen", "margarita",
+        "marshmallow", "martini", "matzo", "meatball", "melon", "milkshake", "mojito", "muffin", "mushroom", "mussel", "naan", "nachos", "nectarine", "oatmeal", "omelet", "onion", "oranges",
+        "oyster", "paella", "pancake", "papaya", "passionfruit", "pasta", "pastry", "pea", "peach", "peanut", "pear", "pecan", "pepper_veggie", "pepperoni", "persimmon", "pickle", "pie", "pierogi",
+        "pineapple", "pistachio", "pita", "pizza", "plum", "pomegranate", "popcorn", "popsicle", "potato", "pretzel", "pudding", "pumpkin", "quesadilla", "quinoa", "radish", "rambutan", "ramen",
+        "raspberry", "red_wine", "rhubarb", "rice", "risotto", "salad", "salami", "salmon", "samosa", "sandwich", "sangria", "sardine", "satay", "sauerkraut", "sausage", "scallop", "scone",
+        "scrambled_eggs", "seabass", "seaweed", "shawarma", "shellfish_prepared", "smoothie", "snapper", "soda", "souffle", "soup", "souvlaki", "spaghetti", "spareribs", "sparkling_wine", "spinach",
+        "springroll", "starfruit", "steak", "stir_fry", "strawberry", "strudel", "sunflower_seeds", "sushi", "swordfish", "tabbouleh", "taco", "taffy", "tapas", "tapioca_pearls", "taro",
+        "tea_drink", "tempura", "teriyaki", "tiramisu", "tomato", "tortilla", "trout", "tuna", "waffle", "watermelon", "wedding_cake", "white_bread", "white_wine", "wine", "wonton", "yogurt",
+        "yolk", "zucchini"
+    ]
+    /// Labels whose everyday name differs from the label itself.
+    static let names: [String: String] = ["oranges": "orange", "mandarine": "mandarin", "fries": "french fries", "hotdog": "hot dog", "springroll": "spring roll", "cake_regular": "cake", "candy_other": "candy", "tea_drink": "tea", "pepper_veggie": "pepper", "shellfish_prepared": "shellfish", "bean": "beans", "pea": "peas", "yolk": "egg yolk", "stir_fry": "stir fry"]
+    static let minimumConfidence = 0.1
+    static let maxSuggestions = 4
+
+    static func name(_ label: String) -> String { names[label] ?? label.replacingOccurrences(of: "_", with: " ") }
+
+    /// Up to four food names, most likely first. Anything that is not a known food label, or that the classifier
+    /// is not reasonably sure of, is left out; an empty answer means "type the name instead".
+    static func suggestions(_ seen: [(label: String, confidence: Double)]) -> [String] {
+        var result: [String] = []
+        for item in seen.filter({ foods.contains($0.label) && $0.confidence.isFinite && $0.confidence >= minimumConfidence && $0.confidence <= 1.0001 }).sorted(by: { ($0.confidence, $1.label) > ($1.confidence, $0.label) }) {
+            let n = name(item.label)
+            if !result.contains(n) { result.append(n) }
+            if result.count == maxSuggestions { break }
+        }
+        return result
+    }
+}

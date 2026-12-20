@@ -137,6 +137,7 @@ enum CoachParser {
         else if has("leg curl", "leg curls") { id = "hamstrings" }
         else if has("calf raise", "calf raises") { id = "calves" }
         else if has("visible abs", "six pack", "sixpack", "belly fat", "spot reduce", "spot reduction", "stomach fat") { id = "abs" }
+        else if has("recomp", "recomposition", "body recomposition") || (has("fat") && has("muscle") && has("lose", "losing", "burn", "burning", "drop", "shed") && has("build", "building", "gain", "gaining", "add")) { id = "recomposition" }
         else if has("women", "woman", "female", "females", "bulky") { id = "sex" }
         else if has("runner", "runners", "running economy", "endurance athlete", "endurance athletes") || (has("running") && has("strength", "lifting", "weights")) { id = "running" }
         else if has("creatine", "supplement", "supplements", "preworkout", "pre workout", "caffeine", "bcaa", "bcaas") { id = "supplements" }

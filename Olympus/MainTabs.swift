@@ -214,6 +214,7 @@ struct NutritionTargetsPage: View {
                 Stepper("Protein: \(store.data.profile.protein) g", value: $store.data.profile.protein, in: 80...200, step: 5)
             }
             Text("These are flexible estimates, not limits. Use the meal planner on the Nutrition tab to choose new meals; portions stay editable.").font(.caption).foregroundStyle(.secondary)
+            if store.data.trainingPreferences?.primaryGoal == .recomposition { RecompositionTargets() }
         }
         .navigationTitle("Nutrition targets").navigationBarTitleDisplayMode(.inline)
     }
