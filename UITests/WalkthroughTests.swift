@@ -512,7 +512,24 @@ final class WalkthroughTests: XCTestCase {
         }
         visit("Nutrition", "Meal planner", "meal-planner")
         visit("Nutrition", "My recipes", "recipes")
-        visit("Nutrition", "Scan or log food", "log-food")
+        visit("Nutrition", "Find or scan a food", "log-food")
+        // A live search of the public food database. It depends on the network, so it is recorded, not asserted.
+        if openTab("Nutrition") {
+            let row = button(startingWith: "Find or scan a food")
+            if row.waitForExistence(timeout: 3), reveal(row) {
+                row.tap(); sleep(1)
+                let field = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", "Search by name")).firstMatch
+                if field.waitForExistence(timeout: 3) {
+                    field.tap(); field.typeText("greek yogurt")
+                    if tap("Search") {
+                        let answered = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", "Choose one", "Nothing with usable", "The food database", "Search is unavailable")).firstMatch
+                        note("food search: " + (answered.waitForExistence(timeout: 25) ? answered.label : "no answer within 25 s"))
+                        snap("food-search")
+                    }
+                } else { XCTFail("the food search field was not found") }
+                let back = app.navigationBars.buttons.firstMatch; if back.exists { back.tap(); sleep(1) }
+            } else { XCTFail("Find or scan a food not reachable") }
+        }
         visit("Nutrition", "Weekly grocery list", "groceries", sheet: true)
         visit("Train", "Explore workouts", "explore", sheet: true)
         visit("Train", "Change my plan", "change-plan")

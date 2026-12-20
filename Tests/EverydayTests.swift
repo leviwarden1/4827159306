@@ -166,6 +166,32 @@ import Foundation
         check(BackupValidation.valid(data) && (try? BackupValidation.decode(JSONEncoder().encode(AppData())))?.movementNoteDismissed == nil, "the dismissal date is the only thing stored; older records load unchanged")
     }
 
+    section("food search by name") {
+        check(FoodLookup.query("  greek   yogurt \n") == "greek yogurt" && FoodLookup.query("a") == nil && FoodLookup.query("   ") == nil && FoodLookup.query("!!!") == nil && FoodLookup.query(String(repeating: "x", count: 81)) == nil, "search words are tidied; nothing is sent for an empty, tiny, symbol-only or very long search")
+        let url = FoodLookup.searchURL("oats & honey?x=1")
+        check(url?.host == "world.openfoodfacts.org" && url?.absoluteString.contains("search_terms=oats%20%26%20honey?x%3D1") == true || url?.query?.contains("search_terms=oats%20%26%20honey%3Fx%3D1") == true, "the words are sent as one value and cannot add their own parameters: \(url?.absoluteString ?? "nil")")
+        check(URLComponents(url: url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "search_terms" }?.value == "oats & honey?x=1" && URLComponents(url: url!, resolvingAgainstBaseURL: false)?.queryItems?.count == 6, "exactly the six expected parameters reach the server")
+        check(FoodLookup.searchURL(" ") == nil, "no request without words")
+        func found(_ json: String) -> [FoodLookup.Found] { FoodLookup.search(Data(json.utf8)) }
+        // A reply in the shape the database really returns (checked against the live service on 20 Dec 2026).
+        let real = #"{"count":6290,"page":1,"page_size":3,"products":[{"code":"20047559","product_name":"Yogurt Greek Style","brands":"Pilos","serving_quantity":100,"nutriments":{"energy-kcal_100g":121,"proteins_100g":4.6}},{"code":"20416690","product_name":"Greek Style Natural Light 2% fat","brands":"Milbona,Lidl","serving_quantity":200,"nutriments":{"energy-kcal_100g":58,"proteins_100g":6}},{"code":"4056489148739","product_name":"Creamy Greek Style Natural Yogurt","nutriments":{"energy-kcal_100g":126.4,"proteins_100g":4.1}}]}"#
+        let r = found(real)
+        check(r.count == 3 && r[0] == FoodLookup.Found(id: "20047559", name: "Yogurt Greek Style", brand: "Pilos", kcal: 121, protein: 4.6, serving: 100) && r[1].brand == "Milbona" && r[1].serving == 200 && r[2].brand == nil && r[2].serving == nil, "names, the first brand, values per 100 g and a stated serving are read")
+        let hostile = #"{"products":[{"code":"1","product_name":"   ","nutriments":{"energy-kcal_100g":100,"proteins_100g":5}},{"product_name":"Quoted numbers","nutriments":{"energy-kcal_100g":"120","proteins_100g":"5"}},{"product_name":"No protein","nutriments":{"energy-kcal_100g":100}},{"product_name":"Impossible","nutriments":{"energy-kcal_100g":90000,"proteins_100g":5}},{"product_name":"Negative","nutriments":{"energy-kcal_100g":-5,"proteins_100g":5}},{"product_name":"Too much protein","nutriments":{"energy-kcal_100g":300,"proteins_100g":250}},"not an object",{"product_name":42,"nutriments":{}},{"code":"<script>","product_name":"Odd code","serving_quantity":999999,"brands":",","nutriments":{"energy-kcal_100g":50,"proteins_100g":1}}]}"#
+        let h = found(hostile)
+        check(h.count == 1 && h[0].name == "Odd code" && h[0].serving == nil && h[0].brand == nil && h[0].id.hasPrefix("result-"), "entries without a name, with text for numbers or with impossible values are dropped; odd extras are ignored, never trusted")
+        let many = "{\"products\":[" + (0..<120).map { "{\"code\":\"\(10_000_000 + $0)\",\"product_name\":\"Food \($0)\",\"nutriments\":{\"energy-kcal_100g\":100,\"proteins_100g\":5}}" }.joined(separator: ",") + "]}"
+        check(found(many).count == FoodLookup.maxResults, "a long reply is cut to a short list")
+        let twice = #"{"products":[{"code":"20047559","product_name":"A","nutriments":{"energy-kcal_100g":1,"proteins_100g":1}},{"code":"20047559","product_name":"A again","nutriments":{"energy-kcal_100g":1,"proteins_100g":1}}]}"#
+        check(found(twice).count == 1, "the same product is listed once")
+        check(found("").isEmpty && found("[]").isEmpty && found("{\"products\":5}").isEmpty && FoodLookup.search(Data(count: FoodLookup.maxReplyBytes + 1)).isEmpty, "anything that is not a result list gives no results")
+        let long = found("{\"products\":[{\"product_name\":\"" + String(repeating: "n", count: 5000) + "\",\"nutriments\":{\"energy-kcal_100g\":10,\"proteins_100g\":1}}]}")
+        check(long.first?.name.count == Limits.maxName, "a very long name is cut to length")
+        // A result only fills the form; logging still goes through the same checked path as a typed entry.
+        let logged = FoodLookup.food(name: r[1].name, kcal: r[1].kcal, protein: r[1].protein, grams: r[1].serving ?? 100)
+        check(logged?.name == "Greek Style Natural Light 2% fat" && logged?.calories == 116 && logged?.protein == 12, "a chosen result becomes the amount eaten, through the usual checks")
+    }
+
     section("reminders") {
         let days = CustomPlanner.build(TrainingPreferences()).days
         let training = days.filter { $0.minutes > 0 }

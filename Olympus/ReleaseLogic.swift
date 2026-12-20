@@ -123,6 +123,43 @@ struct FoodLookup: Codable {
         let d = n.doubleValue; return d.isFinite ? d : nil
     }
     static func validBarcode(_ s:String)->Bool { [8,12,13,14].contains(s.count) && s.utf8.allSatisfy{(48...57).contains($0)} }
+
+    // MARK: Search by name
+
+    /// One search result, per 100 g. `serving` is the pack's stated serving in grams when it gives a usable one.
+    struct Found: Identifiable, Equatable { let id: String; let name: String; let brand: String?; let kcal: Double; let protein: Double; let serving: Double? }
+    static let maxResults = 25
+    static let queryLength = 2...80
+
+    /// The words to search for, or nil when there is nothing sensible to send.
+    static func query(_ text: String) -> String? {
+        let words = text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
+        guard queryLength.contains(words.count), words.contains(where: { $0.isLetter || $0.isNumber }) else { return nil }
+        return words
+    }
+    /// The request for a name search. Only the search words are sent; nothing about the person.
+    static func searchURL(_ text: String) -> URL? {
+        guard let words = query(text), var parts = URLComponents(string: "https://world.openfoodfacts.org/cgi/search.pl") else { return nil }
+        parts.queryItems = [("search_terms", words), ("search_simple", "1"), ("action", "process"), ("json", "1"), ("page_size", "30"), ("fields", "code,product_name,brands,serving_quantity,nutriments")].map { URLQueryItem(name: $0.0, value: $0.1) }
+        return parts.url
+    }
+    /// Results of a name search. Untrusted, like a barcode reply: size-limited, at most `maxResults`, and an entry
+    /// is kept only if it has a name and plain numbers in a plausible range. Nothing is guessed or filled in.
+    static func search(_ bytes: Data) -> [Found] {
+        guard bytes.count <= maxReplyBytes, let json = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any], let products = json["products"] as? [Any] else { return [] }
+        var found: [Found] = [], seen = Set<String>()
+        for (index, entry) in products.prefix(200).enumerated() {
+            guard found.count < maxResults, let p = entry as? [String: Any], let label = p["product_name"] as? String, let n = p["nutriments"] as? [String: Any] else { continue }
+            let name = Limits.name(label)
+            guard !name.isEmpty, let kcal = number(n["energy-kcal_100g"]), let protein = number(n["proteins_100g"]), (0...1000).contains(kcal), (0...100).contains(protein) else { continue }
+            let brand = (p["brands"] as? String).flatMap { $0.split(separator: ",").first }.map { String(Limits.name(String($0)).prefix(60)) }.flatMap { $0.isEmpty ? nil : $0 }
+            let serving = number(p["serving_quantity"]).flatMap { (1...2000).contains($0) ? $0 : nil }
+            let code = (p["code"] as? String).flatMap { validBarcode($0) ? $0 : nil } ?? "result-\(index)"
+            guard seen.insert(code).inserted else { continue }
+            found.append(Found(id: code, name: name, brand: brand, kcal: kcal, protein: protein, serving: serving))
+        }
+        return found
+    }
 }
 enum BackupValidation {
     static let maxBytes = 25_000_000

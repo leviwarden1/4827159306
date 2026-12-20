@@ -22,6 +22,7 @@ Nothing is stored in iCloud by Olympus. If iPhone backup is on, iOS includes the
 |---|---|---|
 | You tap "Find ingredient matches" for a recipe | The ingredient search text and, if you entered one, your own USDA API key | USDA FoodData Central (`api.nal.usda.gov`) |
 | You look up a barcode | The barcode number | Open Food Facts (`world.openfoodfacts.org`) |
+| You search for a food by name | The words you typed | Open Food Facts (`world.openfoodfacts.org`) |
 | You open a research source | A normal web request, in Safari | The journal or agency site |
 | You tap "Technique & video search" | The exercise name, as a search | YouTube, in Safari or the YouTube app |
 

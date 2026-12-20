@@ -340,3 +340,54 @@ struct MovementNote: View {
         }
     }
 }
+
+// MARK: - Food search by name
+
+/// Search a public food database by name. Only the search words are sent. A result fills the form below it,
+/// where the person checks the numbers and the amount before anything is logged.
+struct FoodSearchPanel: View {
+    let pick: (FoodLookup.Found) -> Void
+    @State private var text = ""
+    @State private var results: [FoodLookup.Found] = []
+    @State private var loading = false
+    @State private var message = ""
+
+    var body: some View {
+        Panel {
+            Text("Find a food").font(.title2.bold())
+            TextField("Search by name, such as Greek yogurt", text: $text).textInputAutocapitalization(.never).submitLabel(.search).onSubmit { Task { await search() } }
+            Primary(title: loading ? "Searching…" : "Search", symbol: "magnifyingglass") { Task { await search() } }.disabled(loading || FoodLookup.query(text) == nil)
+            if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary) }
+            ForEach(results) { food in
+                Divider()
+                Button { pick(food) } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(food.name).foregroundStyle(.primary).multilineTextAlignment(.leading)
+                            Text((food.brand.map { $0 + " · " } ?? "") + "\(Int(food.kcal.rounded())) kcal · \(food.protein.formatted(.number.precision(.fractionLength(0...1)))) g protein per 100 g").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 52).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            Text("Sends only your search words to Open Food Facts. Entries are added by the public and can be wrong or incomplete, so check the numbers against the pack.").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    @MainActor private func search() async {
+        guard !loading, let url = FoodLookup.searchURL(text) else { return }
+        loading = true; message = ""; results = []
+        defer { loading = false }
+        do {
+            var request = URLRequest(url: url)
+            request.setValue("OlympusFitness/2.5", forHTTPHeaderField: "User-Agent"); request.timeoutInterval = 20
+            let (bytes, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { message = "The food database is not answering. Try again, or enter the values yourself below."; return }
+            results = FoodLookup.search(bytes)
+            message = results.isEmpty ? "Nothing with usable nutrition was found. Try other words, or enter the values yourself below." : "Choose one, then check the numbers and the amount before logging."
+        } catch { message = "Search is unavailable. Enter the values yourself below." }
+    }
+}

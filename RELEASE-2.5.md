@@ -1,4 +1,4 @@
-# Olympus 2.5 — what to aim for today, and everyday movement
+# Olympus 2.5 — what to aim for today, everyday movement, and food search
 
 Owner direction: a step-trend feature seen in another app's advert "could be a feature", and "include every
 feature Built With Science+ offers". This release builds the parts of both that are code. The parts that are
@@ -20,8 +20,20 @@ a shipping build: nothing here has run on a physical iPhone or Watch.
     note. Someone whose usual is under 3,000 steps (a phone left on the desk) is never told they moved less.
   - Step counts are read from Apple Health and not stored by Olympus. Only the date the note was dismissed is saved.
 
+- **Find a food by name.** "Find or scan a food" (Nutrition) now starts with a search box. Results come from
+  Open Food Facts, the public database the barcode lookup already uses, and show calories and protein per 100 g.
+  Choosing one fills the existing form, with the pack's serving as the amount when it states one; the person
+  checks the numbers and the amount before logging.
+  - Only the search words are sent. The reply is untrusted: size-limited, at most 25 results, and an entry is kept
+    only if it has a name and plain numbers in a plausible range. The parser was written against the live
+    service's real reply (20 Dec 2026).
+  - The entries are added by the public and can be wrong; the screen says so. USDA's database would be the more
+    authoritative source for plain foods, but its shared demo key was refusing requests ("too many requests") when
+    tried, so it needs the owner's own free key before it can be the default.
+
 ## Tests
-- Portable suite: 626 assertions (192 from 2.0 + 434). New: what to aim for today 10, everyday movement 12.
+- Portable suite: 637 assertions (192 from 2.0 + 445). New: what to aim for today 10, everyday movement 12,
+  food search by name 11.
 - Simulator: each exercise shows "Today's aim"; a new test uses sample step history (a debug-only launch
   argument, checked to be absent from the release binary) to show the note, dismiss it and confirm it stays
   dismissed after a relaunch.
@@ -45,7 +57,7 @@ not be opened from the build environment, so this is its marketing, not a hands-
 | Ask-anything AI assistant | Partly: "Ask Olympus" changes the plan and answers from a small reviewed library, on the phone |
 | 250+ video exercise tutorials | **No.** Written cues and a YouTube search only |
 | AI meal scanner (photo of a meal) | **No.** Olympus reads nutrition labels, not plates |
-| Large food database, 200+ recipes | **Partly.** About twenty built-in meals, your own recipes, barcode lookup; no search by name |
+| Large food database, 200+ recipes | **Partly.** Search by name and barcode (Open Food Facts, this release), your own recipes; about twenty built-in meals |
 | Calorie targets that adjust weekly | **No.** Targets are set by the person |
 
 What each gap needs:
@@ -53,8 +65,6 @@ What each gap needs:
 - **Meal photo scanner and an open-ended AI assistant:** a paid cloud AI service and a small server to hold its
   key (a key can never ship inside the app), plus consent wording, because a photo or a question would leave the
   phone. CLAUDE.md requires cost, consent and privacy to be explained first, and portion confirmation for photos.
-- **Food search by name:** buildable; it needs the two public food databases to be reachable from the build
-  environment so their replies can be checked.
 - **Weekly calorie adjustment:** buildable as a suggestion the person approves, using the body-weight log. It is
   nutrition advice, so the rule (how much, how often, lower limits, who it is never offered to) should be set
   with a dietitian before it ships. Olympus has no fat-loss goal today, by design.
