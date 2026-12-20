@@ -52,9 +52,14 @@ final class WalkthroughTests: XCTestCase {
     }
 
     /// Scroll until the element can be tapped.
+    /// Scroll until the element can be tapped, in whichever direction it lies: a screen may already be scrolled
+    /// past it (on a rest day the first-run test reaches Train after scrolling it to the bottom).
     private func reveal(_ element: XCUIElement) -> Bool {
         var tries = 0
-        while element.exists, !element.isHittable, tries < 8 { app.swipeUp(); tries += 1 }
+        while element.exists, !element.isHittable, tries < 12 {
+            if element.frame.minY < 140 { app.swipeDown() } else { app.swipeUp() }
+            tries += 1
+        }
         return element.exists && element.isHittable
     }
 
