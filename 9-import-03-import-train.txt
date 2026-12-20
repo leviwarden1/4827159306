@@ -1,0 +1,144 @@
+Attributes: Application, 0x118ff2940, pid: 83578, label: 'Olympus'
+Element subtree:
+ →Application, 0x118ff2940, pid: 83578, label: 'Olympus'
+    Window (Main), 0x118ff17c0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x118ff1900, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x118ff1a40, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x118ff1b80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x118ff3200, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x118ff3340, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x118ff3480, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x118ff35c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x118ff3700, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x118ff3840, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x118ff3980, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x118ff3ac0, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x118ff30c0, {{0.0, 62.0}, {402.0, 106.0}}, identifier: 'Train'
+                              StaticText, 0x118ff1cc0, {{16.0, 119.7}, {78.7, 40.7}}, label: 'Train'
+                            Other, 0x118ff1e00, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x118ff1f40, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x118ff2080, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x118ff21c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                    ScrollView, 0x118ff2300, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x118ff2440, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x118ff2580, {{0.0, 0.0}, {402.0, 170.8}}
+                                        Other, 0x118ff2800, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Other, 0x118ff2f80, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x118ff2e40, {{0.0, 726.2}, {402.0, 147.8}}
+                                          Image, 0x118ff2a80, {{-120.0, 731.0}, {642.0, 286.0}}, identifier: 'AdditionalDimmingOverlay'
+                                          Other, 0x118ff3c00, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x118ff3d40, {{0.0, 726.2}, {402.0, 147.8}}
+                                          Other, 0x118ff3e80, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x118ff2bc0, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x118ff2d00, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Other, 0x115e975c0, {{0.0, 168.0}, {402.0, 867.0}}
+                                        StaticText, 0x115e97840, {{16.0, 184.0}, {244.7, 26.3}}, label: 'General health & fitness'
+                                        StaticText, 0x115e97480, {{16.0, 214.3}, {114.0, 14.3}}, label: 'Your custom routine'
+                                        StaticText, 0x115e97200, {{20.0, 246.7}, {92.3, 24.0}}, label: 'This week'
+                                        Button, 0x115e96f80, {{34.0, 284.7}, {334.0, 69.0}}, label: 'Monday, Workout, Home · 21 min'
+                                          Image, 0x115e97e80, {{36.3, 312.0}, {25.0, 14.7}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                                          StaticText, 0x115e96e40, {{77.7, 292.7}, {45.0, 14.3}}, label: 'Monday'
+                                          StaticText, 0x115e970c0, {{77.7, 309.0}, {67.3, 20.3}}, label: 'Workout'
+                                          StaticText, 0x106bf7340, {{77.7, 331.3}, {80.3, 14.3}}, label: 'Home · 21 min'
+                                          Image, 0x106bf6e40, {{360.7, 313.3}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x106bf6d00, {{34.0, 354.0}, {334.0, 69.0}}, label: 'Tuesday, Recovery, Rest day'
+                                          Image, 0x118fe2bc0, {{39.7, 378.3}, {19.7, 20.3}}, identifier: 'moon.stars.fill', label: 'Clear Night'
+                                          StaticText, 0x118fe2d00, {{76.0, 362.0}, {47.3, 14.3}}, label: 'Tuesday'
+                                          StaticText, 0x118fe0500, {{76.0, 378.3}, {74.0, 20.3}}, label: 'Recovery'
+                                          StaticText, 0x118fe0280, {{76.0, 400.7}, {49.0, 14.3}}, label: 'Rest day'
+                                          Image, 0x118fe0640, {{360.7, 382.7}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x118fe0780, {{34.0, 423.3}, {334.0, 69.0}}, label: 'Wednesday, Workout, Home · 37 min'
+                                          Image, 0x118fe08c0, {{36.3, 450.7}, {25.0, 14.7}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                                          StaticText, 0x118fe0a00, {{77.7, 431.3}, {65.7, 14.3}}, label: 'Wednesday'
+                                          StaticText, 0x118fe0b40, {{77.7, 447.7}, {67.3, 20.3}}, label: 'Workout'
+                                          StaticText, 0x118fe0c80, {{77.7, 470.0}, {82.0, 14.3}}, label: 'Home · 37 min'
+                                          Image, 0x118fe2800, {{360.7, 452.0}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x118fe3840, {{34.0, 492.7}, {334.0, 69.0}}, label: 'Thursday, Recovery, Rest day'
+                                          Image, 0x118fe2080, {{39.7, 517.0}, {19.7, 20.3}}, identifier: 'moon.stars.fill', label: 'Clear Night'
+                                          StaticText, 0x118fe1680, {{76.0, 500.7}, {53.0, 14.3}}, label: 'Thursday'
+                                          StaticText, 0x118fe2a80, {{76.0, 517.0}, {74.0, 20.3}}, label: 'Recovery'
+                                          StaticText, 0x118fe1540, {{76.0, 539.3}, {49.0, 14.3}}, label: 'Rest day'
+                                          Image, 0x118fe0000, {{360.7, 521.3}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x115e34000, {{34.0, 562.0}, {334.0, 69.0}}, label: 'Friday, Recovery, Rest day'
+                                          Image, 0x115e34140, {{39.7, 586.3}, {19.7, 20.3}}, identifier: 'moon.stars.fill', label: 'Clear Night'
+                                          StaticText, 0x115e34280, {{76.0, 570.0}, {35.0, 14.3}}, label: 'Friday'
+                                          StaticText, 0x115e343c0, {{76.0, 586.3}, {74.0, 20.3}}, label: 'Recovery'
+                                          StaticText, 0x115e34500, {{76.0, 608.7}, {49.0, 14.3}}, label: 'Rest day'
+                                          Image, 0x115e34640, {{360.7, 590.7}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x115e34780, {{34.0, 631.3}, {334.0, 69.0}}, label: 'Saturday, Recovery, Rest day'
+                                          Image, 0x115e348c0, {{39.7, 655.7}, {19.7, 20.3}}, identifier: 'moon.stars.fill', label: 'Clear Night'
+                                          StaticText, 0x115e34a00, {{76.0, 639.3}, {50.3, 14.3}}, label: 'Saturday'
+                                          StaticText, 0x115e34b40, {{76.0, 655.7}, {74.0, 20.3}}, label: 'Recovery'
+                                          StaticText, 0x115e34c80, {{76.0, 678.0}, {49.0, 14.3}}, label: 'Rest day'
+                                          Image, 0x115e34dc0, {{360.7, 660.0}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x115e34f00, {{34.0, 700.7}, {334.0, 69.0}}, label: 'Sunday, Today, Recovery, Rest day'
+                                          Image, 0x115e35040, {{39.7, 725.0}, {19.7, 20.3}}, identifier: 'moon.stars.fill', label: 'Clear Night'
+                                          StaticText, 0x115e35180, {{76.0, 708.7}, {42.0, 14.3}}, label: 'Sunday'
+                                          StaticText, 0x115e352c0, {{124.0, 708.7}, {35.3, 14.3}}, label: 'Today'
+                                          StaticText, 0x115e35400, {{76.0, 725.0}, {74.0, 20.3}}, label: 'Recovery'
+                                          StaticText, 0x115e35540, {{76.0, 747.3}, {49.0, 14.3}}, label: 'Rest day'
+                                          Image, 0x115e35680, {{360.7, 729.3}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        StaticText, 0x115e357c0, {{20.0, 793.7}, {47.3, 24.0}}, label: 'More'
+                                        Button, 0x115e35900, {{34.0, 831.7}, {334.0, 52.0}}, label: 'Explore workouts, A one-off session. Your plan stays as it is.'
+                                          Image, 0x115e35a40, {{39.7, 849.3}, {16.7, 16.7}}, identifier: 'magnifyingglass', label: 'Search'
+                                          StaticText, 0x115e35b80, {{76.0, 839.3}, {130.7, 20.3}}, label: 'Explore workouts'
+                                          StaticText, 0x115e35cc0, {{76.0, 861.7}, {236.0, 14.3}}, label: 'A one-off session. Your plan stays as it is.'
+                                          Image, 0x115e35e00, {{360.7, 852.0}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x115e35f40, {{34.0, 884.0}, {334.0, 52.7}}, label: 'Change my plan, Rebuild it, edit it yourself, or set your equipment'
+                                          Image, 0x115e36080, {{39.3, 903.0}, {17.3, 14.7}}, identifier: 'slider.horizontal.3', label: 'Edit'
+                                          StaticText, 0x115e361c0, {{76.0, 884.0}, {123.0, 20.3}}, label: 'Change my plan'
+                                          StaticText, 0x115e36300, {{76.0, 906.3}, {183.3, 30.3}}, label: 'Rebuild it, edit it yourself, or set your equipment'
+                                          Image, 0x115e36440, {{360.7, 904.7}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                        Button, 0x115e36580, {{34.0, 937.0}, {334.0, 52.0}}, label: 'Sports conditioning'
+                                          Image, 0x115e366c0, {{36.7, 955.3}, {22.7, 15.7}}, identifier: 'sportscourt', label: 'sportscourt'
+                                          StaticText, 0x115e36800, {{34.0, 937.0}, {334.0, 52.0}}, label: 'Sports conditioning'
+                                          Image, 0x115e36940, {{360.7, 957.3}, {6.7, 11.7}}, identifier: 'chevron.right', label: 'Forward'
+                                      Other, 0x115e36a80, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x115e36bc0, {{396.0, 119.0}, {3.0, 523.0}}
+                                      Other, 0x115e36d00, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x115e36e40, {{396.0, 119.0}, {3.0, 523.0}}
+                            Other, 0x115e36f80, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x115e370c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115e37200, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x115e37340, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x115e37480, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x115e375c0, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x115e37700, {{21.0, 791.0}, {78.0, 54.0}}
+                        Other, 0x115e37840, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x115e37980, {{25.0, 795.0}, {78.0, 54.0}}, identifier: 'sun.max', label: 'Today'
+                            Image, 0x115e37ac0, {{50.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x115e37c00, {{93.5, 795.0}, {78.0, 54.0}}, identifier: 'dumbbell', label: 'Train', Selected
+                            Image, 0x115e37d40, {{115.5, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x115e37e80, {{162.0, 795.0}, {78.0, 54.0}}, identifier: 'fork.knife', label: 'Nutrition'
+                            Image, 0x115e90000, {{190.0, 798.7}, {21.7, 30.7}}, identifier: 'fork.knife', label: 'Food'
+                          Button, 0x115e90140, {{230.5, 795.0}, {78.0, 54.0}}, identifier: 'chart.xyaxis.line', label: 'Progress'
+                            Image, 0x115e90280, {{254.5, 802.0}, {30.7, 25.7}}, identifier: 'chart.xyaxis.line', label: 'chart.xyaxis.line'
+                          Button, 0x115e903c0, {{299.0, 795.0}, {78.0, 54.0}}, identifier: 'person.crop.circle', label: 'Coach'
+                            Image, 0x115e90500, {{324.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x115e90640, {{93.5, 795.0}, {78.0, 54.0}}
+                          Other, 0x115e90780, {{93.5, 795.0}, {78.0, 54.0}}
+                            Other, 0x115e908c0, {{93.5, 795.0}, {78.0, 54.0}}
+                            Other, 0x115e90a00, {{93.5, 795.0}, {78.0, 54.0}}
+                              Other, 0x115e90b40, {{93.5, 795.0}, {78.0, 54.0}}
+                                Other, 0x115e90c80, {{93.5, 795.0}, {78.0, 54.0}}
+                                  Other, 0x115e90dc0, {{93.5, 795.0}, {78.0, 54.0}}
+                                Other, 0x115e90f00, {{93.5, 795.0}, {78.0, 54.0}}
+                              Other, 0x115e91040, {{93.5, 795.0}, {78.0, 54.0}}
+                  Other, 0x115e91180, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x115e912c0, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x115e91400, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x115e91540, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x115e91680, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x115e917c0, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x115e91900, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x115e91a40, {{0.0, 791.0}, {402.0, 83.0}}
+    Window, 0x115e91b80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115e91cc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115e91e00, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x118ff2940, pid: 83578, label: 'Olympus'
+Query chain:
+ →Find: Target Application 'com.example.olympusfitness'
+  Output: {
+    Application, 0x115e91f40, pid: 83578, label: 'Olympus'
+  }

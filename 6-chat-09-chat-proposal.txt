@@ -1,0 +1,181 @@
+Attributes: Application, 0x115e37e80, pid: 40288, label: 'Olympus'
+Element subtree:
+ →Application, 0x115e37e80, pid: 40288, label: 'Olympus'
+    Window (Main), 0x115e90000, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115e90140, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115e90280, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115e903c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115e90500, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115e90640, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115e90780, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115e908c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x115e90a00, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x115e90b40, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x115e90c80, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x115e90dc0, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x115e90f00, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'Chat'
+                              Button, 0x115e91040, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Coach'
+                              StaticText, 0x115e91180, {{182.0, 73.7}, {38.0, 20.7}}, label: 'Chat'
+                              Other, 0x115e912c0, {{346.0, 66.0}, {36.0, 36.0}}, label: 'Chat options'
+                                Other, 0x115e91400, {{346.0, 66.0}, {36.0, 36.0}}
+                                  Button, 0x115e91540, {{349.0, 66.0}, {30.0, 36.0}}, label: 'Chat options'
+                                    Button, 0x115e91680, {{349.0, 66.0}, {30.0, 36.0}}
+                                      Image, 0x115e917c0, {{353.0, 73.0}, {22.0, 22.0}}, identifier: 'ellipsis.circle', label: 'More'
+                            Other, 0x115e91900, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x115e91a40, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x115e91b80, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x115e91cc0, {{0.0, 0.0}, {402.0, 874.0}}
+                                    ScrollView, 0x115e91e00, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x115e91f40, {{0.0, -35.3}, {402.0, 546.3}}
+                                        StaticText, 0x115e92080, {{105.7, -19.3}, {280.3, 48.3}}, label: 'You: Will cardio affect muscle growth?'
+                                        Button, 0x115e921c0, {{16.0, 47.0}, {342.0, 272.3}}, label: 'Olympus: Concurrent aerobic and strength training generally preserves hypertrophy and maximal strength gains. Explosive strength may be more sensitive to same-session training.
+
+Sport-specific scheduling and individual fatigue matter. Separating harder sessions is a practical option, not a universal rule.'
+                                          StaticText, 0x115e92300, {{30.0, 61.0}, {314.0, 218.3}}, label: 'Concurrent aerobic and strength training generally preserves hypertrophy and maximal strength gains. Explosive strength may be more sensitive to same-session training.
+
+Sport-specific scheduling and individual fatigue matter. Separating harder sessions is a practical option, not a universal rule.'
+                                          Button, 0x115e92440, {{30.0, 287.3}, {152.0, 18.0}}, label: 'Source and limitations'
+                                        StaticText, 0x115e92580, {{219.7, 337.3}, {166.3, 48.3}}, label: 'You: make today easier'
+                                        StaticText, 0x115e926c0, {{16.0, 403.7}, {232.3, 48.3}}, label: 'Olympus: Today is already a rest day.'
+                                      Other, 0x115e92800, {{0.0, -0.0}, {402.0, 874.0}}
+                                        Other, 0x115e92940, {{0.0, 0.0}, {402.0, 170.8}}
+                                        Other, 0x115e92a80, {{0.0, 603.8}, {402.0, 122.4}}
+                                      Other, 0x115e92bc0, {{0.0, -0.0}, {402.0, 874.0}}
+                                        Other, 0x115e92d00, {{0.0, 0.0}, {402.0, 170.8}}
+                                          Image, 0x115e92e40, {{-120.0, -166.0}, {642.0, 332.0}}, identifier: 'AdditionalDimmingOverlay'
+                                          Other, 0x115e92f80, {{0.0, 0.0}, {402.0, 106.0}}
+                                          Other, 0x115e930c0, {{0.0, 0.0}, {402.0, 170.8}}
+                                            Other, 0x115e93200, {{0.0, 0.0}, {402.0, 170.8}}
+                                          Other, 0x115e93340, {{0.0, 0.0}, {402.0, 170.8}}
+                                            Other, 0x115e93480, {{0.0, 0.0}, {402.0, 170.8}}
+                                          Other, 0x115e935c0, {{0.0, 0.0}, {402.0, 170.8}}
+                                            Other, 0x115e93700, {{0.0, 0.0}, {402.0, 170.8}}
+                                            Other, 0x115e93840, {{0.0, 0.0}, {402.0, 170.8}}
+                                      Other, 0x115e93980, {{369.0, 116.0}, {30.0, 355.0}}, label: 'Vertical scroll bar, 2 pages', value: 79%
+                                        Other, 0x115e93ac0, {{396.0, 168.7}, {3.0, 286.3}}
+                                      Other, 0x115e93c00, {{369.0, 116.0}, {30.0, 355.0}}, label: 'Vertical scroll bar, 2 pages', value: 79%
+                                        Other, 0x115e93d40, {{396.0, 168.7}, {3.0, 286.3}}
+                                    TextField, 0x115e93e80, {{30.0, 499.0}, {288.0, 22.0}}, placeholderValue: 'Message', Keyboard Focused
+                                      Other, 0x115e94000, {{30.0, 499.0}, {0.0, 0.0}}, identifier: '_UITextSelectionRangeAdjustmentContainerView'
+                                        Other, 0x115e94140, {{30.0, 499.0}, {0.0, 0.0}}, identifier: 'com.apple.text.grabber.leading'
+                                          Other, 0x115e94280, {{22.8, 485.5}, {16.5, 16.5}}
+                                          Other, 0x115e943c0, {{30.0, 499.0}, {2.0, 0.0}}
+                                        Other, 0x115e94500, {{30.0, 499.0}, {0.0, 0.0}}, identifier: 'com.apple.text.grabber.leading'
+                                          Other, 0x115e94640, {{22.8, 485.5}, {16.5, 16.5}}
+                                          Other, 0x115e94780, {{30.0, 499.0}, {2.0, 0.0}}
+                                      Other, 0x115e948c0, {{30.0, 507.0}, {288.0, 11.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x115e94a00, {{33.0, 515.0}, {282.0, 3.0}}
+                                    Button, 0x115e94b40, {{342.0, 487.0}, {44.0, 44.0}}, identifier: 'arrow.up.circle.fill', label: 'Send', Disabled
+                            Other, 0x115e94c80, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x115e94dc0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115e94f00, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x115e95040, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x115e95180, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x115e952c0, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x115e95400, {{21.0, 791.0}, {78.0, 54.0}}
+                        Other, 0x115e95540, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x115e95680, {{25.0, 795.0}, {78.0, 54.0}}, identifier: 'sun.max', label: 'Today'
+                            Image, 0x115e957c0, {{50.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x115e95900, {{93.5, 795.0}, {78.0, 54.0}}, identifier: 'dumbbell', label: 'Train'
+                            Image, 0x115e95a40, {{115.5, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x115e95b80, {{162.0, 795.0}, {78.0, 54.0}}, identifier: 'fork.knife', label: 'Nutrition'
+                            Image, 0x115e95cc0, {{190.0, 798.7}, {21.7, 30.7}}, identifier: 'fork.knife', label: 'Food'
+                          Button, 0x115e95e00, {{230.5, 795.0}, {78.0, 54.0}}, identifier: 'chart.xyaxis.line', label: 'Progress'
+                            Image, 0x115e95f40, {{254.5, 802.0}, {30.7, 25.7}}, identifier: 'chart.xyaxis.line', label: 'chart.xyaxis.line'
+                          Button, 0x115e96080, {{299.0, 795.0}, {78.0, 54.0}}, identifier: 'person.crop.circle', label: 'Coach', Selected
+                            Image, 0x115e961c0, {{324.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x115e96300, {{299.0, 795.0}, {78.0, 54.0}}
+                          Other, 0x115e96440, {{299.0, 795.0}, {78.0, 54.0}}
+                            Other, 0x115e96580, {{299.0, 795.0}, {78.0, 54.0}}
+                            Other, 0x115e966c0, {{299.0, 795.0}, {78.0, 54.0}}
+                              Other, 0x115e96800, {{299.0, 795.0}, {78.0, 54.0}}
+                                Other, 0x115e96940, {{299.0, 795.0}, {78.0, 54.0}}
+                                  Other, 0x115e96a80, {{299.0, 795.0}, {78.0, 54.0}}
+                                Other, 0x115e96bc0, {{299.0, 795.0}, {78.0, 54.0}}
+                              Other, 0x115e96d00, {{299.0, 795.0}, {78.0, 54.0}}
+                  Other, 0x115e96e40, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x115e96f80, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x115e970c0, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x115e97200, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x115e97340, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x115e97480, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x115e975c0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x115e97700, {{0.0, 791.0}, {402.0, 83.0}}
+    Window, 0x115e97840, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115e97980, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115e97ac0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115e97c00, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x115e97d40, {{0.0, 539.0}, {402.0, 335.0}}, identifier: 'inputView'
+    Window, 0x115e97e80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115e40000, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115e40140, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x115e40280, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x115e403c0, {{0.0, 539.0}, {402.0, 44.0}}
+              Other, 0x115e40500, {{0.0, 539.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x115e40640, {{0.0, -61.0}, {402.0, 1244.0}}
+                  ScrollView, 0x115e40780, {{0.0, 539.0}, {402.0, 44.0}}
+                Other, 0x115e408c0, {{0.0, 539.0}, {402.0, 44.0}}
+                  Other, 0x115e40a00, {{0.0, 539.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x115e40b40, {{0.0, 539.0}, {402.0, 44.0}}
+                      Other, 0x115e40c80, {{0.0, 539.0}, {402.0, 44.0}}
+                        Other, 0x115e40dc0, {{0.0, 539.0}, {134.0, 44.0}}, label: 'I'
+                        Other, 0x115e40f00, {{134.0, 539.0}, {134.0, 44.0}}, label: 'The'
+                        Other, 0x115e41040, {{268.0, 539.0}, {134.0, 44.0}}, label: 'I’m'
+          Other, 0x115e41180, {{0.0, 539.0}, {402.0, 335.0}}
+            Other, 0x115e412c0, {{0.0, 539.0}, {402.0, 335.0}}
+              Other, 0x115e41400, {{0.0, 539.0}, {402.0, 335.0}}
+          Other, 0x115e41540, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x115e41680, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x115e417c0, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x115e41900, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x115e41a40, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x115e41b80, {{4.7, 590.0}, {39.3, 54.0}}, label: 'Q'
+                  Key, 0x115e41cc0, {{44.0, 590.0}, {39.7, 54.0}}, label: 'W'
+                  Key, 0x115e41e00, {{83.7, 590.0}, {39.3, 54.0}}, label: 'E'
+                  Key, 0x115e41f40, {{123.0, 590.0}, {39.7, 54.0}}, label: 'R'
+                  Key, 0x115e42080, {{162.7, 590.0}, {39.3, 54.0}}, label: 'T'
+                  Key, 0x115e421c0, {{202.0, 590.0}, {39.7, 54.0}}, label: 'Y'
+                  Key, 0x115e42300, {{241.7, 590.0}, {39.3, 54.0}}, label: 'U'
+                  Key, 0x115e42440, {{281.0, 590.0}, {39.7, 54.0}}, label: 'I'
+                  Key, 0x115e42580, {{320.7, 590.0}, {39.3, 54.0}}, label: 'O'
+                  Key, 0x115e426c0, {{360.0, 590.0}, {39.7, 54.0}}, label: 'P'
+                  Key, 0x115e42800, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x115e42940, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x115e42a80, {{24.3, 644.0}, {39.3, 54.0}}, label: 'A'
+                  Key, 0x115e42bc0, {{63.7, 644.0}, {39.7, 54.0}}, label: 'S'
+                  Key, 0x115e42d00, {{103.3, 644.0}, {39.3, 54.0}}, label: 'D'
+                  Key, 0x115e42e40, {{142.7, 644.0}, {39.7, 54.0}}, label: 'F'
+                  Key, 0x115e42f80, {{182.3, 644.0}, {39.3, 54.0}}, label: 'G'
+                  Key, 0x115e430c0, {{221.7, 644.0}, {39.7, 54.0}}, label: 'H'
+                  Key, 0x115e43200, {{261.3, 644.0}, {39.3, 54.0}}, label: 'J'
+                  Key, 0x115e43340, {{300.7, 644.0}, {39.7, 54.0}}, label: 'K'
+                  Key, 0x115e43480, {{340.3, 644.0}, {39.3, 54.0}}, label: 'L'
+                  Key, 0x115e435c0, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x115e43700, {{4.7, 698.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift', Selected
+                  Key, 0x115e43840, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x115e43980, {{63.7, 698.0}, {39.7, 54.0}}, label: 'Z'
+                  Key, 0x115e43ac0, {{103.3, 698.0}, {39.3, 54.0}}, label: 'X'
+                  Key, 0x115e43c00, {{142.7, 698.0}, {39.7, 54.0}}, label: 'C'
+                  Key, 0x115e43d40, {{182.3, 698.0}, {39.3, 54.0}}, label: 'V'
+                  Key, 0x115e43e80, {{221.7, 698.0}, {39.7, 54.0}}, label: 'B'
+                  Key, 0x115e28000, {{261.3, 698.0}, {39.3, 54.0}}, label: 'N'
+                  Key, 0x115e28140, {{300.7, 698.0}, {39.7, 54.0}}, label: 'M'
+                  Key, 0x115e28280, {{0.0, 583.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x115e283c0, {{348.0, 698.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x115e28500, {{4.7, 752.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x115e28640, {{103.3, 752.0}, {197.3, 54.0}}, identifier: 'space', label: ' '
+                  Button, 0x115e28780, {{300.7, 752.0}, {99.0, 54.0}}, identifier: 'Return', label: 'return'
+          Other, 0x115e288c0, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x115e28a00, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x115e28b40, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x115e28c80, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x115e28dc0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x115e28f00, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x115e29040, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x115e37e80, pid: 40288, label: 'Olympus'
+Query chain:
+ →Find: Target Application 'com.example.olympusfitness'
+  Output: {
+    Application, 0x115e29180, pid: 40288, label: 'Olympus'
+  }

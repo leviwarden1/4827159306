@@ -1,0 +1,17 @@
+[ 408s] screen: 3-six-six-01-about-you
+[ 435s] screen: 3-six-six-02-schedule
+[ 448s] screen: 3-six-six-03-equipment
+[ 450s] screen: 3-six-six-04-onboarding-1
+[ 457s] screen: 3-six-six-05-onboarding-build
+[ 462s] screen: 3-six-six-06-onboarding-preview
+[ 473s] program saved from onboarding
+[ 479s] screen: 3-six-six-07-train
+[ 487s] week: Monday, Upper body 1 + cardio, Gym · 60 min
+[ 487s] week: Tuesday, Lower body 2 + cardio, Home · 60 min
+[ 487s] week: Wednesday, Upper body 3 + cardio, Gym · 60 min
+[ 487s] week: Thursday, Lower body 4 + cardio, Home · 60 min
+[ 487s] week: Friday, Upper body 5 + cardio, Gym · 60 min
+[ 487s] week: Saturday, Lower body 6 + cardio, Home · 60 min
+[ 487s] week: Sunday, Today, Recovery, Rest day
+[ 488s] screen: 3-six-six-08-train-week
+[ 490s] screen: 3-six-six-09-train-week-end

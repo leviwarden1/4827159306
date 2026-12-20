@@ -1,0 +1,7 @@
+[ 519s] screen: 4-manual-01-back-to-step-1
+[ 525s] screen: 4-manual-02-manual-builder
+[ 526s] manual routine builder opened
+[ 542s] screen: 4-manual-03-today-without-program
+[ 564s] screen: 4-manual-04-discard-dialog
+[ 579s] screen: 4-manual-05-progress-after-discard
+[ 579s] accidental start discarded

@@ -1,0 +1,3 @@
+[1496s] screen: 91-movement-01-movement-note
+[1507s] screen: 91-movement-02-movement-dismissed
+[1519s] tab not reachable: Today

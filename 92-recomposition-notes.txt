@@ -1,0 +1,9 @@
+[1548s] screen: 92-recomposition-01-onboarding-1
+[1554s] screen: 92-recomposition-02-onboarding-2
+[1562s] screen: 92-recomposition-03-onboarding-3
+[1572s] screen: 92-recomposition-04-onboarding-4
+[1578s] screen: 92-recomposition-05-onboarding-build
+[1585s] screen: 92-recomposition-06-onboarding-preview
+[1597s] program saved from onboarding
+[1602s] screen: 92-recomposition-07-train
+[1618s] screen: 92-recomposition-08-recomposition-targets

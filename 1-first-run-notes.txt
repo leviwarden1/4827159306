@@ -1,0 +1,43 @@
+[  18s] screen: 1-first-run-01-first-launch
+[  28s] onboarding shown on first launch
+[  31s] chose a primary goal
+[  32s] screen: 1-first-run-02-onboarding-1
+[  41s] screen: 1-first-run-03-onboarding-2
+[  86s] screen: 1-first-run-04-onboarding-3
+[ 132s] screen: 1-first-run-05-onboarding-4
+[ 139s] screen: 1-first-run-06-onboarding-5
+[ 144s] screen: 1-first-run-07-onboarding-build
+[ 150s] screen: 1-first-run-08-onboarding-preview
+[ 169s] program saved from onboarding
+[ 169s] screen: 1-first-run-09-after-onboarding
+[ 175s] screen: 1-first-run-10-tab-today
+[ 177s] screen: 1-first-run-11-tab-today-scrolled
+[ 183s] screen: 1-first-run-12-tab-train
+[ 186s] screen: 1-first-run-13-tab-train-scrolled
+[ 192s] screen: 1-first-run-14-tab-nutrition
+[ 197s] screen: 1-first-run-15-tab-nutrition-scrolled
+[ 202s] screen: 1-first-run-16-tab-progress
+[ 204s] screen: 1-first-run-17-tab-progress-scrolled
+[ 210s] screen: 1-first-run-18-tab-coach
+[ 213s] screen: 1-first-run-19-tab-coach-scrolled
+[ 221s] logged a meal
+[ 221s] screen: 1-first-run-20-meal-logged
+[ 231s] missing button: Start session
+[ 231s] no session today; starting one from Train
+[ 240s] opening: Monday, Upper body 1 + cardio, Home · 60 min
+[ 242s] screen: 1-first-run-21-day-detail
+[ 248s] workout started
+[ 248s] screen: 1-first-run-22-workout-player
+[ 255s] completed set 1
+[ 255s] screen: 1-first-run-23-workout-set-1-done
+[ 262s] completed set 2
+[ 262s] screen: 1-first-run-24-workout-set-2-done
+[ 272s] screen: 1-first-run-25-workout-finish-dialog
+[ 277s] workout saved
+[ 279s] screen: 1-first-run-26-workout-summary
+[ 283s] screen: 1-first-run-27-after-workout
+[ 288s] screen: 1-first-run-28-progress-after-workout
+[ 298s] screen: 1-first-run-29-relaunch
+[ 298s] no onboarding after relaunch
+[ 304s] screen: 1-first-run-30-progress-after-relaunch
+[ 304s] saved workout present after relaunch

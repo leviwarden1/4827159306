@@ -1,0 +1,12 @@
+[ 681s] screen: 6-chat-01-onboarding-1
+[ 687s] screen: 6-chat-02-onboarding-2
+[ 694s] screen: 6-chat-03-onboarding-3
+[ 704s] screen: 6-chat-04-onboarding-4
+[ 710s] screen: 6-chat-05-onboarding-build
+[ 716s] screen: 6-chat-06-onboarding-preview
+[ 730s] program saved from onboarding
+[ 739s] screen: 6-chat-07-chat-empty
+[ 746s] screen: 6-chat-08-chat-answer
+[ 755s] screen: 6-chat-09-chat-proposal
+[ 760s] today is a rest day; no proposal
+[ 768s] screen: 6-chat-10-chat-declined
