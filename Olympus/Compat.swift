@@ -28,6 +28,16 @@ enum DebugOptions {
         #endif
         return nil
     }
+    /// Sample step history for simulator screenshots: a usual month, then a quieter week. Compiled out of release builds.
+    static var demoSteps: [StepDay]? {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-olympus-steps-demo") {
+            let calendar = Calendar.current, today = calendar.startOfDay(for: Date())
+            return (0...35).compactMap { age in calendar.date(byAdding: .day, value: -age, to: today).map { StepDay(day: $0, steps: age == 0 ? 1512 : age <= 7 ? 4700 + age * 60 : 7600 + (age % 5) * 180) } }
+        }
+        #endif
+        return nil
+    }
 }
 
 /// A light tap for the three moments that matter: a set completed, a meal logged, a workout saved.

@@ -30,7 +30,7 @@ as untrusted: size-limited, range-checked, and never used without your confirmat
 
 ## Apple Health
 Off until you turn it on under Coach. With your permission Olympus reads heart rate, active energy, resting heart rate,
-HRV, VO₂ max and sleep to show context, and writes workouts you record. Health readings are shown, not stored in the
+HRV, VO₂ max, sleep and step counts to show context, and writes workouts you record. Health readings are shown, not stored in the
 Olympus file, except the active-energy total saved with a workout. They are never sent to any service or to a language
 model. Readings are context, not medical measurements. You can turn it off in the app or in the Health app at any time.
 

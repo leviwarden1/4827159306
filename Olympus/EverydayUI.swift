@@ -309,3 +309,34 @@ struct RemindersPage: View {
         .task { await notifier.refreshStatus() }
     }
 }
+
+// MARK: - Everyday movement
+
+/// Steps today beside the other Apple Health tiles. Shown only when Apple Health is on.
+struct StepsTile: View {
+    @EnvironmentObject var store: Store
+    @EnvironmentObject var health: Health
+    var body: some View {
+        let days = DebugOptions.demoSteps ?? health.stepDays
+        if store.data.profile.health || DebugOptions.demoSteps != nil {
+            let s = Movement.summary(days, now: Date(), calendar: .current)
+            Metric(name: s.week.map { "Steps today · \($0.formatted()) a day this week" } ?? "Steps today", value: s.today.map { $0.formatted() } ?? "—", symbol: "figure.walk", tint: .green)
+        }
+    }
+}
+
+/// A calm note when this week is clearly below the person's own usual. At most once a week, and easy to dismiss.
+struct MovementNote: View {
+    @EnvironmentObject var store: Store
+    @EnvironmentObject var health: Health
+    var body: some View {
+        let s = Movement.summary(DebugOptions.demoSteps ?? health.stepDays, now: Date(), calendar: .current)
+        if store.data.profile.health || DebugOptions.demoSteps != nil, Movement.showNote(s, dismissed: store.data.movementNoteDismissed, now: Date()), let text = Movement.note(s) {
+            Panel {
+                Label("You’ve moved less than usual this week", systemImage: "figure.walk").font(.headline)
+                Text(text).font(.subheadline).foregroundStyle(.secondary)
+                Button { store.data.movementNoteDismissed = Date() } label: { Text("Got it").frame(minHeight: 44).contentShape(Rectangle()) }
+            }
+        }
+    }
+}

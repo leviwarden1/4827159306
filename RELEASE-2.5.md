@@ -1,0 +1,67 @@
+# Olympus 2.5 — what to aim for today, and everyday movement
+
+Owner direction: a step-trend feature seen in another app's advert "could be a feature", and "include every
+feature Built With Science+ offers". This release builds the parts of both that are code. The parts that are
+content, a paid service or a nutrition decision are listed at the end with what each would need. Still **not**
+a shipping build: nothing here has run on a physical iPhone or Watch.
+
+## New
+- **What to aim for today.** Under each exercise's "Last: …" line the workout now says, in one sentence, what
+  today's target is: "Stay at 40 lbs. Aim for 9 or more on each set; the weight goes up once every set reaches
+  12", or "Every set reached 12 reps last time, so the weight goes up to 45 lbs". It only describes what the
+  existing progression rule decided; it never sets a weight. A test sweeps rep counts, effort and unfinished
+  sets and checks the sentence says "goes up" exactly when the rule raises the weight.
+- **Steps, quietly.** With Apple Health on, Today shows a "Steps today" tile with the average of the last seven
+  full days. When a week is clearly below the person's own previous four weeks (at most three quarters of it,
+  with enough days recorded in both), one calm note appears: "You've moved less than usual this week … A
+  ten-minute walk after a meal is an easy way back." "Got it" hides it for seven days.
+  - No score, no target, no "wellness age", no health claim, no notification.
+  - A day with no reading is unknown, not zero; fewer than five recorded days this week means no average and no
+    note. Someone whose usual is under 3,000 steps (a phone left on the desk) is never told they moved less.
+  - Step counts are read from Apple Health and not stored by Olympus. Only the date the note was dismissed is saved.
+
+## Tests
+- Portable suite: 626 assertions (192 from 2.0 + 434). New: what to aim for today 10, everyday movement 12.
+- Simulator: each exercise shows "Today's aim"; a new test uses sample step history (a debug-only launch
+  argument, checked to be absent from the release binary) to show the note, dismiss it and confirm it stays
+  dismissed after a relaunch.
+
+## Not verified
+- **No physical device.** Real step counts exist only on a real iPhone; the simulator test uses sample numbers.
+  Apple Health will ask again for permission because step count is a new item.
+- Everything listed as unverified in RELEASE-2.3.md and RELEASE-2.4.md still stands.
+
+## Compared with Built With Science+
+From that app's own App Store and marketing descriptions as found by web search on 20 Dec 2026; its pages could
+not be opened from the build environment, so this is its marketing, not a hands-on comparison.
+
+| It lists | Olympus |
+|---|---|
+| Personalised workout generator; build your own | Has it: checked planner, optional on-device AI, manual editor, paste-in import |
+| Muscle group prioritiser | Has it, more cautiously: priorities move those exercises earlier; they do not add sets |
+| Progressive overload guidance each session | Has it; "what to aim for today" (this release) now says it in words |
+| Rest timers, exercise swaps, offline use, weight tracking | Has them |
+| Barcode scanner | Has it (Open Food Facts) |
+| Ask-anything AI assistant | Partly: "Ask Olympus" changes the plan and answers from a small reviewed library, on the phone |
+| 250+ video exercise tutorials | **No.** Written cues and a YouTube search only |
+| AI meal scanner (photo of a meal) | **No.** Olympus reads nutrition labels, not plates |
+| Large food database, 200+ recipes | **Partly.** About twenty built-in meals, your own recipes, barcode lookup; no search by name |
+| Calorie targets that adjust weekly | **No.** Targets are set by the person |
+
+What each gap needs:
+- **Video tutorials:** licensed or commissioned footage. Content, not code.
+- **Meal photo scanner and an open-ended AI assistant:** a paid cloud AI service and a small server to hold its
+  key (a key can never ship inside the app), plus consent wording, because a photo or a question would leave the
+  phone. CLAUDE.md requires cost, consent and privacy to be explained first, and portion confirmation for photos.
+- **Food search by name:** buildable; it needs the two public food databases to be reachable from the build
+  environment so their replies can be checked.
+- **Weekly calorie adjustment:** buildable as a suggestion the person approves, using the body-weight log. It is
+  nutrition advice, so the rule (how much, how often, lower limits, who it is never offered to) should be set
+  with a dietitian before it ships. Olympus has no fat-loss goal today, by design.
+- **More recipes:** content with nutrition figures that need checking.
+
+Olympus must not copy that app's programmes, videos, recipes, wording or name, or present answers as coming from
+its presenter.
+
+## Verified
+_To be filled in from the run that builds this version._

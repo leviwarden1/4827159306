@@ -246,3 +246,88 @@ enum Reminders {
         return (until, "Rest is over", next.map { "Next: \($0)" } ?? "Ready for the next set.")
     }
 }
+
+// MARK: - What to aim for today
+
+/// One plain sentence on what to aim for in this exercise today. It only describes what `Progression.next`
+/// already decided; it never sets a weight itself.
+enum SessionTarget {
+    /// A load with its unit, in kilograms when the person chose them and the exercise is recorded in pounds.
+    static func load(_ pounds: Double, unit: String, kg: Bool) -> String {
+        let metric = kg && unit.lowercased().contains("lb")
+        let value = metric ? pounds * 0.45359237 : pounds
+        var number = String(format: "%.2f", value)
+        while number.hasSuffix("0") { number.removeLast() }
+        if number.hasSuffix(".") { number.removeLast() }
+        let shown = metric ? unit.replacingOccurrences(of: "lbs", with: "kg").replacingOccurrences(of: "lb", with: "kg") : unit
+        return number + " " + shown
+    }
+
+    /// `today` is the weight already set for the next set of this session (pounds, as stored).
+    static func line(exercise e: Exercise, previous: [LiftSet]?, today: Double, kg: Bool) -> String {
+        let loaded = e.unit != "seconds" && e.unit != "bodyweight" && e.increment > 0
+        let what = e.unit == "seconds" ? "seconds" : "reps"
+        let done = previous?.filter(\.done) ?? []
+        guard let last = done.last else {
+            return loaded ? "First time: start light. Find a weight you can do for \(e.low)–\(e.high) reps with a couple left." : "First time: aim for \(e.low)–\(e.high) \(what) with good form."
+        }
+        guard loaded else {
+            let most = done.map(\.reps).max() ?? last.reps
+            return most >= e.high ? "You reached \(most) \(what) last time. Aim to match that with good form." : "Aim for \(min(e.high, most + 1)) \(what) on your best set, up from \(most)."
+        }
+        let now = load(today, unit: e.unit, kg: kg)
+        if today > last.weight + 0.001 { return "Every set reached \(e.high) reps last time, so the weight goes up to \(now). Aim for \(e.low) or more." }
+        if today < last.weight - 0.001 { return "Lighter today at \(now). Aim for \(e.low)–\(e.high) reps." }
+        if done.count < (previous?.count ?? 0) { return "Stay at \(now) and finish every set. The weight goes up once every set reaches \(e.high)." }
+        if done.contains(where: { $0.reserve <= 0 }) { return "Last time was all-out. Stay at \(now) and aim to match your reps with one left." }
+        if !done.allSatisfy({ abs($0.weight - last.weight) < 0.001 }) { return "Use \(now) for every set. The weight goes up once every set reaches \(e.high)." }
+        let fewest = done.map(\.reps).min() ?? last.reps
+        return "Stay at \(now). Aim for \(min(e.high, fewest + 1)) or more on each set; the weight goes up once every set reaches \(e.high)."
+    }
+}
+
+// MARK: - Everyday movement
+
+/// One day's step count as Apple Health reported it. A day with no reading is absent, never zero.
+struct StepDay: Equatable { let day: Date; let steps: Int }
+
+struct MovementSummary: Equatable {
+    /// Steps so far today, the average of the last seven complete days, and the average of the four weeks before those.
+    var today: Int?; var week: Int?; var usual: Int?
+    /// True only when this week is clearly below the person's own usual.
+    var lower = false
+}
+
+/// Compares this week's steps with the person's own recent normal. No target, no score, no health claim.
+enum Movement {
+    static let enoughRecent = 5, enoughUsual = 14, lowestUsual = 3000, drop = 0.75
+    static let quietFor: TimeInterval = 7 * 86_400
+
+    static func summary(_ days: [StepDay], now: Date, calendar: Calendar) -> MovementSummary {
+        let start = calendar.startOfDay(for: now)
+        var byAge: [Int: Int] = [:]
+        for d in days where (0...200_000).contains(d.steps) {
+            guard let age = calendar.dateComponents([.day], from: calendar.startOfDay(for: d.day), to: start).day, (0...35).contains(age) else { continue }
+            byAge[age] = max(byAge[age] ?? 0, d.steps)
+        }
+        func average(_ ages: ClosedRange<Int>, atLeast: Int) -> Int? {
+            let values = ages.compactMap { byAge[$0] }
+            return values.count >= atLeast ? Int((Double(values.reduce(0, +)) / Double(values.count)).rounded()) : nil
+        }
+        var s = MovementSummary(today: byAge[0], week: average(1...7, atLeast: enoughRecent), usual: average(8...35, atLeast: enoughUsual))
+        if let week = s.week, let usual = s.usual { s.lower = usual >= lowestUsual && Double(week) <= drop * Double(usual) }
+        return s
+    }
+
+    /// The note is shown at most once a week: dismissing it keeps it away for seven days.
+    static func showNote(_ s: MovementSummary, dismissed: Date?, now: Date) -> Bool {
+        guard s.lower else { return false }
+        guard let dismissed, dismissed <= now else { return true }
+        return now.timeIntervalSince(dismissed) >= quietFor
+    }
+
+    static func note(_ s: MovementSummary) -> String? {
+        guard s.lower, let week = s.week, let usual = s.usual else { return nil }
+        return "About \(week.formatted()) steps a day, against your usual \(usual.formatted()). A ten-minute walk after a meal is an easy way back."
+    }
+}

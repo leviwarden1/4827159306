@@ -52,6 +52,8 @@ struct AppData: Codable {
     var bodyWeights:[WeightEntry]?
     /// Notification choices (2.4). Nil means everything is off.
     var reminders:ReminderSettings?
+    /// When the "moved less than usual" note was last dismissed (2.5). Step counts themselves are never stored.
+    var movementNoteDismissed:Date?
 }
 enum Progression {
     static func next(exercise: Exercise, previous: [LiftSet]?) -> Double {

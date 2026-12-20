@@ -65,7 +65,7 @@ jobs:
           check "Health, camera and Live Activity declarations are present" '[ -n "$(plist "$APP/Info.plist" NSHealthShareUsageDescription)" ] && [ -n "$(plist "$APP/Info.plist" NSHealthUpdateUsageDescription)" ] && [ -n "$(plist "$APP/Info.plist" NSCameraUsageDescription)" ] && [ "$(plist "$APP/Info.plist" NSSupportsLiveActivities)" = "true" ]'
           check "iPhone binary is arm64" 'lipo -archs "$APP/Olympus" | grep -q arm64'
           # Test-only launch arguments must not exist in a release binary.
-          check "test-only launch arguments are compiled out" '! strings "$APP/Olympus" | grep -q -e "-olympus-reset" -e "-olympus-dark"'
+          check "test-only launch arguments are compiled out" '! strings "$APP/Olympus" | grep -q -e "-olympus-reset" -e "-olympus-dark" -e "-olympus-steps-demo"'
           echo "ARCHIVE: warnings $(grep -c ' warning: ' archive.log || true), errors $(grep -c ' error: ' archive.log || true)"
           grep ' warning: ' archive.log | sed -E 's/^.*( warning: )/ARCHIVE WARNING:\1/' | sort -u | head -20 || true
           exit $fail

@@ -113,6 +113,59 @@ import Foundation
         check((try? BackupValidation.decode(old))?.bodyWeights == nil, "records saved before this version load unchanged")
     }
 
+    section("what to aim for today") {
+        let e = Plan.lateral   // a loaded exercise with a rep range and an increment
+        func sets(_ weight: Double, _ reps: [Int], reserve: Int = 2, done: Bool = true) -> [LiftSet] { reps.map { LiftSet(weight: weight, reps: $0, done: done, reserve: reserve) } }
+        func aim(_ previous: [LiftSet]?) -> String { SessionTarget.line(exercise: e, previous: previous, today: previous.map { Progression.next(exercise: e, previous: $0) } ?? e.weight, kg: false) }
+        check(aim(nil).hasPrefix("First time") && aim(sets(5, [10, 10], done: false)).hasPrefix("First time"), "with no completed history it says how to start, without naming a number as a target")
+        let top = sets(e.weight, Array(repeating: e.high, count: e.sets))
+        check(aim(top).contains("goes up to") && Progression.next(exercise: e, previous: top) > e.weight, "when every set reached the top of the range it says the weight goes up, as the progression rule decided")
+        var short = top; short[0].reps = e.high - 3
+        check(aim(short).hasPrefix("Stay at") && aim(short).contains("\(e.high - 2) or more") && Progression.next(exercise: e, previous: short) == e.weight, "otherwise it says to stay, and to beat the weakest set by one")
+        check(aim(sets(e.weight, Array(repeating: e.high, count: e.sets), reserve: 0)).hasPrefix("Last time was all-out"), "an all-out session is not followed by more weight")
+        var unfinished = top; unfinished[1].done = false
+        check(aim(unfinished).contains("finish every set"), "unfinished sets are finished before weight is added")
+        var mixed = top; mixed[0].weight = e.weight + e.increment
+        check(aim(mixed).hasPrefix("Use ") && aim(mixed).contains("for every set"), "mixed weights are evened out first")
+        check(SessionTarget.line(exercise: e, previous: top, today: e.weight - e.increment, kg: false).hasPrefix("Lighter today"), "a deliberately lighter session is described as lighter, not as a missed target")
+        // The sentence never disagrees with the rule: it says "goes up" exactly when the rule raises the weight.
+        var agree = true
+        for reps in [e.low, e.high - 1, e.high, e.high + 2] { for reserve in 0...4 { for missing in [false, true] {
+            var p = sets(e.weight, Array(repeating: reps, count: e.sets), reserve: reserve); if missing { p[0].done = false }
+            let raised = Progression.next(exercise: e, previous: p) > e.weight
+            if aim(p).contains("goes up to") != raised { agree = false }
+        }}}
+        check(agree, "the guidance says the weight goes up exactly when the progression rule raises it")
+        let body = Exercise(name: "Test push-up", muscle: "Chest", sets: 2, low: 6, high: 15, weight: 0, increment: 0, unit: "bodyweight", rest: 60, cues: [])
+        check(SessionTarget.line(exercise: body, previous: [LiftSet(weight: 0, reps: 8, done: true)], today: 0, kg: false) == "Aim for 9 reps on your best set, up from 8." && SessionTarget.line(exercise: body, previous: [LiftSet(weight: 0, reps: 15, done: true)], today: 0, kg: false).contains("match"), "a bodyweight exercise aims for one more, up to the top of its range")
+        check(SessionTarget.load(45, unit: "lbs / hand", kg: false) == "45 lbs / hand" && SessionTarget.load(45, unit: "lbs / hand", kg: true) == "20.41 kg / hand" && SessionTarget.load(7.5, unit: "lb", kg: false) == "7.5 lb" && SessionTarget.load(10, unit: "seconds", kg: true) == "10 seconds", "weights are shown in the chosen unit")
+    }
+
+    section("everyday movement") {
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date(timeIntervalSince1970: 1_800_000_000 + 15 * 3600)
+        func day(_ age: Int, _ steps: Int) -> StepDay { StepDay(day: calendar.date(byAdding: .day, value: -age, to: calendar.startOfDay(for: now))!.addingTimeInterval(3600), steps: steps) }
+        func history(week: Int, usual: Int, today: Int? = 1500) -> [StepDay] { (today.map { [day(0, $0)] } ?? []) + (1...7).map { day($0, week) } + (8...35).map { day($0, usual) } }
+        let quiet = Movement.summary(history(week: 4900, usual: 8000), now: now, calendar: calendar)
+        check(quiet.today == 1500 && quiet.week == 4900 && quiet.usual == 8000 && quiet.lower, "a week well below the person's own usual is noticed; today's partial count is not part of the average")
+        check(!Movement.summary(history(week: 7000, usual: 8000), now: now, calendar: calendar).lower && !Movement.summary(history(week: 9000, usual: 8000), now: now, calendar: calendar).lower, "an ordinary dip, or a better week, is not")
+        check(!Movement.summary(history(week: 1000, usual: 2000), now: now, calendar: calendar).lower, "someone who rarely carries their phone is not told they moved less")
+        // Missing days are unknown, not zero.
+        let sparse = (1...4).map { day($0, 500) } + (8...35).map { day($0, 8000) }
+        let s = Movement.summary(sparse, now: now, calendar: calendar)
+        check(s.week == nil && !s.lower && s.today == nil, "with too few days this week there is no average and no note; a day without a reading is unknown")
+        check(Movement.summary((1...7).map { day($0, 3000) } + (8...15).map { day($0, 9000) }, now: now, calendar: calendar).usual == nil, "a usual needs at least two weeks of readings")
+        check(Movement.summary([], now: now, calendar: calendar) == MovementSummary(today: nil, week: nil, usual: nil, lower: false), "no readings: nothing is shown or assumed")
+        check(Movement.summary(history(week: 4900, usual: 8000) + [day(3, -50), day(4, 9_000_000), day(60, 1)], now: now, calendar: calendar).week == 4900, "impossible counts and days outside the window are ignored")
+        check(Movement.showNote(quiet, dismissed: nil, now: now) && !Movement.showNote(quiet, dismissed: now - 3 * 86_400, now: now) && Movement.showNote(quiet, dismissed: now - 8 * 86_400, now: now) && Movement.showNote(quiet, dismissed: now + 86_400, now: now), "dismissing the note keeps it away for a week; a dismissal dated in the future does not hide it forever")
+        check(!Movement.showNote(Movement.summary(history(week: 7900, usual: 8000), now: now, calendar: calendar), dismissed: nil, now: now), "no note without a clear drop")
+        let text = Movement.note(quiet) ?? ""
+        check(text.contains("ten-minute walk") && !["risk", "disease", "fat", "age", "should", "fail", "bad"].contains { text.lowercased().contains($0) }, "the note compares with your own usual and suggests a walk, with no health claim or pressure: \(text)")
+        check(Movement.note(Movement.summary([], now: now, calendar: calendar)) == nil, "no text without a note")
+        var data = AppData(); data.movementNoteDismissed = now
+        check(BackupValidation.valid(data) && (try? BackupValidation.decode(JSONEncoder().encode(AppData())))?.movementNoteDismissed == nil, "the dismissal date is the only thing stored; older records load unchanged")
+    }
+
     section("reminders") {
         let days = CustomPlanner.build(TrainingPreferences()).days
         let training = days.filter { $0.minutes > 0 }

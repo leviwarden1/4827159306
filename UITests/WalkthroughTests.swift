@@ -162,6 +162,7 @@ final class WalkthroughTests: XCTestCase {
             }
             if started {
                 sleep(2); note("workout started"); snap("workout-player")
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Today’s aim")).firstMatch.waitForExistence(timeout: 3), "each exercise should say what to aim for today")
                 for set in 1...2 {
                     guard tap("Complete set") else { break }
                     sleep(1); note("completed set \(set)"); snap("workout-set-\(set)-done")
@@ -439,6 +440,26 @@ final class WalkthroughTests: XCTestCase {
         for name in ["Today", "Train", "Nutrition", "Progress", "Coach"] where openTab(name) { audit("Dark · " + name) }
         found.forEach { note("AUDIT " + $0) }
         note("AUDIT total: \(found.count)")
+    }
+
+    /// Everyday movement, with sample step history (the simulator has none): the tile, the calm note, and dismissing it.
+    func test91Movement() {
+        launch("91-movement", fresh: true, extra: ["-olympus-steps-demo"])
+        if app.buttons["Get started"].firstMatch.waitForExistence(timeout: 6) { tap("Close"); sleep(1) }
+        XCTAssertTrue(openTab("Today"), "Today not reachable")
+        let noteTitle = app.staticTexts["You’ve moved less than usual this week"].firstMatch
+        if !noteTitle.waitForExistence(timeout: 4) { app.swipeUp() }
+        XCTAssertTrue(noteTitle.waitForExistence(timeout: 3), "a clearly quieter week should be mentioned once, calmly")
+        snap("movement-note")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Steps today")).firstMatch.exists, "steps should sit with the other tiles")
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@", "wellness age", "risk", "score")).firstMatch.exists, "no score and no health claim")
+        XCTAssertTrue(tap("Got it"), "the note should be easy to dismiss"); sleep(1)
+        XCTAssertFalse(noteTitle.exists, "a dismissed note should go away")
+        snap("movement-dismissed")
+        app.terminate()
+        launch("91-movement", fresh: false, extra: ["-olympus-steps-demo"])
+        _ = openTab("Today")
+        XCTAssertFalse(app.staticTexts["You’ve moved less than usual this week"].firstMatch.waitForExistence(timeout: 3), "it should stay dismissed after a relaunch")
     }
 
     /// Paste a routine you already follow, review what was read, save it, and find it on Train.
